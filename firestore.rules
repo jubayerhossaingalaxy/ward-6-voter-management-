@@ -1,0 +1,300 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Default deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Primitive Helpers ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isEmailVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidHexId(id) {
+      return id is string && id.size() == 64 && id.matches('^[a-f0-9]{64}$');
+    }
+
+    function isValidRole(role) {
+      return role in ['SUPER_ADMIN', 'ADMIN', 'MANAGER', 'DATA_ENTRY', 'VIEWER'];
+    }
+
+    function isValidUserStatus(status) {
+      return status in ['ACTIVE', 'PENDING', 'REJECTED', 'SUSPENDED', 'REVOKED'];
+    }
+
+    function isValidInvitationStatus(status) {
+      return status in ['OPEN', 'REDEEMED', 'REVOKED', 'EXPIRED'];
+    }
+
+    function isValidRequestStatus(status) {
+      return status in ['PENDING', 'APPROVED', 'REJECTED'];
+    }
+
+    function isOwnerEmail(email) {
+      return email == 'jubayerhossaingalaxy@gmail.com';
+    }
+
+    function isOwnerBootstrap() {
+      return isEmailVerified() &&
+             isOwnerEmail(request.auth.token.email);
+    }
+
+    function userDocPath(uid) {
+      return /databases/$(database)/documents/users/$(uid);
+    }
+
+    function hasUserDoc() {
+      return isSignedIn() && exists(userDocPath(request.auth.uid));
+    }
+
+    function myUser() {
+      return get(userDocPath(request.auth.uid)).data;
+    }
+
+    function isActiveSuperAdmin() {
+      return isOwnerBootstrap() ||
+             (isEmailVerified() && hasUserDoc() &&
+              myUser().status == 'ACTIVE' &&
+              myUser().role == 'SUPER_ADMIN');
+    }
+
+    function isActiveAdmin() {
+      return isActiveSuperAdmin() ||
+             (isEmailVerified() && hasUserDoc() &&
+              myUser().status == 'ACTIVE' &&
+              myUser().role == 'ADMIN');
+    }
+
+    function isValidTimestampPast(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    // --- Validation Blueprints ---
+    function isValidUserProfile(data) {
+      return data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128 &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
+             data.email is string && data.email.size() >= 3 && data.email.size() <= 160 &&
+             isValidRole(data.role) &&
+             isValidUserStatus(data.status) &&
+             data.permissionVersion is int && data.permissionVersion >= 1 &&
+             isValidTimestampPast(data.createdAt) &&
+             isValidTimestampPast(data.updatedAt) &&
+             (!('invitedBy' in data) || (data.invitedBy is string && data.invitedBy.size() <= 128)) &&
+             (!('approvedBy' in data) || (data.approvedBy is string && data.approvedBy.size() <= 128)) &&
+             (!('approvedAt' in data) || isValidTimestampPast(data.approvedAt)) &&
+             data.keys().hasAll(['uid', 'displayName', 'email', 'role', 'status', 'permissionVersion', 'createdAt', 'updatedAt']) &&
+             data.keys().hasOnly(['uid', 'displayName', 'email', 'role', 'status', 'invitedBy', 'approvedBy', 'permissionVersion', 'createdAt', 'approvedAt', 'updatedAt']);
+    }
+
+    function isValidInvitation(data) {
+      return isValidHexId(data.codeHash) &&
+             data.invitedEmail is string && data.invitedEmail.size() >= 3 && data.invitedEmail.size() <= 160 &&
+             isValidRole(data.assignedRole) &&
+             data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 128 &&
+             isValidInvitationStatus(data.status) &&
+             data.expiresAt is timestamp &&
+             isValidTimestampPast(data.createdAt) &&
+             isValidTimestampPast(data.updatedAt) &&
+             (!('redeemedBy' in data) || (data.redeemedBy is string && data.redeemedBy.size() <= 128)) &&
+             data.keys().hasAll(['codeHash', 'invitedEmail', 'assignedRole', 'createdBy', 'status', 'expiresAt', 'createdAt', 'updatedAt']) &&
+             data.keys().hasOnly(['codeHash', 'invitedEmail', 'assignedRole', 'createdBy', 'status', 'redeemedBy', 'expiresAt', 'createdAt', 'updatedAt']);
+    }
+
+    function isValidRegistrationRequest(data) {
+      return data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128 &&
+             data.email is string && data.email.size() >= 3 && data.email.size() <= 160 &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
+             isValidHexId(data.invitationHash) &&
+             isValidRole(data.requestedRole) &&
+             isValidRequestStatus(data.status) &&
+             isValidTimestampPast(data.createdAt) &&
+             isValidTimestampPast(data.updatedAt) &&
+             (!('reviewedBy' in data) || (data.reviewedBy is string && data.reviewedBy.size() <= 128)) &&
+             (!('notes' in data) || (data.notes is string && data.notes.size() <= 300)) &&
+             data.keys().hasAll(['uid', 'email', 'displayName', 'invitationHash', 'requestedRole', 'status', 'createdAt', 'updatedAt']) &&
+             data.keys().hasOnly(['uid', 'email', 'displayName', 'invitationHash', 'requestedRole', 'status', 'reviewedBy', 'notes', 'createdAt', 'updatedAt']);
+    }
+
+    function isValidAuditLog(data) {
+      return data.actorUid is string && data.actorUid.size() >= 1 && data.actorUid.size() <= 128 &&
+             data.targetUid is string && data.targetUid.size() >= 1 && data.targetUid.size() <= 128 &&
+             data.action is string && data.action.size() >= 2 && data.action.size() <= 80 &&
+             data.result in ['SUCCESS', 'DENIED', 'FAILURE'] &&
+             data.summary is string && data.summary.size() >= 1 && data.summary.size() <= 240 &&
+             isValidTimestampPast(data.timestamp) &&
+             data.keys().hasAll(['actorUid', 'targetUid', 'action', 'result', 'summary', 'timestamp']) &&
+             data.keys().hasOnly(['actorUid', 'targetUid', 'action', 'result', 'summary', 'timestamp']);
+    }
+
+    // --- /users/{uid} ---
+    match /users/{uid} {
+      allow get: if isSignedIn() && isValidId(uid) &&
+                    (request.auth.uid == uid || isActiveAdmin());
+      allow list: if isSignedIn() &&
+                     (isActiveAdmin() || resource.data.uid == request.auth.uid);
+
+      allow create: if isSignedIn() && isValidId(uid) &&
+                       isValidUserProfile(incoming()) &&
+                       incoming().uid == uid &&
+                       (
+                         // Owner bootstrap as initial SUPER_ADMIN
+                         (isOwnerBootstrap() && request.auth.uid == uid &&
+                          incoming().email == request.auth.token.email &&
+                          incoming().role == 'SUPER_ADMIN' &&
+                          incoming().status == 'ACTIVE' &&
+                          incoming().permissionVersion == 1) ||
+                         // Invitation-based self registration stays PENDING and VIEWER (no self-elevation)
+                         (isEmailVerified() && request.auth.uid == uid &&
+                          incoming().email == request.auth.token.email &&
+                          incoming().role == 'VIEWER' &&
+                          incoming().status == 'PENDING' &&
+                          incoming().permissionVersion == 1) ||
+                         // Active SUPER_ADMIN provisioning
+                         isActiveSuperAdmin()
+                       );
+
+      allow update: if isSignedIn() && isValidId(uid) &&
+                       isValidUserProfile(incoming()) &&
+                       incoming().uid == existing().uid &&
+                       incoming().email == existing().email &&
+                       incoming().createdAt == existing().createdAt &&
+                       (
+                         // Action: Self display name update only (no role/status elevation)
+                         (request.auth.uid == uid &&
+                          incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'updatedAt'])) ||
+                         // Action: SUPER_ADMIN management (cannot alter bootstrap owner unless actor IS owner)
+                         (isActiveSuperAdmin() &&
+                          (!isOwnerEmail(existing().email) || isOwnerBootstrap()) &&
+                          incoming().permissionVersion >= existing().permissionVersion &&
+                          (incoming().role == existing().role && incoming().status == existing().status || incoming().permissionVersion > existing().permissionVersion) &&
+                          incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'role', 'status', 'approvedBy', 'approvedAt', 'permissionVersion', 'updatedAt'])) ||
+                         // Action: Delegated ADMIN management (cannot touch or assign SUPER_ADMIN, cannot touch owner, cannot self-elevate, monotonic permissionVersion)
+                         (isActiveAdmin() &&
+                          request.auth.uid != uid &&
+                          !isOwnerEmail(existing().email) &&
+                          existing().role != 'SUPER_ADMIN' &&
+                          incoming().role != 'SUPER_ADMIN' &&
+                          incoming().permissionVersion >= existing().permissionVersion &&
+                          (incoming().role == existing().role && incoming().status == existing().status || incoming().permissionVersion > existing().permissionVersion) &&
+                          incoming().diff(existing()).affectedKeys().hasOnly(['role', 'status', 'approvedBy', 'approvedAt', 'permissionVersion', 'updatedAt']))
+                       );
+
+      allow delete: if isActiveSuperAdmin() &&
+                       isValidId(uid) &&
+                       request.auth.uid != uid &&
+                       !isOwnerEmail(existing().email);
+    }
+
+    // --- /invitations/{codeHash} ---
+    match /invitations/{codeHash} {
+      allow get: if isSignedIn() && isValidHexId(codeHash) &&
+                    (isActiveAdmin() || (isEmailVerified() && existing().invitedEmail == request.auth.token.email));
+      allow list: if isSignedIn() &&
+                     (isActiveAdmin() || (isEmailVerified() && resource.data.invitedEmail == request.auth.token.email));
+
+      allow create: if isActiveAdmin() && isValidHexId(codeHash) &&
+                       isValidInvitation(incoming()) &&
+                       incoming().codeHash == codeHash &&
+                       incoming().createdBy == request.auth.uid &&
+                       incoming().status == 'OPEN' &&
+                       incoming().expiresAt > request.time &&
+                       (incoming().assignedRole != 'SUPER_ADMIN' || isActiveSuperAdmin());
+
+      allow update: if isSignedIn() && isValidHexId(codeHash) &&
+                       isValidInvitation(incoming()) &&
+                       incoming().codeHash == existing().codeHash &&
+                       incoming().invitedEmail == existing().invitedEmail &&
+                       incoming().assignedRole == existing().assignedRole &&
+                       incoming().createdBy == existing().createdBy &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().expiresAt == existing().expiresAt &&
+                       (
+                         // Action: Admin revoke/expire (delegated ADMIN cannot revoke SUPER_ADMIN invite)
+                         (isActiveAdmin() &&
+                          (existing().assignedRole != 'SUPER_ADMIN' || isActiveSuperAdmin()) &&
+                          existing().status == 'OPEN' &&
+                          incoming().status in ['REVOKED', 'EXPIRED'] &&
+                          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])) ||
+                         // Action: Invited verified user redeems open non-expired code
+                         (isEmailVerified() &&
+                          existing().status == 'OPEN' &&
+                          existing().expiresAt > request.time &&
+                          existing().invitedEmail == request.auth.token.email &&
+                          incoming().status == 'REDEEMED' &&
+                          incoming().redeemedBy == request.auth.uid &&
+                          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'redeemedBy', 'updatedAt']))
+                       );
+
+      allow delete: if isActiveSuperAdmin() && isValidHexId(codeHash);
+    }
+
+    // --- /registrationRequests/{uid} ---
+    match /registrationRequests/{uid} {
+      allow get: if isSignedIn() && isValidId(uid) &&
+                    (request.auth.uid == uid || isActiveAdmin());
+      allow list: if isSignedIn() &&
+                     (isActiveAdmin() || resource.data.uid == request.auth.uid);
+
+      allow create: if isEmailVerified() && isValidId(uid) &&
+                       isValidRegistrationRequest(incoming()) &&
+                       request.auth.uid == uid &&
+                       incoming().uid == uid &&
+                       incoming().email == request.auth.token.email &&
+                       incoming().status == 'PENDING' &&
+                       incoming().requestedRole != 'SUPER_ADMIN' &&
+                       exists(/databases/$(database)/documents/invitations/$(incoming().invitationHash)) &&
+                       getAfter(/databases/$(database)/documents/invitations/$(incoming().invitationHash)).data.invitedEmail == request.auth.token.email &&
+                       getAfter(/databases/$(database)/documents/invitations/$(incoming().invitationHash)).data.status == 'REDEEMED' &&
+                       getAfter(/databases/$(database)/documents/invitations/$(incoming().invitationHash)).data.redeemedBy == request.auth.uid &&
+                       getAfter(/databases/$(database)/documents/invitations/$(incoming().invitationHash)).data.expiresAt > request.time &&
+                       getAfter(/databases/$(database)/documents/invitations/$(incoming().invitationHash)).data.assignedRole == incoming().requestedRole;
+
+      allow update: if isActiveAdmin() && isValidId(uid) &&
+                       request.auth.uid != uid &&
+                       isValidRegistrationRequest(incoming()) &&
+                       incoming().uid == existing().uid &&
+                       incoming().email == existing().email &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().invitationHash == existing().invitationHash &&
+                       incoming().requestedRole == existing().requestedRole &&
+                       existing().status == 'PENDING' &&
+                       incoming().status in ['APPROVED', 'REJECTED'] &&
+                       incoming().reviewedBy == request.auth.uid &&
+                       (existing().requestedRole != 'SUPER_ADMIN' || isActiveSuperAdmin()) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['status', 'reviewedBy', 'notes', 'updatedAt']);
+
+      allow delete: if isActiveSuperAdmin() && isValidId(uid);
+    }
+
+    // --- /auditLogs/{eventId} (Strictly Append-Only) ---
+    match /auditLogs/{eventId} {
+      allow get, list: if isActiveAdmin();
+      allow create: if isSignedIn() && isValidId(eventId) &&
+                       isValidAuditLog(incoming()) &&
+                       incoming().actorUid == request.auth.uid &&
+                       (isActiveAdmin() ||
+                        (incoming().targetUid == request.auth.uid &&
+                         incoming().action == 'REGISTRATION_SUBMITTED' &&
+                         incoming().result == 'SUCCESS'));
+      allow update, delete: if false;
+    }
+  }
+}

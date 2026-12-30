@@ -1,0 +1,90 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile Metadata",
+      "description": "Minimal cloud user-management metadata for RBAC. Never stores voter records or PDFs.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Firebase Auth UID" },
+        "displayName": { "type": "string", "description": "User display name (1-80 chars)" },
+        "email": { "type": "string", "description": "Verified email address" },
+        "role": { "type": "string", "enum": ["SUPER_ADMIN", "ADMIN", "MANAGER", "DATA_ENTRY", "VIEWER"] },
+        "status": { "type": "string", "enum": ["ACTIVE", "PENDING", "REJECTED", "SUSPENDED", "REVOKED"] },
+        "invitedBy": { "type": "string", "description": "UID of inviter" },
+        "approvedBy": { "type": "string", "description": "UID of approver" },
+        "permissionVersion": { "type": "integer", "description": "Monotonic permission version >= 1" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Set with FieldValue.serverTimestamp()" },
+        "approvedAt": { "type": "string", "format": "date-time", "description": "Set with FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Set with FieldValue.serverTimestamp()" }
+      },
+      "required": ["uid", "displayName", "email", "role", "status", "permissionVersion", "createdAt", "updatedAt"]
+    },
+    "Invitation": {
+      "title": "Hashed Invitation",
+      "description": "Invitation metadata keyed by SHA-256 hash of single-use code.",
+      "type": "object",
+      "properties": {
+        "codeHash": { "type": "string", "description": "64-char lowercase SHA-256 hex digest" },
+        "invitedEmail": { "type": "string", "description": "Normalized lowercase invited email" },
+        "assignedRole": { "type": "string", "enum": ["SUPER_ADMIN", "ADMIN", "MANAGER", "DATA_ENTRY", "VIEWER"] },
+        "createdBy": { "type": "string", "description": "Admin UID" },
+        "status": { "type": "string", "enum": ["OPEN", "REDEEMED", "REVOKED", "EXPIRED"] },
+        "redeemedBy": { "type": "string", "description": "UID of redeeming user" },
+        "expiresAt": { "type": "string", "format": "date-time", "description": "Invitation expiry timestamp" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Set with FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Set with FieldValue.serverTimestamp()" }
+      },
+      "required": ["codeHash", "invitedEmail", "assignedRole", "createdBy", "status", "expiresAt", "createdAt", "updatedAt"]
+    },
+    "RegistrationRequest": {
+      "title": "Registration Request",
+      "description": "Pending account approval request linked to a hashed invitation.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string" },
+        "displayName": { "type": "string" },
+        "invitationHash": { "type": "string" },
+        "requestedRole": { "type": "string", "enum": ["SUPER_ADMIN", "ADMIN", "MANAGER", "DATA_ENTRY", "VIEWER"] },
+        "status": { "type": "string", "enum": ["PENDING", "APPROVED", "REJECTED"] },
+        "reviewedBy": { "type": "string" },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Set with FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Set with FieldValue.serverTimestamp()" }
+      },
+      "required": ["uid", "email", "displayName", "invitationHash", "requestedRole", "status", "createdAt", "updatedAt"]
+    },
+    "AuditLog": {
+      "title": "Immutable Audit Log",
+      "description": "Append-only user-management audit metadata.",
+      "type": "object",
+      "properties": {
+        "actorUid": { "type": "string" },
+        "targetUid": { "type": "string" },
+        "action": { "type": "string" },
+        "result": { "type": "string", "enum": ["SUCCESS", "DENIED", "FAILURE"] },
+        "summary": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time", "description": "Set with FieldValue.serverTimestamp()" }
+      },
+      "required": ["actorUid", "targetUid", "action", "result", "summary", "timestamp"]
+    }
+  },
+  "firestore": {
+    "/users/{uid}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User-management metadata profiles for 5-role RBAC."
+    },
+    "/invitations/{codeHash}": {
+      "schema": { "$ref": "#/entities/Invitation" },
+      "description": "SHA-256 hashed single-use invitation records."
+    },
+    "/registrationRequests/{uid}": {
+      "schema": { "$ref": "#/entities/RegistrationRequest" },
+      "description": "Invitation-linked registration approval requests."
+    },
+    "/auditLogs/{eventId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Immutable administrative audit events."
+    }
+  }
+}

@@ -1,0 +1,17 @@
+# Account Lifecycle Test Report
+
+**Project:** ৬ নং ওয়ার্ড ভোটার অনুসন্ধান  
+**States Covered:** `INVITED`, `PENDING`, `ACTIVE`, `REJECTED`, `SUSPENDED`, `REVOKED`
+
+## Test Results
+
+| Test ID | Feature | Test Description | Expected Result | Actual Result | Environment | Evidence | Failure Details | Fix Implemented | Retest Result |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| LC-01 | Invitation Creation | Create SHA-256 hashed 7-day code with `expiresAt > request.time` | Plaintext never stored; pre-expired rejected | Verified hash format, uniqueness, and pre-expired rejection | JVM + Firestore Emulator | `RbacAndPdfEngineTest.hashUtils_invitationCodeAndHashingWorkCorrectly`, `firestore.test.js` #09 | Prior rules allowed pre-expired invite create | Added `incoming().expiresAt > request.time` | `PASS` |
+| LC-02 | Invitation Redemption -> `PENDING` | User redeems valid email-matched invite via batched write | `invitation.status == 'REDEEMED'`, `registrationRequests/{uid}` created as `PENDING`, role matches | Verified forged/mismatched/expired/replayed attempts blocked | Firestore Emulator | `firestore.test.js` #09 | Prior rules lacked `getAfter(...)` check | Added cross-document `getAfter(...)` validation | `PASS` |
+| LC-03 | Request Approval -> `ACTIVE` | Online authorized admin approves another user's request (`SUPER_ADMIN` required for `SUPER_ADMIN`) | `request.status == 'APPROVED'`, user becomes `ACTIVE`; self-approval blocked | Verified in evaluator, UI, and Firestore rules | JVM / Robolectric + Emulator | `MasterRbacAndSecurityTest.adminUi_pendingRequestsHidesButtonsForSelfAndSuperAdminRoleFromAdmin`, `firestore.test.js` #09 | Prior `PendingRequestsScreen` showed buttons without `canReviewRequest` | Added `canReviewRequest` in `RbacEvaluator`, `AppViewModel`, and `AdminScreens` | `PASS` |
+| LC-04 | `REJECTED` Access Denial | Rejected account tries to access permissions | All 23 permissions denied | Denied | JVM / Robolectric | `MasterRbacAndSecurityTest.kt` | None | None required | `PASS` |
+| LC-05 | `SUSPENDED` & Reactivation | Admin suspends `VIEWER`, cannot suspend `SUPER_ADMIN` or owner; suspended account loses all permissions | Non-owner `SUPER_ADMIN`/owner protected; suspended denied | Verified in evaluator, UI, and emulator | JVM / Robolectric + Emulator | `MasterRbacAndSecurityTest.kt`, `firestore.test.js` #06–#08 | None | Protected-owner badge added to `AccountActionListScreen` | `PASS` |
+| LC-06 | `REVOKED` Terminal Guard | Only `SUPER_ADMIN` holds `REVOKE_USERS`; `ADMIN` cannot revoke; revoked user denied | `ADMIN` denied; `REVOKED` denied | Verified | JVM / Robolectric + Emulator | `MasterRbacAndSecurityTest.kt`, `firestore.test.js` #08 | None | Distinct `REVOKE_USERS` check in `canModifyUser` | `PASS` |
+| LC-07 | Re-Invitation After `REJECTED` | Rejected user tries to redeem a brand-new invitation code | Should create new `PENDING` request | Blocked by existing `registrationRequests/{uid}` doc ID | Architecture Review | `firestore.rules` (`registrationRequests/{uid}`) | **Known Caveat:** `registrationRequests` is keyed by `uid` | Requires `SUPER_ADMIN` to delete the old `registrationRequests/{uid}` doc before re-inviting a previously rejected user | `NOT TESTED` (manual cleanup required) |
+| LC-08 | Multi-Device Google Sign-In Flow | Real Google Sign-In credential flow across lifecycle transitions | End-to-end transitions on device | Not executed (no emulator / Google account test session) | N/A | N/A | Container constraint | N/A | `PENDING` |

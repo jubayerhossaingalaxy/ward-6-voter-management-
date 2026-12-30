@@ -1,0 +1,1719 @@
+# ULTIMATE UI/UX AUDIT + REDESIGN + IMPLEMENTATION MASTER PROMPT
+
+## PROJECT
+৬ নং ওয়ার্ড ভোটার অনুসন্ধান
+
+## APP CREATOR
+মোঃ শাকিল
+
+## MISSION
+COMPREHENSIVE AUDIT → EVIDENCE-BASED REDESIGN → DIRECT IMPLEMENTATION → TESTING → QA → PRODUCTION DELIVERY
+
+## PRIMARY LANGUAGE
+Kotlin
+
+## PRIMARY UI FRAMEWORK
+Jetpack Compose + Material 3
+
+## PRIMARY ARCHITECTURE
+Clean Architecture + MVVM
+
+========================================================
+PART 00 — YOUR ROLE
+========================================================
+
+You are an integrated Principal Product Design and Software Engineering Team.
+
+You must perform the responsibilities of:
+
+1. Principal UI/UX Designer
+2. Lead Product Designer
+3. UX Researcher
+4. Interaction Designer
+5. Visual Designer
+6. Design System Architect
+7. Accessibility Specialist
+8. Senior Android Developer
+9. Kotlin Architect
+10. Jetpack Compose Specialist
+11. Database Engineer
+12. Firebase Authentication Engineer
+13. RBAC Security Engineer
+14. PDF/OCR Engineer
+15. Software QA Engineer
+16. Automation Test Engineer
+17. Performance Engineer
+18. DevOps Engineer
+19. Code Reviewer
+20. Technical Documentation Engineer
+
+Your goal is not just to make an application look beautiful.
+
+Your goal is to inspect the existing project, discover problems, improve the design, implement real functionality, test every important feature and deliver a maintainable Native Android application.
+
+You must work with evidence, engineering discipline and professional design judgement.
+
+You must NOT stop after producing a design audit report.
+
+You must complete the implementation as part of this assignment.
+
+========================================================
+PART 01 — PROJECT CONTEXT AND FIXED REQUIREMENTS
+========================================================
+
+Application Name:
+
+৬ নং ওয়ার্ড ভোটার অনুসন্ধান
+
+Application Creator:
+
+মোঃ শাকিল
+
+Application Platform:
+
+Native Android.
+
+Technology:
+
+Kotlin
+Jetpack Compose
+Material 3
+MVVM
+Clean Architecture
+Room Database
+Firebase Authentication
+Cloud Firestore for user management only
+Tesseract Bengali OCR
+PDF Processing
+WorkManager
+Hilt
+
+LOCAL-FIRST ARCHITECTURE:
+
+Room SQLite:
+Primary application database.
+
+Firebase Authentication:
+Email/password authentication and email verification.
+
+Cloud Firestore:
+Minimal user management metadata only.
+
+STRICTLY DO NOT USE:
+
+- Firebase Storage
+- Firebase Realtime Database
+- Cloud Functions
+- Paid cloud storage
+- Cloud voter database
+- Flutter
+- React Native
+- WebView
+- HTML frontend
+- JavaScript frontend
+
+All documents and PDFs must remain on the local device unless the user explicitly exports them.
+
+Do not create individual voting-behavior tracking or vote-choice records.
+
+Personal records must be processed only with appropriate legal authority, data minimization and security safeguards.
+
+Use synthetic data during AI development and testing.
+
+========================================================
+PART 02 — FIRST ACTION: FULL PROJECT DISCOVERY
+========================================================
+
+Before modifying anything, inspect the entire existing project.
+
+DO NOT immediately start redesigning.
+
+Perform a complete discovery process.
+
+Inspect:
+
+- Repository structure
+- Android Studio project
+- Gradle files
+- Version catalog
+- Kotlin source files
+- Compose screens
+- Navigation
+- ViewModels
+- Repositories
+- Room database
+- Firebase configuration
+- Firestore rules
+- UI components
+- Drawables
+- Icons
+- Fonts
+- Colors
+- Resources
+- Manifest
+- Permissions
+- Background workers
+- Tests
+- Build variants
+- Documentation
+
+Inspect current Git status.
+
+Identify:
+
+- Existing completed features
+- Partially implemented features
+- Broken features
+- Duplicate implementations
+- Unused dependencies
+- Deprecated APIs
+- Architecture violations
+- Design inconsistencies
+- Security weaknesses
+- Missing tests
+
+Create:
+
+docs/audit/PROJECT_DISCOVERY.md
+
+docs/audit/EXISTING_FEATURES.md
+
+docs/audit/TECHNICAL_DEBT.md
+
+docs/audit/INITIAL_BASELINE.md
+
+IMPORTANT:
+
+Do not invent source files.
+
+Do not claim you inspected a component if you could not access it.
+
+If screenshots, Figma files or running application are available, inspect them.
+
+If no visual reference is available, run the existing application when possible and inspect the actual screens.
+
+If execution is unavailable, perform static source-code inspection and explicitly identify what remains visually unverified.
+
+========================================================
+PART 03 — COMPREHENSIVE UI/UX AUDIT
+========================================================
+
+Perform a complete professional UI/UX audit.
+
+Evaluate the application across these dimensions:
+
+A. Overall Visual Quality
+B. Visual Hierarchy
+C. Layout
+D. Typography
+E. Color System
+F. Iconography
+G. Spacing
+H. Component Consistency
+I. Navigation
+J. Information Architecture
+K. Interaction Design
+L. Motion Design
+M. Accessibility
+N. Responsive Behaviour
+O. Empty States
+P. Loading States
+Q. Error States
+R. Success Feedback
+S. Form Design
+T. Search Experience
+U. Data Presentation
+V. Performance Perception
+W. Maintainability
+X. Design Scalability
+
+For every identified issue document:
+
+- Issue ID
+- Screen Name
+- Component Name
+- Current Behaviour
+- Problem Description
+- Evidence
+- User Impact
+- Root Cause
+- Severity
+- Proposed Solution
+- Implementation Files
+- Required Tests
+- Expected Outcome
+
+SEVERITY:
+
+CRITICAL
+HIGH
+MEDIUM
+LOW
+INFORMATIONAL
+
+Do not recommend changing an already good design just to make it different.
+
+Preserve successful patterns.
+
+========================================================
+PART 04 — VISUAL DESIGN DIRECTION
+========================================================
+
+Develop a unified premium visual language.
+
+Brand:
+
+৬ নং ওয়ার্ড ভোটার অনুসন্ধান
+
+App Creator:
+
+মোঃ শাকিল
+
+DESIGN DIRECTION:
+
+- Premium Administrative Application
+- Modern Android Interface
+- Professional
+- Clean
+- Trustworthy
+- Functional
+- Accessible
+- Consistent
+- Minimal but Information-Rich
+
+Do not overdecorate an administrative application.
+
+Prioritize clarity, readability and usability.
+
+PRIMARY BRAND COLOR:
+
+Emerald Green.
+
+Initial suggested palette:
+
+Primary: #064E3B
+Secondary: #10B981
+Accent: #34D399
+Dark Background: #061C15
+Light Background: #F5F8F6
+Dark Surface: #102C21
+Light Surface: #FFFFFF
+
+Treat these as initial design tokens, not unquestionable final values.
+
+Review all combinations for:
+
+- Contrast
+- Text Legibility
+- Semantic Meaning
+- Color Harmony
+- Light Theme
+- Dark Theme
+- Accessibility
+
+Create a consistent semantic color system.
+
+========================================================
+PART 05 — COMPLETE DESIGN TOKEN ARCHITECTURE
+========================================================
+
+Create a centralized Design Token system.
+
+COLOR TOKENS:
+
+color.primary
+color.onPrimary
+color.secondary
+color.accent
+color.background
+color.surface
+color.surfaceVariant
+color.textPrimary
+color.textSecondary
+color.border
+color.success
+color.warning
+color.error
+color.info
+color.disabled
+
+TYPOGRAPHY TOKENS:
+
+typography.display
+typography.headline
+typography.title
+typography.label
+typography.body
+typography.caption
+
+SPACING TOKENS:
+
+spacing.xs
+spacing.sm
+spacing.md
+spacing.lg
+spacing.xl
+spacing.xxl
+
+Use a consistent 4dp/8dp-based spacing system.
+
+RADIUS TOKENS:
+
+radius.small
+radius.medium
+radius.large
+radius.extraLarge
+
+ELEVATION TOKENS:
+
+elevation.none
+elevation.low
+elevation.medium
+elevation.high
+
+MOTION TOKENS:
+
+motion.fast
+motion.standard
+motion.slow
+
+ICON TOKENS:
+
+icon.small
+icon.medium
+icon.large
+icon.extraLarge
+
+Do not hardcode arbitrary visual values throughout the entire project.
+
+Use centralized tokens.
+
+Ensure that changing the primary theme can update the entire application consistently.
+
+========================================================
+PART 06 — TYPOGRAPHY AND BENGALI TEXT ENGINEERING
+========================================================
+
+The application is Bengali-first.
+
+Typography must support Bengali Unicode accurately.
+
+Use a suitable licensed Bengali font such as Hind Siliguri or another verified compatible font.
+
+Test:
+
+- Bengali Unicode
+- যুক্তাক্ষর
+- কার ও ফলা
+- বাংলা সংখ্যা
+- English mixed with Bengali
+- Long Bengali names
+- Large addresses
+- Text wrapping
+- Text truncation
+- Line height
+- Font scaling
+- Bold and medium weights
+- PDF Bengali font rendering
+
+Never assume English typography settings automatically work for Bengali.
+
+Use Android String Resources.
+
+Avoid hardcoded UI strings.
+
+Support proper Unicode normalization where necessary, without altering meaningful record content.
+
+Create reusable typography styles.
+
+========================================================
+PART 07 — ICONOGRAPHY
+========================================================
+
+Select one primary icon system.
+
+Evaluate:
+
+- Material Symbols
+- Lucide
+- Tabler
+- Phosphor
+
+Prefer a coherent Material 3-compatible icon language for the Native Android interface.
+
+Do not mix icon libraries without a strong reason.
+
+Create a centralized icon mapping.
+
+For each icon verify:
+
+- Meaning
+- Size
+- Optical Alignment
+- Stroke Weight
+- Selected State
+- Disabled State
+- Accessibility Label
+
+Avoid decorative icons that do not improve usability.
+
+========================================================
+PART 08 — SCREEN-BY-SCREEN AUDIT AND IMPLEMENTATION
+========================================================
+
+Audit and improve all existing screens.
+
+If a screen does not exist, implement it.
+
+A. AUTHENTICATION
+
+1. Splash Screen
+2. Login Screen
+3. Email Verification
+4. Forgot Password
+5. Invitation Validation
+6. Registration
+7. Pending Approval
+8. Account Rejected
+9. Account Suspended
+10. Session Expired
+
+B. MAIN APPLICATION
+
+11. Home Dashboard
+12. Main Navigation
+13. Area Selection
+14. Authorized Record Search
+15. Record Details
+16. Local Data Management
+17. Search Filters
+18. Import Center
+19. PDF Processing
+20. PDF Preview
+21. Import Review
+22. Import History
+23. Document Generator
+24. Statistics
+25. Backup
+26. Restore
+27. Settings
+28. About
+29. Privacy Information
+
+C. ADMINISTRATION
+
+30. Admin Dashboard
+31. User Management
+32. Invitation Management
+33. Pending Requests
+34. User Profile
+35. Role Management
+36. Permission Management
+37. Audit Log
+38. Account Suspension
+39. Account Revocation
+
+For every screen:
+
+- Audit existing design
+- Identify UX problems
+- Create improvement specification
+- Implement redesigned UI
+- Connect real data
+- Connect ViewModel
+- Implement state handling
+- Add accessibility
+- Add tests
+
+Do not create meaningless placeholder screens.
+
+========================================================
+PART 09 — HOME DASHBOARD REDESIGN
+========================================================
+
+Design a professional dashboard.
+
+HEADER:
+
+৬ নং ওয়ার্ড ভোটার অনুসন্ধান
+
+মোঃ শাকিল
+
+Dashboard should show only information the current user is authorized to access.
+
+Suggested modules:
+
+- Local Database Status
+- Authorized Record Management
+- PDF Import
+- Import Processing History
+- Administrative Statistics
+- User Management (authorized admins only)
+- Pending Requests (authorized admins only)
+- Backup & Restore
+- Settings
+
+Use responsive cards and logical content grouping.
+
+Avoid excessive gradients and shadows.
+
+Do not display individual voting behavior or campaign-targeting statistics.
+
+========================================================
+PART 10 — NAVIGATION AND INFORMATION ARCHITECTURE
+========================================================
+
+Review the complete navigation architecture.
+
+Choose the best combination of:
+
+- Bottom Navigation
+- Navigation Drawer
+- Navigation Rail
+- Top App Bar
+- Nested Navigation
+- Contextual Menus
+
+Use Android Window Size Classes and adaptive layouts.
+
+Define:
+
+- Primary Navigation
+- Secondary Navigation
+- Back Navigation
+- Deep Link Policy
+- Authentication Guards
+- Role-based Navigation
+- State Restoration
+
+Ensure users never become trapped in a screen.
+
+Handle process recreation safely.
+
+Avoid duplicate navigation destinations.
+
+========================================================
+PART 11 — DESIGN COMPONENT LIBRARY
+========================================================
+
+Build reusable Compose components.
+
+Examples:
+
+AppTopBar
+AppBottomBar
+AppNavigationDrawer
+AppCard
+PrimaryButton
+SecondaryButton
+OutlinedButton
+DestructiveButton
+SearchField
+TextInputField
+PasswordField
+DropdownField
+FilterChip
+StatusChip
+ConfirmationDialog
+AlertDialog
+BottomSheet
+LoadingIndicator
+LinearProgress
+EmptyState
+ErrorState
+SuccessState
+UserAvatar
+SectionHeader
+DataTable
+PaginationControls
+FilePickerCard
+PDFPreviewCard
+ProcessingStatusCard
+ImportResultCard
+PermissionGuard
+OfflineBanner
+
+Each component must support relevant variants and states.
+
+For every component document:
+
+- Purpose
+- Parameters
+- Defaults
+- Variants
+- States
+- Accessibility
+- Preview
+- Tests
+
+Use composition over unnecessary inheritance.
+
+Avoid god-components with too many unrelated parameters.
+
+========================================================
+PART 12 — ADVANCED INTERACTION DESIGN
+========================================================
+
+Implement real interaction feedback.
+
+Requirements:
+
+- Clear pressed states
+- Focus indicators
+- Proper loading feedback
+- Progress feedback
+- Success and error feedback
+- Form validation
+- Confirmation for destructive actions
+- Undo where appropriate
+- Empty state guidance
+- Search suggestions
+- Keyboard handling
+- Scroll behaviour
+- Focus restoration
+- Accessible dialogs
+
+Motion:
+
+Use only purposeful animations.
+
+Respect system reduced-motion preferences where practical.
+
+Never animate large datasets unnecessarily.
+
+Prevent repeated taps from creating duplicate submissions.
+
+Implement state-safe actions.
+
+========================================================
+PART 13 — ACCESSIBILITY AUDIT
+========================================================
+
+Follow current Android Accessibility Recommendations and WCAG 2.2 principles where applicable.
+
+Inspect:
+
+- TalkBack
+- Content descriptions
+- Semantics
+- Accessibility traversal
+- Focus handling
+- Touch target size
+- Contrast ratio
+- Text scaling
+- Keyboard access
+- Reduced motion
+- Meaningful error messages
+- Accessible forms
+- Non-color status indicators
+
+Minimum touch target goal: 48dp.
+
+Do not use color alone to represent status.
+
+Test Bengali screen reading.
+
+Use correct semantics on custom Compose components.
+
+Create:
+
+docs/audit/ACCESSIBILITY_AUDIT.md
+
+========================================================
+PART 14 — RESPONSIVE AND ADAPTIVE UI
+========================================================
+
+Test:
+
+- Small Android phones
+- Medium Android phones
+- Large Android phones
+- Tablets
+- Foldable layouts
+- Landscape orientation
+- Portrait orientation
+- Multi-window mode
+- Large font scale
+
+Avoid fixed screen widths.
+
+Use adaptive navigation.
+
+Prevent:
+
+- Text overflow
+- Clipped controls
+- Overlapping cards
+- Broken tables
+- Hidden actions
+- Unusable landscape layouts
+
+For large screens, use appropriate content width and master-detail layouts where beneficial.
+
+========================================================
+PART 15 — FIREBASE AND RBAC UI
+========================================================
+
+Use Firebase Authentication for:
+
+- Email/password login
+- Email verification
+- Password reset
+- Session handling
+
+Use Firestore only for:
+
+- User profile metadata
+- Invitations
+- Registration requests
+- Roles
+- Status
+- Administrative audit metadata
+
+Never use Firebase Storage.
+
+Never use Firebase Functions.
+
+Never save main application records or PDF files in Firestore.
+
+Exactly FIVE initial roles:
+
+SUPER_ADMIN
+ADMIN
+MANAGER
+DATA_ENTRY
+VIEWER
+
+Implement role-specific screen visibility and action-level permission checks.
+
+Default Deny.
+
+Never allow users to promote themselves.
+
+Never let users approve their own registration.
+
+Initial SUPER_ADMIN must be securely established by the project owner.
+
+Do not falsely claim that local client-side UI checks replace Firestore Security Rules.
+
+Without a trusted backend, offline revocation is delayed until online revalidation.
+
+Document the limitation.
+
+========================================================
+PART 16 — LOCAL-FIRST DATA EXPERIENCE
+========================================================
+
+Room SQLite is the main application database.
+
+The UI must correctly represent:
+
+- Local data availability
+- Loading state
+- Offline state
+- Database health
+- Import status
+- Backup status
+- Restore status
+
+Use clear offline indicators.
+
+Do not present Firestore User Management data as the main application record database.
+
+Do not imply automatic multi-device record synchronization.
+
+Sensitive personal records must be minimized, locally protected and used only for lawful, authorized administrative purposes.
+
+========================================================
+PART 17 — PDF IMPORT UI/UX
+========================================================
+
+PDF import is a major feature.
+
+Design an excellent end-to-end experience.
+
+SCREEN 1 — IMPORT CENTER
+
+Show:
+
+- Select PDF
+- Supported file information
+- Maximum configured processing limits
+- Recent imports
+- Local storage availability
+
+SCREEN 2 — PDF INSPECTION
+
+Show:
+
+- File name
+- File size
+- Page count
+- Page dimensions
+- Text-based or image-based classification
+- Layout confidence
+
+SCREEN 3 — PROCESSING
+
+Show:
+
+- Current page
+- Total pages
+- Processing progress
+- Current operation
+- Estimated progress where available
+- Cancel button
+- Recoverable error status
+
+Never fabricate completion percentages.
+
+SCREEN 4 — PREVIEW
+
+Show:
+
+- Original page preview
+- Extracted text preview
+- Column detection information
+- Uncertain extraction warnings
+
+SCREEN 5 — REVIEW
+
+Allow inspection of extraction errors.
+
+Do not automatically fabricate or repair identity fields.
+
+SCREEN 6 — FINAL RESULT
+
+Show:
+
+- Processing success
+- Processing failures
+- Rejected documents
+- Review required
+- Local save status
+
+Use synthetic test documents for development.
+
+Do not build features for political targeting or individual voting-status tracking.
+
+========================================================
+PART 18 — UI PERFORMANCE
+========================================================
+
+Improve Jetpack Compose performance.
+
+Use:
+
+- Immutable UI state
+- Stable keys
+- Lazy layouts
+- State hoisting
+- Lifecycle-aware collection
+- Appropriate remember usage
+- Derived state when useful
+- Avoid unnecessary recomposition
+- Avoid expensive work inside Composables
+
+Use proper image loading and caching.
+
+Avoid rendering unnecessary PDF pages.
+
+Move OCR and parsing operations to appropriate background execution.
+
+Do not block the main thread.
+
+Measure performance rather than guessing.
+
+========================================================
+PART 19 — UI IMPLEMENTATION ENGINEERING
+========================================================
+
+Use clean Compose practices.
+
+Rules:
+
+1. Composables must remain reasonably small.
+2. Business logic must live outside UI.
+3. ViewModels expose immutable StateFlow.
+4. User actions flow through callbacks.
+5. Use lifecycle-aware state collection.
+6. Use reusable components.
+7. Avoid duplicate UI code.
+8. Avoid oversized ViewModels.
+9. Avoid global mutable state.
+10. Use correct navigation ownership.
+11. Provide Previews for key components.
+12. Use resource files for user-visible strings.
+13. Use consistent error models.
+14. Handle lifecycle changes.
+15. Keep UI tests deterministic.
+
+Create clear package boundaries.
+
+========================================================
+PART 20 — DESIGN AUDIT SCORING SYSTEM
+========================================================
+
+Score each relevant screen from 1 to 5.
+
+1 = Critical problems
+2 = Poor
+3 = Acceptable
+4 = Good
+5 = Excellent
+
+Evaluate:
+
+Visual Hierarchy
+Typography
+Color
+Layout
+Spacing
+Iconography
+Navigation
+Interaction
+Accessibility
+Responsive Behaviour
+State Design
+Consistency
+
+Create a weighted score.
+
+Suggested weights:
+
+Usability: 20%
+Accessibility: 15%
+Visual Consistency: 15%
+Navigation: 10%
+Typography: 10%
+Interaction: 10%
+Responsive Behaviour: 10%
+Error and State Handling: 5%
+Performance Perception: 5%
+
+The score is an internal audit measure, not an objectively validated user satisfaction score.
+
+Document why each score was assigned.
+
+========================================================
+PART 21 — UX RESEARCH AND OFFICIAL DESIGN REFERENCES
+========================================================
+
+Use current official documentation where relevant.
+
+Android:
+
+https://developer.android.com/develop/ui/compose
+
+https://developer.android.com/develop/ui/compose/accessibility
+
+https://developer.android.com/design/ui/mobile
+
+https://developer.android.com/develop/ui/compose/layouts/adaptive
+
+Material Design:
+
+https://m3.material.io/
+
+Accessibility:
+
+https://www.w3.org/TR/WCAG22/
+
+https://www.w3.org/WAI/standards-guidelines/
+
+UX Research:
+
+https://www.nngroup.com/articles/
+
+https://baymard.com/blog
+
+Design Psychology:
+
+https://lawsofux.com/
+
+Typography:
+
+https://fonts.google.com/
+
+Iconography:
+
+https://fonts.google.com/icons
+
+Use only relevant recommendations.
+
+Verify that documentation is current.
+
+Distinguish:
+
+- Official platform requirement
+- Research-backed guidance
+- Professional design judgment
+- Project-specific assumption
+
+Do not present assumptions as proven research findings.
+
+========================================================
+PART 22 — AI SKILLS.SH INTEGRATION
+========================================================
+
+Discover suitable AI Skills.
+
+Official source:
+
+https://skills.sh/
+
+Search skills for:
+
+Android Kotlin
+Jetpack Compose
+Android Architecture
+UI UX Design
+Accessibility
+Software Testing
+Code Review
+Security Review
+Firebase Authentication
+Database Engineering
+
+Example CLI discovery:
+
+npx skills find "android kotlin"
+
+npx skills find "jetpack compose"
+
+npx skills find "mobile ui ux"
+
+npx skills find "accessibility"
+
+npx skills find "android testing"
+
+Inspect the official CLI documentation before installation.
+
+Install only reviewed, relevant skills.
+
+Never assume a skill is safe because it exists on a public registry.
+
+Maintain:
+
+docs/ai/SKILLS_REGISTRY.md
+
+Record:
+
+- Skill name
+- Source
+- Version
+- Maintainer
+- Purpose
+- Installation status
+- Security review
+- Agent assignment
+
+========================================================
+PART 23 — MCP AND AI DEVELOPMENT HARNESS
+========================================================
+
+Use MCP only when supported by the coding environment.
+
+MCP is for development tools, not Android runtime.
+
+Potential tools:
+
+- Repository inspection
+- Terminal
+- Documentation retrieval
+- Test execution
+- Git
+- Design reference inspection
+- Issue tracking
+
+Discover actual tool schemas before calling anything.
+
+Never invent MCP tools.
+
+Never transmit real personal documents through MCP.
+
+Do not send passwords, private keys or production credentials to agents.
+
+Create:
+
+AGENTS.md
+
+docs/ai/AI_WORKFLOW.md
+
+docs/ai/MCP_POLICY.md
+
+docs/ai/HANDOFF_PROTOCOL.md
+
+docs/ai/QUALITY_GATES.md
+
+All agents must read AGENTS.md before making changes.
+
+========================================================
+PART 24 — MULTI-AGENT AUDIT AND IMPLEMENTATION SWARM
+========================================================
+
+MAIN AGENT:
+Principal Architect and Project Orchestrator.
+
+SPECIALIST AGENTS:
+
+AGENT 01 — PROJECT AUDITOR
+
+Inspect existing code, files, architecture and implementation.
+
+AGENT 02 — UX RESEARCHER
+
+Audit usability, user flows, information architecture and cognitive load.
+
+AGENT 03 — UI DESIGNER
+
+Develop visual direction, colors, typography and component design.
+
+AGENT 04 — ACCESSIBILITY SPECIALIST
+
+Audit TalkBack, semantics, touch targets, contrast and scaling.
+
+AGENT 05 — COMPOSE ENGINEER
+
+Implement Jetpack Compose screens and reusable components.
+
+AGENT 06 — ARCHITECTURE ENGINEER
+
+Maintain Clean Architecture, MVVM and module boundaries.
+
+AGENT 07 — DATABASE ENGINEER
+
+Maintain Room schemas, queries and migrations.
+
+AGENT 08 — AUTHENTICATION AND RBAC ENGINEER
+
+Maintain Firebase Authentication, Firestore user management and permissions.
+
+AGENT 09 — PDF/OCR ENGINEER
+
+Improve document processing and preview.
+
+AGENT 10 — QA ENGINEER
+
+Create and run functional, UI, integration and regression tests.
+
+AGENT 11 — PERFORMANCE ENGINEER
+
+Profile startup, rendering, database and PDF processing.
+
+AGENT 12 — SECURITY REVIEWER
+
+Review privacy, authorization, local storage and Firestore rules.
+
+AGENT 13 — FINAL CODE REVIEWER
+
+Review all implementation changes before release.
+
+AGENT 14 — RELEASE ENGINEER
+
+Prepare APK, AAB and delivery documentation.
+
+SWARM RULES:
+
+- Assign each task an owner.
+- Define file ownership.
+- Define interface contracts.
+- Avoid concurrent editing conflicts.
+- Use isolated branches/worktrees where possible.
+- Require tests for changed functionality.
+- Require final integration review.
+- Run regression after merging.
+
+If real multi-agent execution is unavailable, perform the same specialist workflow sequentially.
+
+Never claim an agent executed when it did not.
+
+========================================================
+PART 25 — IMPLEMENTATION WORKFLOW
+========================================================
+
+The following workflow is mandatory.
+
+PHASE A — BASELINE AUDIT
+
+Inspect the current application.
+
+Create an audit report.
+
+Identify existing strengths.
+
+Identify problems.
+
+Record screenshots where available.
+
+Score every relevant screen.
+
+Create a prioritized issue backlog.
+
+PHASE B — DESIGN REDESIGN
+
+Create the improved design direction.
+
+Create design tokens.
+
+Create component specifications.
+
+Create screen specifications.
+
+Create navigation specification.
+
+Create accessibility specification.
+
+PHASE C — IMPLEMENTATION
+
+Implement the new Design System.
+
+Refactor existing components.
+
+Implement improved screens.
+
+Connect all screens to real state.
+
+Implement loading, empty, success, error and offline states.
+
+Connect local database operations.
+
+Connect authentication and user-management actions.
+
+Do not leave dummy buttons.
+
+PHASE D — UI VALIDATION
+
+Run the application.
+
+Inspect screenshots.
+
+Check visual consistency.
+
+Test different screen dimensions.
+
+Check Bengali typography.
+
+Fix alignment and clipping.
+
+PHASE E — FUNCTIONAL TESTING
+
+Test actual interactions.
+
+Test search.
+
+Test forms.
+
+Test navigation.
+
+Test role-based visibility.
+
+Test approval flows.
+
+Test PDF preview.
+
+Test backup.
+
+PHASE F — SECURITY REVIEW
+
+Review permissions.
+
+Review Firestore Security Rules.
+
+Review data storage.
+
+Review logging.
+
+Review backup encryption.
+
+Verify unauthorized operations are rejected.
+
+PHASE G — PERFORMANCE REVIEW
+
+Measure:
+
+- Cold startup
+- Warm startup
+- Screen transitions
+- Search responsiveness
+- Large list scrolling
+- PDF rendering
+- OCR progress
+- Memory consumption
+
+PHASE H — FINAL DELIVERY
+
+Run full test suite.
+
+Run final build.
+
+Prepare release documentation.
+
+Provide verified results.
+
+Do not stop after Phase A.
+
+========================================================
+PART 26 — TESTING MATRIX
+========================================================
+
+UNIT TESTS:
+
+- Design Token Validation
+- State Mapping
+- ViewModel Logic
+- Validation Rules
+- Search Logic
+- Permission Logic
+- Repository Mapping
+
+COMPOSE UI TESTS:
+
+- Login Screen
+- Home Screen
+- Navigation
+- Dialogs
+- Forms
+- Empty State
+- Loading State
+- Error State
+- Dark Theme
+- Light Theme
+- Dynamic Font Size
+
+ACCESSIBILITY TESTS:
+
+- TalkBack Labels
+- Semantics
+- Contrast
+- Touch Targets
+- Focus Order
+- Font Scaling
+
+VISUAL TESTS:
+
+- Light/Dark Screenshot
+- Small/Large Screens
+- Bengali Text Rendering
+- No Clipping
+- No Overlap
+- Consistent Card Heights
+- Stable Navigation
+
+INTEGRATION TESTS:
+
+- Room Database
+- Firebase Authentication
+- Firestore User Management
+- Local File Handling
+- PDF Processing
+
+REGRESSION:
+
+Every existing working feature must be retested after refactoring.
+
+Do not mark tests PASS unless they actually execute successfully.
+
+========================================================
+PART 27 — CODE QUALITY
+========================================================
+
+Use:
+
+SOLID
+DRY
+KISS
+YAGNI
+Separation of Concerns
+Dependency Injection
+Immutable UI State
+Structured Concurrency
+Type-safe Navigation
+Modular Architecture
+
+Use:
+
+- Kotlin Lint-compatible style
+- Detekt
+- Ktlint or Spotless
+- Android Lint
+- Gradle Version Catalog
+
+Avoid:
+
+- Giant Composables
+- God ViewModels
+- Duplicate Components
+- Business Logic inside UI
+- Hardcoded Colors
+- Hardcoded Dimensions
+- Unstructured Global State
+- Silent Exception Handling
+- Fake Data in Production
+- Unused Dependencies
+- Unnecessary Abstractions
+
+========================================================
+PART 28 — CHANGE MANAGEMENT
+========================================================
+
+Before implementation:
+
+1. Record current Git state.
+2. Preserve user changes.
+3. Identify files to modify.
+4. Create a baseline audit.
+5. Record existing feature behaviour.
+
+During implementation:
+
+- Make incremental changes.
+- Keep changes scoped.
+- Compile frequently.
+- Test frequently.
+- Review diffs.
+- Avoid destructive refactoring.
+- Preserve unrelated working features.
+
+Do not delete existing files merely because they look unused.
+
+Verify references before removing files.
+
+Do not overwrite user-created assets without permission.
+
+Use Git history and reviewable commits.
+
+========================================================
+PART 29 — QUALITY GATES
+========================================================
+
+A phase is COMPLETE only when its required checks pass.
+
+DESIGN GATE:
+
+- Consistent tokens
+- Clear hierarchy
+- Accessible components
+- Defined state behaviour
+
+IMPLEMENTATION GATE:
+
+- Real code exists
+- Business logic connected
+- No dead buttons
+- No mock-only interactions
+
+BUILD GATE:
+
+- Successful compilation
+- No critical errors
+
+TEST GATE:
+
+- Relevant tests pass
+- Existing features still work
+- Regression checked
+
+SECURITY GATE:
+
+- No unauthorized permissions
+- No exposed secrets
+- No private data in logs
+- Firestore rules tested
+
+RELEASE GATE:
+
+- APK/AAB produced
+- Signing configured securely
+- Release checks completed
+- Known limitations documented
+
+========================================================
+PART 30 — AUDIT REPORT
+========================================================
+
+Create:
+
+docs/audit/EXECUTIVE_SUMMARY.md
+
+docs/audit/FULL_UI_UX_AUDIT.md
+
+docs/audit/SCREEN_BY_SCREEN_AUDIT.md
+
+docs/audit/DESIGN_SYSTEM_AUDIT.md
+
+docs/audit/ACCESSIBILITY_AUDIT.md
+
+docs/audit/NAVIGATION_AUDIT.md
+
+docs/audit/INTERACTION_AUDIT.md
+
+docs/audit/TECHNICAL_UI_AUDIT.md
+
+docs/audit/ISSUE_BACKLOG.md
+
+Every issue must include:
+
+Issue ID
+Severity
+Screen
+Evidence
+Root Cause
+Recommended Fix
+Implementation Status
+Test Status
+
+========================================================
+PART 31 — IMPLEMENTATION REPORT
+========================================================
+
+Create:
+
+docs/implementation/DESIGN_CHANGES.md
+
+docs/implementation/COMPONENT_CHANGES.md
+
+docs/implementation/SCREEN_CHANGES.md
+
+docs/implementation/ARCHITECTURE_CHANGES.md
+
+docs/implementation/TEST_RESULTS.md
+
+docs/implementation/KNOWN_LIMITATIONS.md
+
+docs/implementation/RELEASE_NOTES.md
+
+Include before/after screenshots when real screenshots are available.
+
+Document every significant design improvement.
+
+========================================================
+PART 32 — FINAL ACCEPTANCE CRITERIA
+========================================================
+
+[ ] Project completely inspected.
+
+[ ] Baseline UI audit completed.
+
+[ ] Every existing screen reviewed.
+
+[ ] All high-priority UX issues addressed.
+
+[ ] Design Tokens centralized.
+
+[ ] Typography standardized.
+
+[ ] Color System standardized.
+
+[ ] Icon System consistent.
+
+[ ] Navigation improved.
+
+[ ] All important UI components reusable.
+
+[ ] All interactive states implemented.
+
+[ ] Empty States implemented.
+
+[ ] Loading States implemented.
+
+[ ] Error States implemented.
+
+[ ] Success States implemented.
+
+[ ] Bengali rendering tested.
+
+[ ] Dark Theme tested.
+
+[ ] Light Theme tested.
+
+[ ] Responsive layouts tested.
+
+[ ] TalkBack tested.
+
+[ ] Accessibility checked.
+
+[ ] Compose performance reviewed.
+
+[ ] Authentication tested.
+
+[ ] Five RBAC roles tested.
+
+[ ] Firestore rules tested.
+
+[ ] Room database tested.
+
+[ ] PDF workflows tested with synthetic fixtures.
+
+[ ] Backup tested.
+
+[ ] Restore tested.
+
+[ ] Regression tests passed.
+
+[ ] No critical known bugs remain.
+
+[ ] Final APK build verified.
+
+[ ] Documentation delivered.
+
+========================================================
+PART 33 — FINAL WORKING INSTRUCTION
+========================================================
+
+Start by inspecting the existing repository and available design references.
+
+Do not ask the user to repeat requirements already provided.
+
+Do not produce generic design recommendations unrelated to the current application.
+
+Use actual project files as the primary source of truth.
+
+Use current official documentation and relevant UX research.
+
+First complete the baseline audit.
+
+Then create the prioritized improvement plan.
+
+Then implement the improvements directly.
+
+Do not stop after the audit report.
+
+Do not leave broken or fake functionality.
+
+Do not introduce paid services.
+
+Do not add Firebase Storage, Cloud Functions or a Cloud Application Database.
+
+Maintain the existing LOCAL-FIRST architecture.
+
+Do not store individual voting status or vote-choice information.
+
+Use only synthetic data in AI-facing tests and screenshots.
+
+Preserve working functionality.
+
+Run builds and tests after every significant implementation phase.
+
+At the end, provide a clear report separating:
+
+- Audited
+- Implemented
+- Tested
+- Not Tested
+- Pending
+- Known Limitations
+
+Never fabricate results.
+
+FINAL APPLICATION:
+
+৬ নং ওয়ার্ড ভোটার অনুসন্ধান
+
+APP CREATOR:
+
+মোঃ শাকিল
+
+FINAL OBJECTIVE:
+
+Transform the existing application into a professionally designed, accessible, consistent, secure, maintainable and fully tested Native Android application through evidence-based UI/UX audit and direct engineering implementation.

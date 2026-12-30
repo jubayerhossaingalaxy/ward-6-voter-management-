@@ -1,0 +1,8 @@
+# Known Limitations & Release Notes
+
+1. **Authentication Method:** Uses Google Sign-In via Credential Manager (`GetSignInWithGoogleOption`). Enabling Email/Password authentication requires manual configuration in the Firebase Console outside this automated build environment.
+2. **Offline Revocation Delay:** When a device is completely offline, a remote account suspension or role downgrade in Firestore cannot reach that device immediately. The updated state is enforced automatically upon reconnection and fresh profile verification.
+3. **Scanned Bengali OCR Binaries:** The local PDF engine (`PdfRenderer`, `PdfImagePreprocessor`, `PdfLayoutEngine`) performs bounded-memory rendering, Otsu binarization, skew/contrast checks, and 1/2/3-column layout separation. Live character OCR on scanned bitmap pages requires bundling Tesseract Bengali trained data (`ben.traineddata`) during production packaging.
+4. **Image Generation Billing (`gemini-nano-banana-3`):** Generating 1K/2K/4K notice banners through Firebase AI Logic requires a Firebase Blaze billing plan when deployed beyond sandbox quotas.
+5. **Firestore Emulator Rules Suite:** `firestore.test.js` is included in the repository root for automated verification with `@firebase/rules-unit-testing` and `node --test`. In containers without Node.js installed, execute the suite on a CI runner or workstation with Node 20+ and the Firebase CLI (`firebase emulators:exec --only firestore "node --test firestore.test.js"`).
+6. **Synthetic Seed Data:** On first launch, 12 clearly marked non-identifying synthetic Bengali Ward 6 records are seeded locally for testing search, statistics, PDF generation, and backup/restore.
