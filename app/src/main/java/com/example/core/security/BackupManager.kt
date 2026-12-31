@@ -13,6 +13,7 @@ import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
+import java.security.MessageDigest
 
 data class BackupPreview(
     val uri: Uri,
@@ -150,7 +151,11 @@ class BackupManager(
             val payloadBase64 = envelope.optString("payload")
             val encryptedBytes = android.util.Base64.decode(payloadBase64, android.util.Base64.NO_WRAP)
             val actualHash = HashUtils.sha256HexBytes(encryptedBytes)
-            require(expectedHash.isNotBlank() && expectedHash == actualHash) {
+            val hashesMatch = expectedHash.isNotBlank() && MessageDigest.isEqual(
+                expectedHash.lowercase().toByteArray(Charsets.US_ASCII),
+                actualHash.lowercase().toByteArray(Charsets.US_ASCII)
+            )
+            require(hashesMatch) {
                 "ব্যাকআপ ফাইলটির অখণ্ডতা (SHA-256) যাচাই ব্যর্থ হয়েছে।"
             }
 

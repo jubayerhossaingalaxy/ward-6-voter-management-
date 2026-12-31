@@ -104,3 +104,18 @@ Docs updated in session 1: `AGENTS.md`, `README.md`, `docs/release/KNOWN_LIMITAT
 **Not verified (be explicit):** rendering on a real Android device, TalkBack, font scaling, real data/network behaviour — the showcase is a web prototype with fictional Guest-Demo-style data; inputs are display-only.
 
 **Sources used:** `Routes.kt`, `AppRoot.kt`, `ui/**/*.kt`, `RbacModels.kt`, `components/DesignSystem.kt` (state/banner texts).
+
+## Session 3 — Independent audit, targeted fixes & re-verification
+- **Fixes applied:**
+  1. `AuthHelper.kt`: Added explicit `NoCredentialException` handling in silent & interactive Credential Manager flows (cleared both `CredentialManagerMisuse` lint warnings and improved Bengali error copy).
+  2. `DesignStudioScreen.kt`: Added `BackHandler(enabled = isEditorOpen)` and moved Photo Picker image copy to `Dispatchers.IO`.
+  3. `CandidateProfileScreen.kt`: Added `BackHandler(enabled = showForm)`, async bounded `LocalFileImage` decoding (`inJustDecodeBounds`, 512px cap on `Dispatchers.IO`), and async image copy.
+  4. `PdfProcessor.kt`: Replaced `ocrDraft!!` assertions with `activeOcrDraft`.
+  5. `BackupManager.kt`: Used `MessageDigest.isEqual` for SHA-256 backup checksum comparison.
+- **Verification executed directly:**
+  - `compile_applet`: **PASS**
+  - `./gradlew :app:testDebugUnitTest`: **PASS** — **94/94** across 17 classes (0 failed, 0 errors, 0 skipped)
+  - `./gradlew :app:compileReleaseKotlin`: **PASS**
+  - `./gradlew :app:lintDebug`: **PASS** — **0 errors, 121 warnings** (down from 123; updated snapshot copied to `docs/qa/evidence/lint-results-debug.txt`)
+  - `firestore.test.js`: **NOT RUN** in this container (`node_modules` absent; JDK 21 vs required JDK 25+)
+- **Full report:** `docs/qa/FINAL_PRODUCTION_VERIFICATION.md`

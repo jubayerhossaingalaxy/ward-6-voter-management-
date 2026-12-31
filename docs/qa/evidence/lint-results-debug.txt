@@ -1,4 +1,4 @@
-app/src/main/java/com/example/core/security/AppCheckConfig.kt:35: Warning: Consider using apply() instead; commit writes its data to persistent storage immediately, whereas apply will handle it in the background [ApplySharedPref]
+/app/applet/app/src/main/java/com/example/core/security/AppCheckConfig.kt:35: Warning: Consider using apply() instead; commit writes its data to persistent storage immediately, whereas apply will handle it in the background [ApplySharedPref]
                     .commit()
                      ~~~~~~~~
 
@@ -7,24 +7,10 @@ app/src/main/java/com/example/core/security/AppCheckConfig.kt:35: Warning: Consi
    commit blocks and writes its data to persistent storage immediately, apply
    will handle it in the background.
 
-app/src/main/java/com/example/ui/auth/AuthHelper.kt:68: Warning: Call to CredentialManager.getCredential without use of NoCredentialException [CredentialManagerMisuse]
-            val cred = credentialManager.getCredential(activity, request).credential
-                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-app/src/main/java/com/example/ui/auth/AuthHelper.kt:112: Warning: Call to CredentialManager.getCredential without use of NoCredentialException [CredentialManagerMisuse]
-            val cred = credentialManager.getCredential(activity, request).credential
-                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-   Explanation for issues of type "CredentialManagerMisuse":
-   When calling CredentialManager.getCredential or
-   CredentialManager.getCredentialAsync, you should handle
-   NoCredentialException somewhere in your project.
-
-   https://developer.android.com/identity/sign-in/credential-manager#handle-exceptions
-
-gradle/wrapper/gradle-wrapper.properties:3: Warning: A newer version of Gradle than 9.3.1 is available: 9.9.4 [AndroidGradlePluginVersion]
+/app/applet/gradle/wrapper/gradle-wrapper.properties:3: Warning: A newer version of Gradle than 9.3.1 is available: 9.9.4 [AndroidGradlePluginVersion]
 distributionUrl=https\://services.gradle.org/distributions/gradle-9.3.1-bin.zip
                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-gradle/libs.versions.toml:2: Warning: A newer version of com.android.application than 9.1.1 is available: 9.5.3 [AndroidGradlePluginVersion]
+/app/applet/gradle/libs.versions.toml:2: Warning: A newer version of com.android.application than 9.1.1 is available: 9.5.3 [AndroidGradlePluginVersion]
 agp = "9.1.1"
       ~~~~~~~
 
@@ -35,76 +21,73 @@ agp = "9.1.1"
    with an older version. However, you may simply not be aware that a more
    recent version is available, and that is what this lint check helps find.
 
-gradle/libs.versions.toml:3: Warning: A newer version of androidx.core:core-ktx than 1.18.0 is available: 1.20.0 [GradleDependency]
+/app/applet/gradle/libs.versions.toml:3: Warning: A newer version of androidx.core:core-ktx than 1.18.0 is available: 1.20.0 [GradleDependency]
 coreKtx = "1.18.0"
           ~~~~~~~~
-gradle/libs.versions.toml:7: Warning: A newer version of androidx.lifecycle:lifecycle-runtime-ktx than 2.8.7 is available: 2.11.1 [GradleDependency]
+/app/applet/gradle/libs.versions.toml:7: Warning: A newer version of androidx.lifecycle:lifecycle-runtime-ktx than 2.8.7 is available: 2.11.1 [GradleDependency]
 lifecycleRuntimeKtx = "2.8.7"
                       ~~~~~~~
-gradle/libs.versions.toml:8: Warning: A newer version of androidx.lifecycle:lifecycle-viewmodel-compose than 2.8.7 is available: 2.11.1 [GradleDependency]
+/app/applet/gradle/libs.versions.toml:8: Warning: A newer version of androidx.lifecycle:lifecycle-viewmodel-compose than 2.8.7 is available: 2.11.1 [GradleDependency]
 lifecycleViewmodelCompose = "2.8.7"
                             ~~~~~~~
-gradle/libs.versions.toml:9: Warning: A newer version of androidx.lifecycle:lifecycle-runtime-compose than 2.8.7 is available: 2.11.1 [GradleDependency]
+/app/applet/gradle/libs.versions.toml:9: Warning: A newer version of androidx.lifecycle:lifecycle-runtime-compose than 2.8.7 is available: 2.11.1 [GradleDependency]
 lifecycleRuntimeCompose = "2.8.7"
                           ~~~~~~~
-gradle/libs.versions.toml:10: Warning: A newer version of androidx.activity:activity-compose than 1.10.1 is available: 1.13.1 [GradleDependency]
+/app/applet/gradle/libs.versions.toml:10: Warning: A newer version of androidx.activity:activity-compose than 1.10.1 is available: 1.13.1 [GradleDependency]
 activityCompose = "1.10.1"
                   ~~~~~~~~
-gradle/libs.versions.toml:12: Warning: A newer version of androidx.compose:compose-bom than 2026.06.01 is available: 2026.12.00 [GradleDependency]
+/app/applet/gradle/libs.versions.toml:12: Warning: A newer version of androidx.compose:compose-bom than 2026.06.01 is available: 2026.12.00 [GradleDependency]
 composeBom = "2026.06.01"
              ~~~~~~~~~~~~
-gradle/libs.versions.toml:14: Warning: A newer version of androidx.navigation:navigation-compose than 2.8.9 is available: 2.10.2 [GradleDependency]
+/app/applet/gradle/libs.versions.toml:14: Warning: A newer version of androidx.navigation:navigation-compose than 2.8.9 is available: 2.10.2 [GradleDependency]
 navigationCompose = "2.8.9"
                     ~~~~~~~
-gradle/libs.versions.toml:15: Warning: A newer version of androidx.room:room-runtime than 2.7.0 is available: 2.8.5 [GradleDependency]
+/app/applet/gradle/libs.versions.toml:15: Warning: A newer version of androidx.room:room-runtime than 2.7.0 is available: 2.8.5 [GradleDependency]
 roomRuntime = "2.7.0"
               ~~~~~~~
-gradle/libs.versions.toml:16: Warning: A newer version of androidx.room:room-ktx than 2.7.0 is available: 2.8.5 [GradleDependency]
+/app/applet/gradle/libs.versions.toml:16: Warning: A newer version of androidx.room:room-ktx than 2.7.0 is available: 2.8.5 [GradleDependency]
 roomKtx = "2.7.0"
           ~~~~~~~
-gradle/libs.versions.toml:17: Warning: A newer version of androidx.room:room-compiler than 2.7.0 is available: 2.8.5 [GradleDependency]
+/app/applet/gradle/libs.versions.toml:17: Warning: A newer version of androidx.room:room-compiler than 2.7.0 is available: 2.8.5 [GradleDependency]
 roomCompiler = "2.7.0"
                ~~~~~~~
-gradle/libs.versions.toml:19: Warning: A newer version of androidx.test:core than 1.6.1 is available: 1.7.0 [GradleDependency]
+/app/applet/gradle/libs.versions.toml:19: Warning: A newer version of androidx.test:core than 1.6.1 is available: 1.7.0 [GradleDependency]
 core = "1.6.1"
        ~~~~~~~
-gradle/libs.versions.toml:20: Warning: A newer version of androidx.test:runner than 1.6.2 is available: 1.7.0 [GradleDependency]
+/app/applet/gradle/libs.versions.toml:20: Warning: A newer version of androidx.test:runner than 1.6.2 is available: 1.7.0 [GradleDependency]
 runner = "1.6.2"
          ~~~~~~~
-gradle/libs.versions.toml:27: Warning: A newer version of com.google.android.gms:play-services-location than 21.3.0 is available: 21.4.0 [GradleDependency]
+/app/applet/gradle/libs.versions.toml:27: Warning: A newer version of com.google.android.gms:play-services-location than 21.3.0 is available: 21.4.0 [GradleDependency]
 playServicesLocation = "21.3.0"
                        ~~~~~~~~
-gradle/libs.versions.toml:28: Warning: A newer version of androidx.camera:camera-camera2 than 1.5.0 is available: 1.7.0 [GradleDependency]
+/app/applet/gradle/libs.versions.toml:28: Warning: A newer version of androidx.camera:camera-camera2 than 1.5.0 is available: 1.7.0 [GradleDependency]
 cameraCamera2 = "1.5.0"
                 ~~~~~~~
-gradle/libs.versions.toml:29: Warning: A newer version of androidx.camera:camera-lifecycle than 1.5.0 is available: 1.7.0 [GradleDependency]
+/app/applet/gradle/libs.versions.toml:29: Warning: A newer version of androidx.camera:camera-lifecycle than 1.5.0 is available: 1.7.0 [GradleDependency]
 cameraLifecycle = "1.5.0"
                   ~~~~~~~
-gradle/libs.versions.toml:30: Warning: A newer version of androidx.camera:camera-view than 1.5.0 is available: 1.7.0 [GradleDependency]
+/app/applet/gradle/libs.versions.toml:30: Warning: A newer version of androidx.camera:camera-view than 1.5.0 is available: 1.7.0 [GradleDependency]
 cameraView = "1.5.0"
              ~~~~~~~
-gradle/libs.versions.toml:31: Warning: A newer version of androidx.camera:camera-core than 1.5.0 is available: 1.7.0 [GradleDependency]
+/app/applet/gradle/libs.versions.toml:31: Warning: A newer version of androidx.camera:camera-core than 1.5.0 is available: 1.7.0 [GradleDependency]
 cameraCore = "1.5.0"
              ~~~~~~~
-gradle/libs.versions.toml:33: Warning: A newer version of com.squareup.okhttp3:okhttp than 4.10.0 is available: 4.12.0 [GradleDependency]
-okhttp = "4.10.0"
-         ~~~~~~~~
-gradle/libs.versions.toml:36: Warning: A newer version of androidx.datastore:datastore-preferences than 1.1.7 is available: 1.3.0 [GradleDependency]
+/app/applet/gradle/libs.versions.toml:36: Warning: A newer version of androidx.datastore:datastore-preferences than 1.1.7 is available: 1.3.0 [GradleDependency]
 datastorePreferences = "1.1.7"
                        ~~~~~~~
-gradle/libs.versions.toml:38: Warning: A newer version of com.google.firebase:firebase-bom than 35.1.0 is available: 35.3.0 [GradleDependency]
+/app/applet/gradle/libs.versions.toml:38: Warning: A newer version of com.google.firebase:firebase-bom than 35.1.0 is available: 35.3.0 [GradleDependency]
 firebaseBom = "35.1.0"
               ~~~~~~~~
-gradle/libs.versions.toml:40: Warning: A newer version of com.google.gms.google-services than 4.5.0 is available: 4.6.0 [GradleDependency]
+/app/applet/gradle/libs.versions.toml:40: Warning: A newer version of com.google.gms.google-services than 4.5.0 is available: 4.6.0 [GradleDependency]
 googleServices = "4.5.0"
                  ~~~~~~~
-gradle/libs.versions.toml:41: Warning: A newer version of androidx.credentials:credentials than 1.5.0 is available: 1.6.0 [GradleDependency]
+/app/applet/gradle/libs.versions.toml:41: Warning: A newer version of androidx.credentials:credentials than 1.5.0 is available: 1.6.0 [GradleDependency]
 credentials = "1.5.0"
               ~~~~~~~
-gradle/libs.versions.toml:41: Warning: A newer version of androidx.credentials:credentials-play-services-auth than 1.5.0 is available: 1.6.0 [GradleDependency]
+/app/applet/gradle/libs.versions.toml:41: Warning: A newer version of androidx.credentials:credentials-play-services-auth than 1.5.0 is available: 1.6.0 [GradleDependency]
 credentials = "1.5.0"
               ~~~~~~~
-gradle/libs.versions.toml:42: Warning: A newer version of com.google.android.libraries.identity.googleid:googleid than 1.1.1 is available: 1.2.1 [GradleDependency]
+/app/applet/gradle/libs.versions.toml:42: Warning: A newer version of com.google.android.libraries.identity.googleid:googleid than 1.1.1 is available: 1.2.1 [GradleDependency]
 googleid = "1.1.1"
            ~~~~~~~
 
@@ -115,9 +98,33 @@ googleid = "1.1.1"
    However, you may simply not be aware that a more recent version is
    available, and that is what this lint check helps find.
 
-gradle/libs.versions.toml:11: Warning: A newer version of org.jetbrains.kotlin.plugin.compose than 2.4.21 is available: 2.5.0 [NewerVersionAvailable]
+/app/applet/gradle/libs.versions.toml:11: Warning: A newer version of org.jetbrains.kotlin.plugin.compose than 2.4.21 is available: 2.5.0 [NewerVersionAvailable]
 kotlin = "2.4.21"
          ~~~~~~~~
+/app/applet/gradle/libs.versions.toml:18: Warning: A newer version of org.jetbrains.kotlinx:kotlinx-coroutines-test than 1.10.2 is available: 1.11.0 [NewerVersionAvailable]
+kotlinxCoroutinesTest = "1.10.2"
+                        ~~~~~~~~
+/app/applet/gradle/libs.versions.toml:22: Warning: A newer version of com.squareup.retrofit2:retrofit than 2.12.0 is available: 3.0.0 [NewerVersionAvailable]
+retrofit = "2.12.0"
+           ~~~~~~~~
+/app/applet/gradle/libs.versions.toml:23: Warning: A newer version of com.squareup.retrofit2:converter-moshi than 2.12.0 is available: 3.0.0 [NewerVersionAvailable]
+converterMoshi = "2.12.0"
+                 ~~~~~~~~
+/app/applet/gradle/libs.versions.toml:24: Warning: A newer version of org.jetbrains.kotlinx:kotlinx-coroutines-android than 1.10.2 is available: 1.11.0 [NewerVersionAvailable]
+kotlinxCoroutinesAndroid = "1.10.2"
+                           ~~~~~~~~
+/app/applet/gradle/libs.versions.toml:25: Warning: A newer version of org.jetbrains.kotlinx:kotlinx-coroutines-core than 1.10.2 is available: 1.11.0 [NewerVersionAvailable]
+kotlinxCoroutinesCore = "1.10.2"
+                        ~~~~~~~~
+/app/applet/gradle/libs.versions.toml:32: Warning: A newer version of com.squareup.okhttp3:logging-interceptor than 4.10.0 is available: 5.5.1 [NewerVersionAvailable]
+loggingInterceptor = "4.10.0"
+                     ~~~~~~~~
+/app/applet/gradle/libs.versions.toml:33: Warning: A newer version of com.squareup.okhttp3:okhttp than 4.10.0 is available: 5.5.1 [NewerVersionAvailable]
+okhttp = "4.10.0"
+         ~~~~~~~~
+/app/applet/gradle/libs.versions.toml:37: Warning: A newer version of org.robolectric:robolectric than 4.16.1 is available: 4.18.1 [NewerVersionAvailable]
+robolectric = "4.16.1"
+              ~~~~~~~~
 
    Explanation for issues of type "NewerVersionAvailable":
    This detector checks with a central repository to see if there are newer
@@ -127,25 +134,25 @@ kotlin = "2.4.21"
    MavenCentral dependency, and connects to the library every time, which
    makes it more flexible but also much slower.
 
-app/src/main/java/com/example/ui/components/AppControls.kt:52: Warning: Modifier parameter should be the first optional parameter [ModifierParameter from androidx.compose.ui]
+/app/applet/app/src/main/java/com/example/ui/components/AppControls.kt:52: Warning: Modifier parameter should be the first optional parameter [ModifierParameter from androidx.compose.ui]
     modifier: Modifier = Modifier,
     ~~~~~~~~
-app/src/main/java/com/example/ui/components/AppControls.kt:212: Warning: Modifier parameter should be the first optional parameter [ModifierParameter from androidx.compose.ui]
+/app/applet/app/src/main/java/com/example/ui/components/AppControls.kt:212: Warning: Modifier parameter should be the first optional parameter [ModifierParameter from androidx.compose.ui]
     modifier: Modifier = Modifier
     ~~~~~~~~
-app/src/main/java/com/example/ui/components/DesignSystem.kt:108: Warning: Modifier parameter should be the first optional parameter [ModifierParameter from androidx.compose.ui]
+/app/applet/app/src/main/java/com/example/ui/components/DesignSystem.kt:108: Warning: Modifier parameter should be the first optional parameter [ModifierParameter from androidx.compose.ui]
     modifier: Modifier = Modifier,
     ~~~~~~~~
-app/src/main/java/com/example/ui/components/DesignSystem.kt:376: Warning: Modifier parameter should be the first optional parameter [ModifierParameter from androidx.compose.ui]
+/app/applet/app/src/main/java/com/example/ui/components/DesignSystem.kt:376: Warning: Modifier parameter should be the first optional parameter [ModifierParameter from androidx.compose.ui]
 fun LoadingStateView(message: String = "তথ্য লোড হচ্ছে…", modifier: Modifier = Modifier) {
                                                           ~~~~~~~~
-app/src/main/java/com/example/ui/components/DesignSystem.kt:402: Warning: Modifier parameter should be the first optional parameter [ModifierParameter from androidx.compose.ui]
+/app/applet/app/src/main/java/com/example/ui/components/DesignSystem.kt:402: Warning: Modifier parameter should be the first optional parameter [ModifierParameter from androidx.compose.ui]
     modifier: Modifier = Modifier
     ~~~~~~~~
-app/src/main/java/com/example/ui/components/DesignSystem.kt:455: Warning: Modifier parameter should be the first optional parameter [ModifierParameter from androidx.compose.ui]
+/app/applet/app/src/main/java/com/example/ui/components/DesignSystem.kt:455: Warning: Modifier parameter should be the first optional parameter [ModifierParameter from androidx.compose.ui]
     modifier: Modifier = Modifier
     ~~~~~~~~
-app/src/main/java/com/example/ui/components/DesignSystem.kt:471: Warning: Modifier parameter should be the first optional parameter [ModifierParameter from androidx.compose.ui]
+/app/applet/app/src/main/java/com/example/ui/components/DesignSystem.kt:471: Warning: Modifier parameter should be the first optional parameter [ModifierParameter from androidx.compose.ui]
     modifier: Modifier = Modifier
     ~~~~~~~~
 
@@ -161,7 +168,7 @@ app/src/main/java/com/example/ui/components/DesignSystem.kt:471: Warning: Modifi
    Identifier: androidx.compose.ui
    Feedback: https://issuetracker.google.com/issues/new?component=612128
 
-app/src/main/java/com/example/core/security/AppCheckConfig.kt:46: Warning: Use of this function is discouraged because resource reflection makes it harder to perform build optimizations and compile-time verification of code. It is much more efficient to retrieve resources by identifier (e.g. R.foo.bar) than by name (e.g. getIdentifier("bar", "foo", null)). [DiscouragedApi]
+/app/applet/app/src/main/java/com/example/core/security/AppCheckConfig.kt:46: Warning: Use of this function is discouraged because resource reflection makes it harder to perform build optimizations and compile-time verification of code. It is much more efficient to retrieve resources by identifier (e.g. R.foo.bar) than by name (e.g. getIdentifier("bar", "foo", null)). [DiscouragedApi]
             val resId = context.resources.getIdentifier(
                                           ~~~~~~~~~~~~~
 
@@ -169,97 +176,97 @@ app/src/main/java/com/example/core/security/AppCheckConfig.kt:46: Warning: Use o
    Discouraged APIs are allowed and are not deprecated, but they may be unfit
    for common use (e.g. due to slow performance or subtle behavior).
 
-app/src/main/res/values/colors.xml:3: Warning: The resource R.color.purple_200 appears to be unused [UnusedResources]
+/app/applet/app/src/main/res/values/colors.xml:3: Warning: The resource R.color.purple_200 appears to be unused [UnusedResources]
     <color name="purple_200">#FFBB86FC</color>
            ~~~~~~~~~~~~~~~~~
-app/src/main/res/values/colors.xml:4: Warning: The resource R.color.purple_500 appears to be unused [UnusedResources]
+/app/applet/app/src/main/res/values/colors.xml:4: Warning: The resource R.color.purple_500 appears to be unused [UnusedResources]
     <color name="purple_500">#FF6200EE</color>
            ~~~~~~~~~~~~~~~~~
-app/src/main/res/values/colors.xml:5: Warning: The resource R.color.purple_700 appears to be unused [UnusedResources]
+/app/applet/app/src/main/res/values/colors.xml:5: Warning: The resource R.color.purple_700 appears to be unused [UnusedResources]
     <color name="purple_700">#FF3700B3</color>
            ~~~~~~~~~~~~~~~~~
-app/src/main/res/values/colors.xml:6: Warning: The resource R.color.teal_200 appears to be unused [UnusedResources]
+/app/applet/app/src/main/res/values/colors.xml:6: Warning: The resource R.color.teal_200 appears to be unused [UnusedResources]
     <color name="teal_200">#FF03DAC5</color>
            ~~~~~~~~~~~~~~~
-app/src/main/res/values/colors.xml:7: Warning: The resource R.color.teal_700 appears to be unused [UnusedResources]
+/app/applet/app/src/main/res/values/colors.xml:7: Warning: The resource R.color.teal_700 appears to be unused [UnusedResources]
     <color name="teal_700">#FF018786</color>
            ~~~~~~~~~~~~~~~
-app/src/main/res/values/colors.xml:8: Warning: The resource R.color.black appears to be unused [UnusedResources]
+/app/applet/app/src/main/res/values/colors.xml:8: Warning: The resource R.color.black appears to be unused [UnusedResources]
     <color name="black">#FF000000</color>
            ~~~~~~~~~~~~
-app/src/main/res/values/colors.xml:9: Warning: The resource R.color.white appears to be unused [UnusedResources]
+/app/applet/app/src/main/res/values/colors.xml:9: Warning: The resource R.color.white appears to be unused [UnusedResources]
     <color name="white">#FFFFFFFF</color>
            ~~~~~~~~~~~~
-app/src/main/res/values/firebase_applet_config.xml:4: Warning: The resource R.string.recaptcha_site_key appears to be unused [UnusedResources]
+/app/applet/app/src/main/res/values/firebase_applet_config.xml:4: Warning: The resource R.string.recaptcha_site_key appears to be unused [UnusedResources]
     <string name="recaptcha_site_key" translatable="false">6LftKlUuAAAAAHbgbJXwmFnjzxVHhXUwXXYiuNP5</string>
             ~~~~~~~~~~~~~~~~~~~~~~~~~
-app/src/main/res/values/strings.xml:7: Warning: The resource R.string.status_online appears to be unused [UnusedResources]
+/app/applet/app/src/main/res/values/strings.xml:7: Warning: The resource R.string.status_online appears to be unused [UnusedResources]
     <string name="status_online">অনলাইন</string>
             ~~~~~~~~~~~~~~~~~~~~
-app/src/main/res/values/strings.xml:8: Warning: The resource R.string.status_offline appears to be unused [UnusedResources]
+/app/applet/app/src/main/res/values/strings.xml:8: Warning: The resource R.string.status_offline appears to be unused [UnusedResources]
     <string name="status_offline">অফলাইন</string>
             ~~~~~~~~~~~~~~~~~~~~~
-app/src/main/res/values/strings.xml:9: Warning: The resource R.string.status_loading appears to be unused [UnusedResources]
+/app/applet/app/src/main/res/values/strings.xml:9: Warning: The resource R.string.status_loading appears to be unused [UnusedResources]
     <string name="status_loading">তথ্য লোড হচ্ছে…</string>
             ~~~~~~~~~~~~~~~~~~~~~
-app/src/main/res/values/strings.xml:10: Warning: The resource R.string.status_offline_banner appears to be unused [UnusedResources]
+/app/applet/app/src/main/res/values/strings.xml:10: Warning: The resource R.string.status_offline_banner appears to be unused [UnusedResources]
     <string name="status_offline_banner">অফলাইন মোড: শুধু স্থানীয় Room ডেটাবেস চালু আছে। অনলাইন অ্যাডমিন ও AI কাজ সাময়িকভাবে বন্ধ।</string>
             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-app/src/main/res/values/strings.xml:11: Warning: The resource R.string.status_unauthorized_title appears to be unused [UnusedResources]
+/app/applet/app/src/main/res/values/strings.xml:11: Warning: The resource R.string.status_unauthorized_title appears to be unused [UnusedResources]
     <string name="status_unauthorized_title">অনুমতি প্রত্যাখ্যাত</string>
             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-app/src/main/res/values/strings.xml:12: Warning: The resource R.string.status_unauthorized_body appears to be unused [UnusedResources]
+/app/applet/app/src/main/res/values/strings.xml:12: Warning: The resource R.string.status_unauthorized_body appears to be unused [UnusedResources]
     <string name="status_unauthorized_body">এই অংশে প্রবেশ করার জন্য আপনার পর্যাপ্ত অনুমতি নেই।</string>
             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-app/src/main/res/values/strings.xml:15: Warning: The resource R.string.action_back appears to be unused [UnusedResources]
+/app/applet/app/src/main/res/values/strings.xml:15: Warning: The resource R.string.action_back appears to be unused [UnusedResources]
     <string name="action_back">ফিরে যান</string>
             ~~~~~~~~~~~~~~~~~~
-app/src/main/res/values/strings.xml:16: Warning: The resource R.string.action_menu_open appears to be unused [UnusedResources]
+/app/applet/app/src/main/res/values/strings.xml:16: Warning: The resource R.string.action_menu_open appears to be unused [UnusedResources]
     <string name="action_menu_open">মেনু খুলুন</string>
             ~~~~~~~~~~~~~~~~~~~~~~~
-app/src/main/res/values/strings.xml:17: Warning: The resource R.string.action_cancel appears to be unused [UnusedResources]
+/app/applet/app/src/main/res/values/strings.xml:17: Warning: The resource R.string.action_cancel appears to be unused [UnusedResources]
     <string name="action_cancel">বাতিল</string>
             ~~~~~~~~~~~~~~~~~~~~
-app/src/main/res/values/strings.xml:18: Warning: The resource R.string.action_confirm appears to be unused [UnusedResources]
+/app/applet/app/src/main/res/values/strings.xml:18: Warning: The resource R.string.action_confirm appears to be unused [UnusedResources]
     <string name="action_confirm">নিশ্চিত করুন</string>
             ~~~~~~~~~~~~~~~~~~~~~
-app/src/main/res/values/strings.xml:19: Warning: The resource R.string.action_retry appears to be unused [UnusedResources]
+/app/applet/app/src/main/res/values/strings.xml:19: Warning: The resource R.string.action_retry appears to be unused [UnusedResources]
     <string name="action_retry">আবার চেষ্টা করুন</string>
             ~~~~~~~~~~~~~~~~~~~
-app/src/main/res/values/strings.xml:20: Warning: The resource R.string.action_clear_filter appears to be unused [UnusedResources]
+/app/applet/app/src/main/res/values/strings.xml:20: Warning: The resource R.string.action_clear_filter appears to be unused [UnusedResources]
     <string name="action_clear_filter">ফিল্টার পরিষ্কার করুন</string>
             ~~~~~~~~~~~~~~~~~~~~~~~~~~
-app/src/main/res/values/strings.xml:21: Warning: The resource R.string.action_sign_out appears to be unused [UnusedResources]
+/app/applet/app/src/main/res/values/strings.xml:21: Warning: The resource R.string.action_sign_out appears to be unused [UnusedResources]
     <string name="action_sign_out">সাইন আউট করুন</string>
             ~~~~~~~~~~~~~~~~~~~~~~
-app/src/main/res/values/strings.xml:22: Warning: The resource R.string.action_dashboard_return appears to be unused [UnusedResources]
+/app/applet/app/src/main/res/values/strings.xml:22: Warning: The resource R.string.action_dashboard_return appears to be unused [UnusedResources]
     <string name="action_dashboard_return">ড্যাশবোর্ডে ফিরে যান</string>
             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-app/src/main/res/values/strings.xml:25: Warning: The resource R.string.nav_home appears to be unused [UnusedResources]
+/app/applet/app/src/main/res/values/strings.xml:25: Warning: The resource R.string.nav_home appears to be unused [UnusedResources]
     <string name="nav_home">হোম</string>
             ~~~~~~~~~~~~~~~
-app/src/main/res/values/strings.xml:26: Warning: The resource R.string.nav_search appears to be unused [UnusedResources]
+/app/applet/app/src/main/res/values/strings.xml:26: Warning: The resource R.string.nav_search appears to be unused [UnusedResources]
     <string name="nav_search">অনুসন্ধান</string>
             ~~~~~~~~~~~~~~~~~
-app/src/main/res/values/strings.xml:27: Warning: The resource R.string.nav_pdf appears to be unused [UnusedResources]
+/app/applet/app/src/main/res/values/strings.xml:27: Warning: The resource R.string.nav_pdf appears to be unused [UnusedResources]
     <string name="nav_pdf">PDF</string>
             ~~~~~~~~~~~~~~
-app/src/main/res/values/strings.xml:28: Warning: The resource R.string.nav_admin appears to be unused [UnusedResources]
+/app/applet/app/src/main/res/values/strings.xml:28: Warning: The resource R.string.nav_admin appears to be unused [UnusedResources]
     <string name="nav_admin">অ্যাডমিন</string>
             ~~~~~~~~~~~~~~~~
-app/src/main/res/values/strings.xml:29: Warning: The resource R.string.nav_stats appears to be unused [UnusedResources]
+/app/applet/app/src/main/res/values/strings.xml:29: Warning: The resource R.string.nav_stats appears to be unused [UnusedResources]
     <string name="nav_stats">পরিসংখ্যান</string>
             ~~~~~~~~~~~~~~~~
-app/src/main/res/values/strings.xml:30: Warning: The resource R.string.nav_settings appears to be unused [UnusedResources]
+/app/applet/app/src/main/res/values/strings.xml:30: Warning: The resource R.string.nav_settings appears to be unused [UnusedResources]
     <string name="nav_settings">সেটিংস</string>
             ~~~~~~~~~~~~~~~~~~~
-app/src/main/res/values/strings.xml:34: Warning: The resource R.string.pdf_cancel_processing appears to be unused [UnusedResources]
+/app/applet/app/src/main/res/values/strings.xml:34: Warning: The resource R.string.pdf_cancel_processing appears to be unused [UnusedResources]
     <string name="pdf_cancel_processing">প্রসেসিং বাতিল করুন</string>
             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-app/src/main/res/values/strings.xml:35: Warning: The resource R.string.pdf_cancelled_msg appears to be unused [UnusedResources]
+/app/applet/app/src/main/res/values/strings.xml:35: Warning: The resource R.string.pdf_cancelled_msg appears to be unused [UnusedResources]
     <string name="pdf_cancelled_msg">PDF প্রসেসিং ব্যবহারকারীর অনুরোধে বাতিল করা হয়েছে।</string>
             ~~~~~~~~~~~~~~~~~~~~~~~~
-app/src/main/res/values/strings.xml:36: Warning: The resource R.string.pdf_local_storage_note appears to be unused [UnusedResources]
+/app/applet/app/src/main/res/values/strings.xml:36: Warning: The resource R.string.pdf_local_storage_note appears to be unused [UnusedResources]
     <string name="pdf_local_storage_note">স্থানীয় অভ্যন্তরীণ স্টোরেজে নিরাপদভাবে প্রক্রিয়াজাত</string>
             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
@@ -296,11 +303,11 @@ app/src/main/res/values/strings.xml:36: Warning: The resource R.string.pdf_local
    </lint>
    ```
 
-app/src/main/res/mipmap-hdpi/ic_launcher.png: Warning: Launcher icons should not fill every pixel of their square region; see the design guide for details [IconLauncherShape]
-app/src/main/res/mipmap-mdpi/ic_launcher.png: Warning: Launcher icons should not fill every pixel of their square region; see the design guide for details [IconLauncherShape]
-app/src/main/res/mipmap-xhdpi/ic_launcher.png: Warning: Launcher icons should not fill every pixel of their square region; see the design guide for details [IconLauncherShape]
-app/src/main/res/mipmap-xxhdpi/ic_launcher.png: Warning: Launcher icons should not fill every pixel of their square region; see the design guide for details [IconLauncherShape]
-app/src/main/res/mipmap-xxxhdpi/ic_launcher.png: Warning: Launcher icons should not fill every pixel of their square region; see the design guide for details [IconLauncherShape]
+/app/applet/app/src/main/res/mipmap-hdpi/ic_launcher.png: Warning: Launcher icons should not fill every pixel of their square region; see the design guide for details [IconLauncherShape]
+/app/applet/app/src/main/res/mipmap-mdpi/ic_launcher.png: Warning: Launcher icons should not fill every pixel of their square region; see the design guide for details [IconLauncherShape]
+/app/applet/app/src/main/res/mipmap-xhdpi/ic_launcher.png: Warning: Launcher icons should not fill every pixel of their square region; see the design guide for details [IconLauncherShape]
+/app/applet/app/src/main/res/mipmap-xxhdpi/ic_launcher.png: Warning: Launcher icons should not fill every pixel of their square region; see the design guide for details [IconLauncherShape]
+/app/applet/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png: Warning: Launcher icons should not fill every pixel of their square region; see the design guide for details [IconLauncherShape]
 
    Explanation for issues of type "IconLauncherShape":
    According to the Android Design Guide
@@ -312,7 +319,7 @@ app/src/main/res/mipmap-xxxhdpi/ic_launcher.png: Warning: Launcher icons should 
    The unique silhouette implies that your launcher icon should not be a
    filled square.
 
-app/src/main/res/drawable/ic_ward_emblem_1798665709997.jpg: Warning: Found bitmap drawable res/drawable/ic_ward_emblem_1798665709997.jpg in densityless folder [IconLocation]
+/app/applet/app/src/main/res/drawable/ic_ward_emblem_1798665709997.jpg: Warning: Found bitmap drawable res/drawable/ic_ward_emblem_1798665709997.jpg in densityless folder [IconLocation]
 
    Explanation for issues of type "IconLocation":
    The res/drawable folder is intended for density-independent graphics such
@@ -323,127 +330,127 @@ app/src/main/res/drawable/ic_ward_emblem_1798665709997.jpg: Warning: Found bitma
 
    https://developer.android.com/guide/practices/screens_support.html
 
-app/src/main/java/com/example/core/security/AppCheckConfig.kt:33: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+/app/applet/app/src/main/java/com/example/core/security/AppCheckConfig.kt:33: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
                 prefs.edit()
                 ~~~~~~~~~~~~
-app/src/main/java/com/example/data/pdf/DocumentGenerator.kt:117: Warning: Use the KTX extension function String.toColorInt instead? [UseKtx]
+/app/applet/app/src/main/java/com/example/data/pdf/DocumentGenerator.kt:117: Warning: Use the KTX extension function String.toColorInt instead? [UseKtx]
                 color = Color.parseColor("#064E3B")
                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~
-app/src/main/java/com/example/data/pdf/DocumentGenerator.kt:117: Warning: Use the KTX extension function String.toColorInt instead? [UseKtx]
+/app/applet/app/src/main/java/com/example/data/pdf/DocumentGenerator.kt:117: Warning: Use the KTX extension function String.toColorInt instead? [UseKtx]
                 color = Color.parseColor("#064E3B")
                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~
-app/src/main/java/com/example/data/pdf/DocumentGenerator.kt:127: Warning: Use the KTX extension function String.toColorInt instead? [UseKtx]
+/app/applet/app/src/main/java/com/example/data/pdf/DocumentGenerator.kt:127: Warning: Use the KTX extension function String.toColorInt instead? [UseKtx]
                 color = Color.parseColor("#D1FAE5")
                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~
-app/src/main/java/com/example/data/pdf/DocumentGenerator.kt:127: Warning: Use the KTX extension function String.toColorInt instead? [UseKtx]
+/app/applet/app/src/main/java/com/example/data/pdf/DocumentGenerator.kt:127: Warning: Use the KTX extension function String.toColorInt instead? [UseKtx]
                 color = Color.parseColor("#D1FAE5")
                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~
-app/src/main/java/com/example/data/pdf/DocumentGenerator.kt:131: Warning: Use the KTX extension function String.toColorInt instead? [UseKtx]
+/app/applet/app/src/main/java/com/example/data/pdf/DocumentGenerator.kt:131: Warning: Use the KTX extension function String.toColorInt instead? [UseKtx]
                 color = Color.parseColor("#F5F8F6")
                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~
-app/src/main/java/com/example/data/pdf/DocumentGenerator.kt:131: Warning: Use the KTX extension function String.toColorInt instead? [UseKtx]
+/app/applet/app/src/main/java/com/example/data/pdf/DocumentGenerator.kt:131: Warning: Use the KTX extension function String.toColorInt instead? [UseKtx]
                 color = Color.parseColor("#F5F8F6")
                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~
-app/src/main/java/com/example/data/pdf/DocumentGenerator.kt:135: Warning: Use the KTX extension function String.toColorInt instead? [UseKtx]
+/app/applet/app/src/main/java/com/example/data/pdf/DocumentGenerator.kt:135: Warning: Use the KTX extension function String.toColorInt instead? [UseKtx]
                 color = Color.parseColor("#CBD5D1")
                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~
-app/src/main/java/com/example/data/pdf/DocumentGenerator.kt:135: Warning: Use the KTX extension function String.toColorInt instead? [UseKtx]
+/app/applet/app/src/main/java/com/example/data/pdf/DocumentGenerator.kt:135: Warning: Use the KTX extension function String.toColorInt instead? [UseKtx]
                 color = Color.parseColor("#CBD5D1")
                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~
-app/src/main/java/com/example/data/pdf/DocumentGenerator.kt:141: Warning: Use the KTX extension function String.toColorInt instead? [UseKtx]
+/app/applet/app/src/main/java/com/example/data/pdf/DocumentGenerator.kt:141: Warning: Use the KTX extension function String.toColorInt instead? [UseKtx]
                 color = Color.parseColor("#061C15")
                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~
-app/src/main/java/com/example/data/pdf/DocumentGenerator.kt:141: Warning: Use the KTX extension function String.toColorInt instead? [UseKtx]
+/app/applet/app/src/main/java/com/example/data/pdf/DocumentGenerator.kt:141: Warning: Use the KTX extension function String.toColorInt instead? [UseKtx]
                 color = Color.parseColor("#061C15")
                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~
-app/src/main/java/com/example/data/pdf/DocumentGenerator.kt:146: Warning: Use the KTX extension function String.toColorInt instead? [UseKtx]
+/app/applet/app/src/main/java/com/example/data/pdf/DocumentGenerator.kt:146: Warning: Use the KTX extension function String.toColorInt instead? [UseKtx]
                 color = Color.parseColor("#1F3A30")
                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~
-app/src/main/java/com/example/data/pdf/DocumentGenerator.kt:146: Warning: Use the KTX extension function String.toColorInt instead? [UseKtx]
+/app/applet/app/src/main/java/com/example/data/pdf/DocumentGenerator.kt:146: Warning: Use the KTX extension function String.toColorInt instead? [UseKtx]
                 color = Color.parseColor("#1F3A30")
                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~
-app/src/main/java/com/example/data/pdf/DocumentGenerator.kt:151: Warning: Use the KTX extension function String.toColorInt instead? [UseKtx]
+/app/applet/app/src/main/java/com/example/data/pdf/DocumentGenerator.kt:151: Warning: Use the KTX extension function String.toColorInt instead? [UseKtx]
                 color = Color.parseColor("#4B6359")
                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~
-app/src/main/java/com/example/data/pdf/DocumentGenerator.kt:151: Warning: Use the KTX extension function String.toColorInt instead? [UseKtx]
+/app/applet/app/src/main/java/com/example/data/pdf/DocumentGenerator.kt:151: Warning: Use the KTX extension function String.toColorInt instead? [UseKtx]
                 color = Color.parseColor("#4B6359")
                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~
-app/src/main/java/com/example/data/pdf/DocumentGenerator.kt:233: Warning: Use the KTX extension function String.toColorInt instead? [UseKtx]
+/app/applet/app/src/main/java/com/example/data/pdf/DocumentGenerator.kt:233: Warning: Use the KTX extension function String.toColorInt instead? [UseKtx]
                 color = Color.parseColor("#064E3B")
                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~
-app/src/main/java/com/example/data/pdf/DocumentGenerator.kt:233: Warning: Use the KTX extension function String.toColorInt instead? [UseKtx]
+/app/applet/app/src/main/java/com/example/data/pdf/DocumentGenerator.kt:233: Warning: Use the KTX extension function String.toColorInt instead? [UseKtx]
                 color = Color.parseColor("#064E3B")
                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~
-app/src/main/java/com/example/data/pdf/DocumentGenerator.kt:238: Warning: Use the KTX extension function String.toColorInt instead? [UseKtx]
+/app/applet/app/src/main/java/com/example/data/pdf/DocumentGenerator.kt:238: Warning: Use the KTX extension function String.toColorInt instead? [UseKtx]
                 color = Color.parseColor("#064E3B")
                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~
-app/src/main/java/com/example/data/pdf/DocumentGenerator.kt:238: Warning: Use the KTX extension function String.toColorInt instead? [UseKtx]
+/app/applet/app/src/main/java/com/example/data/pdf/DocumentGenerator.kt:238: Warning: Use the KTX extension function String.toColorInt instead? [UseKtx]
                 color = Color.parseColor("#064E3B")
                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~
-app/src/main/java/com/example/data/pdf/DocumentGenerator.kt:248: Warning: Use the KTX extension function String.toColorInt instead? [UseKtx]
+/app/applet/app/src/main/java/com/example/data/pdf/DocumentGenerator.kt:248: Warning: Use the KTX extension function String.toColorInt instead? [UseKtx]
                 color = Color.parseColor("#4B6359")
                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~
-app/src/main/java/com/example/data/pdf/DocumentGenerator.kt:248: Warning: Use the KTX extension function String.toColorInt instead? [UseKtx]
+/app/applet/app/src/main/java/com/example/data/pdf/DocumentGenerator.kt:248: Warning: Use the KTX extension function String.toColorInt instead? [UseKtx]
                 color = Color.parseColor("#4B6359")
                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~
-app/src/main/java/com/example/data/pdf/DocumentGenerator.kt:253: Warning: Use the KTX extension function String.toColorInt instead? [UseKtx]
+/app/applet/app/src/main/java/com/example/data/pdf/DocumentGenerator.kt:253: Warning: Use the KTX extension function String.toColorInt instead? [UseKtx]
                 color = Color.parseColor("#061C15")
                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~
-app/src/main/java/com/example/data/pdf/DocumentGenerator.kt:253: Warning: Use the KTX extension function String.toColorInt instead? [UseKtx]
+/app/applet/app/src/main/java/com/example/data/pdf/DocumentGenerator.kt:253: Warning: Use the KTX extension function String.toColorInt instead? [UseKtx]
                 color = Color.parseColor("#061C15")
                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~
-app/src/main/java/com/example/data/pdf/DocumentGenerator.kt:328: Warning: Use the KTX extension function String.toColorInt instead? [UseKtx]
+/app/applet/app/src/main/java/com/example/data/pdf/DocumentGenerator.kt:328: Warning: Use the KTX extension function String.toColorInt instead? [UseKtx]
                 color = Color.parseColor("#064E3B")
                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~
-app/src/main/java/com/example/data/pdf/DocumentGenerator.kt:328: Warning: Use the KTX extension function String.toColorInt instead? [UseKtx]
+/app/applet/app/src/main/java/com/example/data/pdf/DocumentGenerator.kt:328: Warning: Use the KTX extension function String.toColorInt instead? [UseKtx]
                 color = Color.parseColor("#064E3B")
                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~
-app/src/main/java/com/example/data/pdf/DocumentGenerator.kt:334: Warning: Use the KTX extension function String.toColorInt instead? [UseKtx]
+/app/applet/app/src/main/java/com/example/data/pdf/DocumentGenerator.kt:334: Warning: Use the KTX extension function String.toColorInt instead? [UseKtx]
                 color = Color.parseColor("#4B6359")
                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~
-app/src/main/java/com/example/data/pdf/DocumentGenerator.kt:334: Warning: Use the KTX extension function String.toColorInt instead? [UseKtx]
+/app/applet/app/src/main/java/com/example/data/pdf/DocumentGenerator.kt:334: Warning: Use the KTX extension function String.toColorInt instead? [UseKtx]
                 color = Color.parseColor("#4B6359")
                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~
-app/src/main/java/com/example/data/pdf/DocumentGenerator.kt:389: Warning: Use the KTX extension function String.toColorInt instead? [UseKtx]
+/app/applet/app/src/main/java/com/example/data/pdf/DocumentGenerator.kt:389: Warning: Use the KTX extension function String.toColorInt instead? [UseKtx]
                         color = Color.parseColor("#061C15")
                                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~
-app/src/main/java/com/example/data/pdf/DocumentGenerator.kt:389: Warning: Use the KTX extension function String.toColorInt instead? [UseKtx]
+/app/applet/app/src/main/java/com/example/data/pdf/DocumentGenerator.kt:389: Warning: Use the KTX extension function String.toColorInt instead? [UseKtx]
                         color = Color.parseColor("#061C15")
                                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~
-app/src/main/java/com/example/data/pdf/DocumentGenerator.kt:410: Warning: Use the KTX extension function Canvas.withTranslation instead? [UseKtx]
+/app/applet/app/src/main/java/com/example/data/pdf/DocumentGenerator.kt:410: Warning: Use the KTX extension function Canvas.withTranslation instead? [UseKtx]
                     canvas.save()
                     ~~~~~~~~~~~~~
-app/src/main/java/com/example/data/pdf/PdfImagePreprocessor.kt:56: Warning: Use the KTX function createBitmap instead? [UseKtx]
+/app/applet/app/src/main/java/com/example/data/pdf/PdfImagePreprocessor.kt:56: Warning: Use the KTX function createBitmap instead? [UseKtx]
         val processed = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-app/src/main/java/com/example/data/pdf/PdfImagePreprocessor.kt:77: Warning: Use the KTX extension function Bitmap.scale instead? [UseKtx]
+/app/applet/app/src/main/java/com/example/data/pdf/PdfImagePreprocessor.kt:77: Warning: Use the KTX extension function Bitmap.scale instead? [UseKtx]
         return Bitmap.createScaledBitmap(src, w, h, true)
                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-app/src/main/java/com/example/data/pdf/PdfProcessor.kt:49: Warning: Use the KTX function createBitmap instead? [UseKtx]
+/app/applet/app/src/main/java/com/example/data/pdf/PdfProcessor.kt:49: Warning: Use the KTX function createBitmap instead? [UseKtx]
                             val bitmap = Bitmap.createBitmap(bmpW, bmpH, Bitmap.Config.ARGB_8888)
                                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-app/src/main/java/com/example/data/pdf/PdfProcessor.kt:87: Warning: Use the KTX function createBitmap instead? [UseKtx]
+/app/applet/app/src/main/java/com/example/data/pdf/PdfProcessor.kt:87: Warning: Use the KTX function createBitmap instead? [UseKtx]
                                 val bmp = Bitmap.createBitmap(
                                           ^
-app/src/main/java/com/example/data/pdf/PdfProcessor.kt:97: Warning: Use the KTX extension function Bitmap.scale instead? [UseKtx]
+/app/applet/app/src/main/java/com/example/data/pdf/PdfProcessor.kt:97: Warning: Use the KTX extension function Bitmap.scale instead? [UseKtx]
                                     val metricsSource = if (scale == legacyScale) bmp else Bitmap.createScaledBitmap(
                                                                                            ^
-app/src/main/java/com/example/printer/renderer/UniversalPrintRenderer.kt:127: Warning: Use the KTX extension function Bitmap.scale instead? [UseKtx]
+/app/applet/app/src/main/java/com/example/printer/renderer/UniversalPrintRenderer.kt:127: Warning: Use the KTX extension function Bitmap.scale instead? [UseKtx]
                         val scaled = Bitmap.createScaledBitmap(bmp, pageWidth - 64, scaledH.coerceAtLeast(1), true)
                                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-app/src/main/java/com/example/printer/renderer/UniversalPrintRenderer.kt:142: Warning: Use the KTX extension function Canvas.withClip instead? [UseKtx]
+/app/applet/app/src/main/java/com/example/printer/renderer/UniversalPrintRenderer.kt:142: Warning: Use the KTX extension function Canvas.withClip instead? [UseKtx]
                         canvas.save()
                         ~~~~~~~~~~~~~
-app/src/main/java/com/example/printer/renderer/UniversalPrintRenderer.kt:195: Warning: Use the KTX function createBitmap instead? [UseKtx]
+/app/applet/app/src/main/java/com/example/printer/renderer/UniversalPrintRenderer.kt:195: Warning: Use the KTX function createBitmap instead? [UseKtx]
         val bitmap = Bitmap.createBitmap(safeWidth, totalHeight, Bitmap.Config.ARGB_8888)
                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-app/src/main/java/com/example/printer/renderer/UniversalPrintRenderer.kt:199: Warning: Use the KTX extension function Canvas.withTranslation instead? [UseKtx]
+/app/applet/app/src/main/java/com/example/printer/renderer/UniversalPrintRenderer.kt:199: Warning: Use the KTX extension function Canvas.withTranslation instead? [UseKtx]
         canvas.save()
         ~~~~~~~~~~~~~
-app/src/main/java/com/example/printer/renderer/UniversalPrintRenderer.kt:236: Warning: Use the KTX extension function Bitmap.scale instead? [UseKtx]
+/app/applet/app/src/main/java/com/example/printer/renderer/UniversalPrintRenderer.kt:236: Warning: Use the KTX extension function Bitmap.scale instead? [UseKtx]
                 listOf(Bitmap.createScaledBitmap(decoded, widthPx, scaledH, true))
                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-app/src/main/java/com/example/printer/renderer/UniversalPrintRenderer.kt:267: Warning: Use the KTX function createBitmap instead? [UseKtx]
+/app/applet/app/src/main/java/com/example/printer/renderer/UniversalPrintRenderer.kt:267: Warning: Use the KTX function createBitmap instead? [UseKtx]
                         val bmp = Bitmap.createBitmap(widthPx, h, Bitmap.Config.ARGB_8888)
                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
@@ -503,4 +510,4 @@ app/src/main/java/com/example/printer/renderer/UniversalPrintRenderer.kt:267: Wa
    </lint>
    ```
 
-0 errors, 116 warnings
+0 errors, 121 warnings

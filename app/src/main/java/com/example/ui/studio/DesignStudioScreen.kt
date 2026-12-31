@@ -1,5 +1,6 @@
 package com.example.ui.studio
 
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -52,6 +53,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -70,7 +72,7 @@ import com.example.ui.components.BadgeTone
 import com.example.ui.components.EmptyStateView
 import com.example.ui.components.SectionCard
 import com.example.ui.components.StatusBadge
-import java.io.File
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -82,9 +84,15 @@ fun DesignStudioScreen(
     onExportPdf: (DocumentTemplateEntity) -> Unit
 ) {
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     var editingTemplate by remember { mutableStateOf<DocumentTemplateEntity?>(null) }
     var isEditorOpen by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf<DocumentTemplateEntity?>(null) }
+
+    BackHandler(enabled = isEditorOpen) {
+        isEditorOpen = false
+        editingTemplate = null
+    }
 
     // Editor state + Undo/Redo stacks
     var title by remember(editingTemplate?.id, isEditorOpen) { mutableStateOf(editingTemplate?.titleBn ?: "নতুন প্রশাসনিক টেমপ্লেট") }
@@ -115,7 +123,9 @@ fun DesignStudioScreen(
         contract = ActivityResultContracts.PickVisualMedia()
     ) { uri ->
         if (uri != null) {
-            copyPickedImageToLocal(context, uri, "template_media", "logo")?.let { logoPath = it }
+            scope.launch {
+                copyPickedImageToLocal(context, uri, "template_media", "logo")?.let { logoPath = it }
+            }
         }
     }
 

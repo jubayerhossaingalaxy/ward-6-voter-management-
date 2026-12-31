@@ -109,19 +109,19 @@ class PdfProcessor(
                                     val ocrDraft = ocrEngine?.recognize(bmp)?.let { ocr ->
                                         OcrPageAssembler.assemble(ocr, index + 1, bmp.width, bmp.height)
                                     }
-                                    val hasOcrRecords = ocrDraft != null && ocrDraft.records.isNotEmpty()
+                                    val activeOcrDraft = ocrDraft?.takeIf { it.records.isNotEmpty() }
                                     val estColumns = when {
                                         metrics.contrastStdDev < 5f -> 0
                                         page.width > page.height -> 3
                                         else -> 2
                                     }
-                                    val layout = if (hasOcrRecords) ocrDraft!!.layout else when (estColumns) {
+                                    val layout = activeOcrDraft?.layout ?: when (estColumns) {
                                         0 -> PdfLayoutType.EMPTY
                                         1 -> PdfLayoutType.ONE_COLUMN
                                         2 -> PdfLayoutType.TWO_COLUMN
                                         else -> PdfLayoutType.THREE_COLUMN
                                     }
-                                    val records = if (hasOcrRecords) ocrDraft!!.records else emptyList()
+                                    val records = activeOcrDraft?.records.orEmpty()
                                     val issues = buildList {
                                         if (metrics.isLowResolution) add("নিম্ন রেজোলিউশন পৃষ্ঠা (${metrics.width}x${metrics.height})")
                                         if (layout == PdfLayoutType.EMPTY) add("পৃষ্ঠাটি ফাঁকা বলে শনাক্ত হয়েছে")
@@ -141,9 +141,9 @@ class PdfProcessor(
                                             isLandscape = page.width > page.height,
                                             rotationDegrees = 0,
                                             detectedLayout = layout,
-                                            detectedColumnCount = if (hasOcrRecords) ocrDraft!!.columnCount else estColumns,
+                                            detectedColumnCount = activeOcrDraft?.columnCount ?: estColumns,
                                             sourceMode = PdfSourceMode.SCANNED_OCR,
-                                            confidence = if (hasOcrRecords) ocrDraft!!.confidence else if (metrics.isLowResolution) 0.50f else 0.0f,
+                                            confidence = activeOcrDraft?.confidence ?: if (metrics.isLowResolution) 0.50f else 0.0f,
                                             columnsMergedDetected = ocrDraft?.columnsMerged == true,
                                             extractedRecords = records,
                                             issues = issues

@@ -2,6 +2,7 @@ package com.example.ui.studio
 
 import android.content.Context
 import android.net.Uri
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -36,7 +37,9 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -54,8 +57,22 @@ import com.example.core.database.CandidateProfileEntity
 import com.example.ui.components.BadgeTone
 import com.example.ui.components.EmptyStateView
 import com.example.ui.components.SectionCard
+import androidx.compose.ui.graphics.ImageBitmap
 import com.example.ui.components.StatusBadge
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.File
+
+private const val MAX_LOCAL_IMAGE_PX = 512
+
+private fun calculateInSampleSize(rawWidth: Int, rawHeight: Int, maxDimPx: Int): Int {
+    var inSampleSize = 1
+    while (rawWidth / inSampleSize > maxDimPx || rawHeight / inSampleSize > maxDimPx) {
+        inSampleSize *= 2
+    }
+    return inSampleSize
+}
 
 @Composable
 internal fun LocalFileImage(
@@ -64,16 +81,28 @@ internal fun LocalFileImage(
     modifier: Modifier = Modifier,
     contentScale: ContentScale = ContentScale.Crop
 ) {
-    val bitmap = remember(path) {
-        if (path.isBlank() || !File(path).exists()) null
-        else runCatching {
-            val opts = BitmapFactory.Options().apply { inSampleSize = 2 }
-            BitmapFactory.decodeFile(path, opts)?.asImageBitmap()
-        }.getOrNull()
+    val bitmap by produceState<ImageBitmap?>(initialValue = null, key1 = path) {
+        value = if (path.isBlank()) {
+            null
+        } else {
+            withContext(Dispatchers.IO) {
+                runCatching {
+                    val file = File(path)
+                    if (!file.exists()) return@runCatching null
+                    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                    BitmapFactory.decodeFile(path, bounds)
+                    if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return@runCatching null
+                    val opts = BitmapFactory.Options().apply {
+                        inSampleSize = calculateInSampleSize(bounds.outWidth, bounds.outHeight, MAX_LOCAL_IMAGE_PX)
+                    }
+                    BitmapFactory.decodeFile(path, opts)?.asImageBitmap()
+                }.getOrNull()
+            }
+        }
     }
-    if (bitmap != null) {
+    bitmap?.let { img ->
         Image(
-            bitmap = bitmap,
+            bitmap = img,
             contentDescription = contentDescription,
             contentScale = contentScale,
             modifier = modifier
@@ -82,15 +111,21 @@ internal fun LocalFileImage(
 }
 
 /**
- * Copies a zero-permission PickVisualMedia URI into local app-private storage (no Firebase Storage).
+ * Copies a zero-permission PickVisualMedia URI into local app-private storage (no Firebase Storage)
+ * on [Dispatchers.IO] so large photos never block the UI thread.
  */
-internal fun copyPickedImageToLocal(context: Context, uri: Uri, subDir: String, prefix: String): String? {
-    return runCatching {
+internal suspend fun copyPickedImageToLocal(
+    context: Context,
+    uri: Uri,
+    subDir: String,
+    prefix: String
+): String? = withContext(Dispatchers.IO) {
+    runCatching {
         val dir = File(context.filesDir, subDir).apply { mkdirs() }
         val target = File(dir, "${prefix}_${System.currentTimeMillis()}.jpg")
         context.contentResolver.openInputStream(uri)?.use { input ->
             target.outputStream().use { output -> input.copyTo(output) }
-        } ?: return null
+        } ?: return@withContext null
         target.absolutePath
     }.getOrNull()
 }
@@ -102,9 +137,15 @@ fun CandidateProfileScreen(
     onDeleteProfile: (CandidateProfileEntity) -> Unit
 ) {
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     var editing by remember { mutableStateOf<CandidateProfileEntity?>(null) }
     var showForm by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf<CandidateProfileEntity?>(null) }
+
+    BackHandler(enabled = showForm) {
+        showForm = false
+        editing = null
+    }
 
     var candidateName by remember(editing?.id, showForm) { mutableStateOf(editing?.candidateNameBn.orEmpty()) }
     var photoPath by remember(editing?.id, showForm) { mutableStateOf(editing?.photoLocalPath.orEmpty()) }
@@ -122,7 +163,9 @@ fun CandidateProfileScreen(
         contract = ActivityResultContracts.PickVisualMedia()
     ) { uri ->
         if (uri != null) {
-            copyPickedImageToLocal(context, uri, "candidate_media", "candidate")?.let { photoPath = it }
+            scope.launch {
+                copyPickedImageToLocal(context, uri, "candidate_media", "candidate")?.let { photoPath = it }
+            }
         }
     }
 
@@ -130,7 +173,9 @@ fun CandidateProfileScreen(
         contract = ActivityResultContracts.PickVisualMedia()
     ) { uri ->
         if (uri != null) {
-            copyPickedImageToLocal(context, uri, "candidate_media", "party_logo")?.let { partyLogoPath = it }
+            scope.launch {
+                copyPickedImageToLocal(context, uri, "candidate_media", "party_logo")?.let { partyLogoPath = it }
+            }
         }
     }
 
