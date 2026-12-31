@@ -1,13 +1,12 @@
 name: CI
 
-# Build + test proof for every push to main and every pull request.
+# Build + test proof, MANUAL ONLY (owner rule, 2026-12-31: do not run CI
+# repeatedly; account-block risk). Start it from the Actions tab
+# ("Run workflow") or `gh workflow run ci.yml` when the owner asks.
 # No artifacts and no caches are stored (owner rule: artifact/cache = 0);
 # the APK size + SHA-256 and the test counts are printed in the log/summary.
 
 on:
-  push:
-    branches: [main]
-  pull_request:
   workflow_dispatch:
 
 permissions:
