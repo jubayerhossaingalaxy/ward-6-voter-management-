@@ -19,3 +19,9 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+# tesseract4android: native methods are bound by JNI name and the native side calls back
+# into these classes, so they must survive shrinking/obfuscation untouched.
+-keep class com.googlecode.tesseract.android.** { *; }
+-keep class com.googlecode.leptonica.android.** { *; }
+-keep class cz.adaptech.tesseract4android.** { *; }

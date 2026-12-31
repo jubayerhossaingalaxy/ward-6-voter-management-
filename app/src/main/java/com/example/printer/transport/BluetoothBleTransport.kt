@@ -6,6 +6,7 @@ import android.bluetooth.BluetoothGattCallback
 import android.bluetooth.BluetoothGattCharacteristic
 import android.bluetooth.BluetoothManager
 import android.bluetooth.BluetoothProfile
+import android.bluetooth.BluetoothStatusCodes
 import android.bluetooth.le.ScanCallback
 import android.bluetooth.le.ScanResult
 import android.content.Context
@@ -190,12 +191,13 @@ class BluetoothBleTransport(private val context: Context) : PrintTransport {
                     )
                 }
                 val chunk = data.copyOfRange(offset, minOf(offset + chunkSize, data.size))
+                // API 33 overload: the result is a BluetoothStatusCodes value, not a Boolean.
                 val ok = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                     activeGatt.writeCharacteristic(
                         characteristic,
                         chunk,
                         BluetoothGattCharacteristic.WRITE_TYPE_NO_RESPONSE
-                    ) == 0
+                    ) == BluetoothStatusCodes.SUCCESS
                 } else {
                     @Suppress("DEPRECATION")
                     characteristic.value = chunk

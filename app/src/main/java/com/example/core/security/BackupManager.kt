@@ -32,7 +32,7 @@ data class BackupPreview(
 class BackupManager(
     private val context: Context,
     private val db: WardDatabase,
-    private val cryptoManager: CryptoManager = CryptoManager()
+    private val cryptoManager: BackupCipher = CryptoManager()
 ) {
     private val backupDir: File
         get() = File(context.filesDir, "backups").apply { mkdirs() }

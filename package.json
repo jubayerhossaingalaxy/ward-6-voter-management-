@@ -1,0 +1,19 @@
+{
+  "name": "ward6-voter-management-rules-tests",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Firestore security rules unit tests for ৬ নং ওয়ার্ড ভোটার অনুসন্ধান (run against the Firestore emulator defined in firebase.json).",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test:rules": "firebase emulators:exec --only firestore --project demo-ward6 \"node --test firestore.test.js\"",
+    "emulator": "firebase emulators:start --only firestore --project demo-ward6",
+    "test:rules:running": "node --test firestore.test.js"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^6.0.0",
+    "firebase-tools": "^16.0.1"
+  }
+}

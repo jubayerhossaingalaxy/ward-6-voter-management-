@@ -34,6 +34,7 @@ import com.example.domain.model.PageInspectionResult
 import com.example.domain.model.RegistrationRequestDto
 import com.example.domain.model.UserProfileDto
 import com.example.domain.model.UserRole
+import com.example.domain.usecase.OfflineProfilePolicy
 import com.example.domain.usecase.RbacEvaluator
 import com.google.firebase.Firebase
 import com.google.firebase.auth.FirebaseAuth
@@ -145,6 +146,9 @@ class AppViewModel(private val container: AppContainer) : ViewModel() {
     private var profileListenerJob: Job? = null
     private var adminListenersJob: Job? = null
     private var currentListeningUid: String? = null
+
+    /** RBAC-09: true while the active session is served from the cached (not freshly verified) profile. */
+    private var usingCachedProfile = false
 
     // Local Room Data
     val areas: StateFlow<List<AreaConfigurationEntity>> = container.localWardRepository.areas
@@ -286,6 +290,13 @@ class AppViewModel(private val container: AppContainer) : ViewModel() {
         viewModelScope.launch {
             container.localWardRepository.ensureProductionAreasInitialized()
         }
+        // RBAC-09: re-verify as soon as connectivity returns so a remote suspension/downgrade
+        // takes effect on the device without waiting for an app restart.
+        viewModelScope.launch {
+            container.networkMonitor.isOnline.collect { online ->
+                if (online) reverifyAfterReconnect()
+            }
+        }
         auth.addAuthStateListener(authStateListener)
         val initialUser = auth.currentUser
         if (initialUser != null) {
@@ -333,10 +344,34 @@ class AppViewModel(private val container: AppContainer) : ViewModel() {
         adminListenersJob?.cancel()
         adminListenersJob = null
         currentListeningUid = null
+        usingCachedProfile = false
         _allUsers.value = emptyList()
         _invitations.value = emptyList()
         _registrationRequests.value = emptyList()
         _auditLogs.value = emptyList()
+    }
+
+    /** RBAC-09: a profile served from cache (or refused as stale) is re-verified once the device is online. */
+    private fun reverifyAfterReconnect() {
+        val user = auth.currentUser ?: return
+        val needsReverify = usingCachedProfile || _authGateState.value is AuthGateState.SessionError
+        if (!needsReverify || !user.isEmailVerified) return
+        attachForUser(user, forceRefresh = true)
+    }
+
+    private fun applyCachedProfileOffline(cached: LocalProfileEntity) {
+        usingCachedProfile = true
+        applyProfileState(
+            UserProfileDto(
+                uid = cached.uid,
+                displayName = cached.displayName,
+                email = cached.email,
+                role = cached.role,
+                status = cached.status,
+                permissionVersion = cached.permissionVersion
+            ),
+            isFreshOnline = false
+        )
     }
 
     private fun detachAdminListeners() {
@@ -370,17 +405,12 @@ class AppViewModel(private val container: AppContainer) : ViewModel() {
             if (!online) {
                 val cached = container.localWardRepository.getCachedProfile(user.uid)
                 if (cached != null) {
-                    applyProfileState(
-                        UserProfileDto(
-                            uid = cached.uid,
-                            displayName = cached.displayName,
-                            email = cached.email,
-                            role = cached.role,
-                            status = cached.status,
-                            permissionVersion = cached.permissionVersion
-                        ),
-                        isFreshOnline = false
-                    )
+                    // RBAC-09: cached access is time-boxed so a remote suspension cannot be evaded by staying offline
+                    if (OfflineProfilePolicy.canUseCachedProfileOffline(cached.lastVerifiedAt)) {
+                        applyCachedProfileOffline(cached)
+                    } else {
+                        _authGateState.value = AuthGateState.SessionError(OfflineProfilePolicy.STALE_CACHE_MESSAGE_BN)
+                    }
                     return@launch
                 }
             }
@@ -388,22 +418,13 @@ class AppViewModel(private val container: AppContainer) : ViewModel() {
             val bootstrapResult = container.userManagementRepository.bootstrapOrFetchOwnProfile()
             bootstrapResult.onFailure { err ->
                 val cached = container.localWardRepository.getCachedProfile(user.uid)
-                if (cached != null) {
-                    applyProfileState(
-                        UserProfileDto(
-                            uid = cached.uid,
-                            displayName = cached.displayName,
-                            email = cached.email,
-                            role = cached.role,
-                            status = cached.status,
-                            permissionVersion = cached.permissionVersion
-                        ),
-                        isFreshOnline = false
-                    )
+                if (cached != null && OfflineProfilePolicy.canUseCachedProfileOffline(cached.lastVerifiedAt)) {
+                    applyCachedProfileOffline(cached)
                     emitToast("অফলাইন/সীমিত সংযোগ: ক্যাশড প্রোফাইল ব্যবহৃত হচ্ছে।")
                 } else {
                     _authGateState.value = AuthGateState.SessionError(
-                        err.localizedMessage ?: "প্রোফাইল যাচাই করা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করুন।"
+                        if (cached != null) OfflineProfilePolicy.STALE_CACHE_MESSAGE_BN
+                        else err.localizedMessage ?: "প্রোফাইল যাচাই করা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করুন।"
                     )
                 }
                 return@launch
@@ -434,6 +455,7 @@ class AppViewModel(private val container: AppContainer) : ViewModel() {
     }
 
     private suspend fun cacheAndApplyProfile(profile: UserProfileDto) {
+        usingCachedProfile = false
         container.localWardRepository.cacheUserProfile(
             LocalProfileEntity(
                 uid = profile.uid,
@@ -641,6 +663,28 @@ class AppViewModel(private val container: AppContainer) : ViewModel() {
                     emitToast(if (approve) "ব্যবহারকারী অনুমোদিত হয়েছে।" else "আবেদন প্রত্যাখ্যান করা হয়েছে।")
                 }
                 .onFailure { err -> emitToast(err.localizedMessage ?: "পর্যালোচনা ব্যর্থ।") }
+        }
+    }
+
+    /**
+     * LC-07: lets a SUPER_ADMIN clear a REJECTED registration request so the same Google
+     * account can be re-invited. Guarded on both the generic permission layer and the
+     * dedicated evaluator rule (online, SUPER_ADMIN-only, REJECTED-only, never own request).
+     */
+    fun deleteRegistrationRequest(request: RegistrationRequestDto) {
+        val actor = requirePermission(
+            com.example.domain.model.Permission.MANAGE_USERS,
+            requireOnline = true,
+            operation = "প্রত্যাখ্যাত আবেদন মুছে ফেলা"
+        ) ?: return
+        if (!RbacEvaluator.canDeleteRegistrationRequest(actor, request, isOnline.value)) {
+            emitToast("শুধুমাত্র সুপার অ্যাডমিন প্রত্যাখ্যাত আবেদন মুছে ফেলতে পারেন।")
+            return
+        }
+        viewModelScope.launch {
+            container.userManagementRepository.deleteRegistrationRequest(request.uid, request.status)
+                .onSuccess { emitToast("প্রত্যাখ্যাত আবেদন মুছে ফেলা হয়েছে; নতুন আমন্ত্রণ কোড তৈরি করা যাবে।") }
+                .onFailure { err -> emitToast(err.localizedMessage ?: "মুছে ফেলা যায়নি।") }
         }
     }
 

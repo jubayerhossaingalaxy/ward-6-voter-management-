@@ -18,3 +18,14 @@ local.properties
 debug.keystore
 .android-preview/
 *-debug.log
+# Firestore rules tests (Node). Install with: npm install
+node_modules/
+.firebase/
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+database-debug.log
+pubsub-debug.log
+storage-debug.log
+# Python tooling cache (tools/*.py)
+__pycache__/

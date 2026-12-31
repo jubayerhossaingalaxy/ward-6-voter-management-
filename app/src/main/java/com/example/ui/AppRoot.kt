@@ -271,7 +271,7 @@ fun AppRoot(
             }
 
             is AuthGateState.SessionError -> {
-                SessionExpiredScreen(onReLogin = performSignOut)
+                SessionExpiredScreen(messageBn = state.message, onReLogin = performSignOut)
             }
 
             is AuthGateState.Active -> {
@@ -933,7 +933,8 @@ private fun AuthenticatedWorkspace(
                                     actorProfile = profile,
                                     requests = registrationRequests,
                                     isOnline = isOnline,
-                                    onReview = { uid, role, approve -> viewModel.reviewRequest(uid, role, approve) }
+                                    onReview = { uid, role, approve -> viewModel.reviewRequest(uid, role, approve) },
+                                    onDeleteRejected = { request -> viewModel.deleteRegistrationRequest(request) }
                                 )
                             }
                         }

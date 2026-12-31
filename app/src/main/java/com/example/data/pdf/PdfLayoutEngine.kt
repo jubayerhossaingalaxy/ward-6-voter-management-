@@ -112,24 +112,25 @@ object PdfLayoutEngine {
                 val text = normalizeBengaliText(block.text)
                 if (text.isBlank()) return@forEachIndexed
 
-                val serial = Regex("""(W\d+-\d{3,6}|ক্রমিক[:\s]*[\d০-৯]+)""")
+                val serial = Regex("""(W\d+-\d{3,6}|ক্রমিক[:\sঃ]*[\d০-৯]+)""")
                     .find(text)?.value
-                    ?.replace(Regex("""ক্রমিক[:\s]*"""), "$SERIAL_PREFIX-")
+                    ?.replace(Regex("""ক্রমিক[:\sঃ]*"""), "$SERIAL_PREFIX-")
                     ?: "$SERIAL_PREFIX-P${block.pageNumber}C${region.columnIndex + 1}-${idx + 1}"
 
-                val name = Regex("""নাম[:\s]*([^\n|,]+)""")
+                // "ঃ" (Bengali khanda-ta) is accepted alongside ":" because OCR of real forms reads "নামঃ"
+                val name = Regex("""নাম[:\sঃ]*([^\n|,]+)""")
                     .find(text)?.groupValues?.getOrNull(1)?.trim()
                     ?: text.lines().firstOrNull()?.take(48)?.trim().orEmpty()
 
-                val guardian = Regex("""(?:পিতা|অভিভাবক)[:\s]*([^\n|,]+)""")
+                val guardian = Regex("""(?:পিতা|অভিভাবক)[:\sঃ]*([^\n|,]+)""")
                     .find(text)?.groupValues?.getOrNull(1)?.trim()
                     ?: "অনির্ধারিত (রিভিউ প্রয়োজন)"
 
-                val household = Regex("""(?:বাড়ি|হোল্ডিং)[:\s]*([^\n|,]+)""")
+                val household = Regex("""(?:বাড়ি|হোল্ডিং)[:\sঃ]*([^\n|,]+)""")
                     .find(text)?.groupValues?.getOrNull(1)?.trim()
                     ?: "হোল্ডিং-${block.pageNumber}${region.columnIndex + 1}"
 
-                val area = Regex("""(?:এলাকা|পাড়া)[:\s]*([^\n|,]+)""")
+                val area = Regex("""(?:এলাকা|পাড়া)[:\sঃ]*([^\n|,]+)""")
                     .find(text)?.groupValues?.getOrNull(1)?.trim()
                     ?: defaultAreaBn
 

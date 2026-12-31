@@ -117,6 +117,8 @@ dependencies {
   implementation(libs.firebase.appcheck.debug)
   implementation(libs.kotlinx.coroutines.android)
   implementation(libs.kotlinx.coroutines.core)
+  // On-device Bengali OCR for scanned PDF pages (Tesseract 5.5.1; trained data in assets/tessdata)
+  implementation(libs.tesseract4android)
   // implementation(libs.logging.interceptor)
   // implementation(libs.moshi.kotlin)
   // implementation(libs.okhttp)

@@ -39,6 +39,43 @@ import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
 
+/** Pagination plan of the multi-page list PDF (pure Kotlin; unit-tested on the JVM). */
+data class ListPagePlan(
+    val pageWidthPt: Int,
+    val pageHeightPt: Int,
+    val marginPt: Float,
+    val cardHeightPt: Float,
+    val gapPt: Float,
+    val headerHeightPt: Float,
+    val recordsPerPage: Int,
+    val pages: List<List<AuthorizedRecordEntity>>
+)
+
+/**
+ * Computes the same layout numbers [DocumentGenerator] draws with, without touching
+ * android.graphics (PdfDocument cannot render on a JVM, so this is the testable half of DOC-01).
+ */
+internal fun planListPages(
+    records: List<AuthorizedRecordEntity>,
+    recordsPerPage: Int,
+    pageSizeCode: String,
+    orientationCode: String,
+    customWidthMm: Int = 210,
+    customHeightMm: Int = 297
+): ListPagePlan {
+    val dims = resolvePageDimensionsPt(pageSizeCode, orientationCode, customWidthMm, customHeightMm)
+    val pageHeight = dims.heightPt
+    val margin = if (pageSizeCode == "A6") 18f else 30f
+    val cardHeight = if (pageSizeCode == "A6") 46f else 54f
+    val gap = 8f
+    val headerHeight = if (pageSizeCode == "A6") 56f else 74f
+    val usableHeight = (pageHeight - headerHeight - 60f).coerceAtLeast(cardHeight)
+    val maxFit = (usableHeight / (cardHeight + gap)).toInt().coerceAtLeast(1)
+    val perPage = recordsPerPage.coerceIn(1, maxFit)
+    val chunks = if (records.isEmpty()) listOf(emptyList()) else records.chunked(perPage)
+    return ListPagePlan(dims.widthPt, pageHeight, margin, cardHeight, gap, headerHeight, perPage, chunks)
+}
+
 /**
  * Neutral administrative PDF document generator supporting A4, A5, A6, Custom sizes,
  * Portrait/Landscape orientation, Multi-page PDFs, Neutral Information Slips (masked IDs),
@@ -66,17 +103,14 @@ class DocumentGenerator(private val context: Context) {
     ): Result<DocumentMetadataEntity> = withContext(Dispatchers.IO) {
         runCatching {
             val typeface = resolveBengaliTypeface()
-            val dims = resolvePageDimensionsPt(pageSizeCode, orientationCode, customWidthMm, customHeightMm)
-            val pageWidth = dims.widthPt
-            val pageHeight = dims.heightPt
-            val margin = if (pageSizeCode == "A6") 18f else 30f
-            val cardHeight = if (pageSizeCode == "A6") 46f else 54f
-            val gap = 8f
-            val headerHeight = if (pageSizeCode == "A6") 56f else 74f
-            val usableHeight = (pageHeight - headerHeight - 60f).coerceAtLeast(cardHeight)
-            val maxFit = (usableHeight / (cardHeight + gap)).toInt().coerceAtLeast(1)
-            val perPage = recordsPerPage.coerceIn(1, maxFit)
-            val chunks = if (records.isEmpty()) listOf(emptyList()) else records.chunked(perPage)
+            val plan = planListPages(records, recordsPerPage, pageSizeCode, orientationCode, customWidthMm, customHeightMm)
+            val pageWidth = plan.pageWidthPt
+            val pageHeight = plan.pageHeightPt
+            val margin = plan.marginPt
+            val cardHeight = plan.cardHeightPt
+            val gap = plan.gapPt
+            val headerHeight = plan.headerHeightPt
+            val chunks = plan.pages
 
             val pdf = PdfDocument()
             val headerPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {

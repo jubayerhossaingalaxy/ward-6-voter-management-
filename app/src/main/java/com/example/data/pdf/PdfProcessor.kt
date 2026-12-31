@@ -21,8 +21,16 @@ import kotlin.coroutines.coroutineContext
 /**
  * Local bounded-memory PDF inspection and rendering engine using Android PdfRenderer.
  * Never uploads source PDFs to any cloud service.
+ *
+ * When an OCR engine is supplied, each scanned page gets a real on-device Bengali OCR pass and the
+ * resulting record drafts are returned for mandatory human review (REVIEW_IMPORTS). If the engine
+ * is unavailable (e.g. no native library on this platform) the page is reported honestly with
+ * zero drafts instead of estimating fabricated records.
  */
-class PdfProcessor(private val context: Context) {
+class PdfProcessor(
+    private val context: Context,
+    val ocrEngine: BengaliOcrEngine? = BengaliOcrEngine(context)
+) {
 
     suspend fun renderPageBitmap(uri: Uri, pageIndex: Int, maxWidth: Int = 900): Result<Bitmap> =
         withContext(Dispatchers.IO) {
@@ -70,7 +78,12 @@ class PdfProcessor(private val context: Context) {
                             coroutineContext.ensureActive()
                             onProgress(index + 1, total)
                             renderer.openPage(index).use { page ->
-                                val scale = (960f / page.width.toFloat()).coerceIn(0.4f, 1.5f)
+                                // OCR needs sharper glyphs than the legacy inspection pass; memory stays bounded
+                                // because the long side is capped at OCR_MAX_LONG_SIDE_PX and the bitmap is recycled.
+                                val legacyScale = (960f / page.width.toFloat()).coerceIn(0.4f, 1.5f)
+                                val maxSideCap = (OCR_MAX_LONG_SIDE_PX / maxOf(page.width, page.height).toFloat()).coerceAtLeast(0.4f)
+                                val ocrScale = (OCR_TARGET_WIDTH_PX / page.width.toFloat()).coerceIn(0.4f, maxSideCap)
+                                val scale = if (ocrEngine != null) ocrScale else legacyScale
                                 val bmp = Bitmap.createBitmap(
                                     (page.width * scale).toInt().coerceAtLeast(1),
                                     (page.height * scale).toInt().coerceAtLeast(1),
@@ -79,22 +92,46 @@ class PdfProcessor(private val context: Context) {
                                 try {
                                     Canvas(bmp).drawColor(Color.WHITE)
                                     page.render(bmp, null, null, PdfRenderer.Page.RENDER_MODE_FOR_PRINT)
-                                    val (_, metrics) = PdfImagePreprocessor.analyzeAndPreprocess(bmp, 960)
+                                    // Quality metrics are always computed on the legacy-sized image so
+                                    // low-resolution / empty-page classification is independent of the OCR scale.
+                                    val metricsSource = if (scale == legacyScale) bmp else Bitmap.createScaledBitmap(
+                                        bmp,
+                                        (page.width * legacyScale).toInt().coerceAtLeast(1),
+                                        (page.height * legacyScale).toInt().coerceAtLeast(1),
+                                        true
+                                    )
+                                    val (_, metrics) = try {
+                                        PdfImagePreprocessor.analyzeAndPreprocess(metricsSource, 960)
+                                    } finally {
+                                        if (metricsSource !== bmp) metricsSource.recycle()
+                                    }
+
+                                    val ocrDraft = ocrEngine?.recognize(bmp)?.let { ocr ->
+                                        OcrPageAssembler.assemble(ocr, index + 1, bmp.width, bmp.height)
+                                    }
+                                    val hasOcrRecords = ocrDraft != null && ocrDraft.records.isNotEmpty()
                                     val estColumns = when {
                                         metrics.contrastStdDev < 5f -> 0
                                         page.width > page.height -> 3
                                         else -> 2
                                     }
-                                    val layout = when (estColumns) {
+                                    val layout = if (hasOcrRecords) ocrDraft!!.layout else when (estColumns) {
                                         0 -> PdfLayoutType.EMPTY
                                         1 -> PdfLayoutType.ONE_COLUMN
                                         2 -> PdfLayoutType.TWO_COLUMN
                                         else -> PdfLayoutType.THREE_COLUMN
                                     }
+                                    val records = if (hasOcrRecords) ocrDraft!!.records else emptyList()
                                     val issues = buildList {
                                         if (metrics.isLowResolution) add("নিম্ন রেজোলিউশন পৃষ্ঠা (${metrics.width}x${metrics.height})")
                                         if (layout == PdfLayoutType.EMPTY) add("পৃষ্ঠাটি ফাঁকা বলে শনাক্ত হয়েছে")
-                                        add("সীমাবদ্ধতা: অন-ডিভাইস Tesseract বাংলা OCR (ben.traineddata) বান্ডেল করা নেই। তাই কোনো অনুমানভিত্তিক বা নকল রেকর্ড তৈরি করা হয়নি।")
+                                        if (ocrDraft == null) {
+                                            add("OCR চালানো যায়নি: ${ocrEngine?.unavailableReasonBn ?: "OCR ইঞ্জিন কনফিগার করা নেই"} — কোনো অনুমানভিত্তিক বা নকল রেকর্ড তৈরি করা হয়নি।")
+                                        } else if (records.isEmpty()) {
+                                            add("কোনো পাঠযোগ্য টেক্সট শনাক্ত হয়নি (OCR) — কোনো রেকর্ড তৈরি করা হয়নি।")
+                                        }
+                                        if (ocrDraft?.columnsMerged == true) add("সনাদেহ: পাশাপাশি কলাম একসাথে মিশে যেতে পারে — ম্যানুয়াল যাচাই প্রয়োজন")
+                                        if (records.isNotEmpty()) add("${records.size}টি OCR খসড়া রেকর্ড — অনুমোদনের পূর্বে ম্যানুয়াল যাচাই বাধ্যতামূলক")
                                     }
                                     results.add(
                                         PageInspectionResult(
@@ -104,11 +141,11 @@ class PdfProcessor(private val context: Context) {
                                             isLandscape = page.width > page.height,
                                             rotationDegrees = 0,
                                             detectedLayout = layout,
-                                            detectedColumnCount = estColumns,
+                                            detectedColumnCount = if (hasOcrRecords) ocrDraft!!.columnCount else estColumns,
                                             sourceMode = PdfSourceMode.SCANNED_OCR,
-                                            confidence = if (metrics.isLowResolution) 0.50f else 0.0f,
-                                            columnsMergedDetected = false,
-                                            extractedRecords = emptyList(),
+                                            confidence = if (hasOcrRecords) ocrDraft!!.confidence else if (metrics.isLowResolution) 0.50f else 0.0f,
+                                            columnsMergedDetected = ocrDraft?.columnsMerged == true,
+                                            extractedRecords = records,
                                             issues = issues
                                         )
                                     )
@@ -190,5 +227,13 @@ class PdfProcessor(private val context: Context) {
                 }
             )
         }
+    }
+
+    companion object {
+        /** Render width (px) used for the OCR pass on scanned pages. */
+        const val OCR_TARGET_WIDTH_PX = 1600f
+
+        /** Hard cap on the long side of an OCR bitmap (bounded memory: ~23 MB ARGB at 2400x2400). */
+        const val OCR_MAX_LONG_SIDE_PX = 2400f
     }
 }

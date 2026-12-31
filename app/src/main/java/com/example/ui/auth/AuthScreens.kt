@@ -557,12 +557,14 @@ fun EmailVerificationScreen(email: String, onRefresh: () -> Unit, onSignOut: () 
 )
 
 @Composable
-fun SessionExpiredScreen(onReLogin: () -> Unit) = AccountStatusScreen(
+fun SessionExpiredScreen(messageBn: String? = null, onReLogin: () -> Unit) = AccountStatusScreen(
     titleBn = "সেশন মেয়াদোত্তীর্ণ হয়েছে",
     badgeLabel = "সেশন শেষ",
     tone = BadgeTone.WARNING,
     icon = Icons.Rounded.LockClock,
-    messageBn = "নিরাপত্তার জন্য পুনরায় আপনার Google অ্যাকাউন্ট দিয়ে সাইন ইন করে অনুমোদন যাচাই করুন।",
+    // Shows the concrete reason (e.g. stale offline cache) instead of a generic instruction
+    messageBn = messageBn?.takeIf { it.isNotBlank() }
+        ?: "নিরাপত্তার জন্য পুনরায় আপনার Google অ্যাকাউন্ট দিয়ে সাইন ইন করে অনুমোদন যাচাই করুন।",
     primaryLabel = "পুনরায় সাইন ইন করুন",
     onPrimary = onReLogin,
     onSignOut = onReLogin

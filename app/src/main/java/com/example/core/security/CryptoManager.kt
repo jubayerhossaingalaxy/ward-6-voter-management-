@@ -12,10 +12,11 @@ import javax.crypto.spec.GCMParameterSpec
 /**
  * Android Keystore backed AES-256-GCM encryption for local backups and sensitive values.
  * Wire format: [12-byte IV][ciphertext + 16-byte GCM tag].
+ * Implements [BackupCipher] so the backup envelope can be exercised with a software key in tests.
  */
-class CryptoManager(private val keyAlias: String = DEFAULT_KEY_ALIAS) {
+class CryptoManager(private val keyAlias: String = DEFAULT_KEY_ALIAS) : BackupCipher {
 
-    fun encrypt(plaintext: ByteArray): ByteArray {
+    override fun encrypt(plaintext: ByteArray): ByteArray {
         val secretKey = getOrCreateKey()
         val cipher = Cipher.getInstance(TRANSFORMATION)
         cipher.init(Cipher.ENCRYPT_MODE, secretKey)
@@ -28,7 +29,7 @@ class CryptoManager(private val keyAlias: String = DEFAULT_KEY_ALIAS) {
             .array()
     }
 
-    fun decrypt(payload: ByteArray): ByteArray {
+    override fun decrypt(payload: ByteArray): ByteArray {
         require(payload.size > 1 + IV_LENGTH_BYTES + TAG_BYTES) {
             "Encrypted payload is truncated or invalid."
         }

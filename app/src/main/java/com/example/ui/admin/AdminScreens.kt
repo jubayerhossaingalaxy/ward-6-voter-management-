@@ -250,9 +250,14 @@ fun PendingRequestsScreen(
     requests: List<RegistrationRequestDto>,
     isOnline: Boolean,
     actorProfile: UserProfileDto? = null,
-    onReview: (targetUid: String, role: UserRole, approve: Boolean) -> Unit
+    onReview: (targetUid: String, role: UserRole, approve: Boolean) -> Unit,
+    onDeleteRejected: (RegistrationRequestDto) -> Unit = {}
 ) {
     val pending = requests.filter { it.parsedStatus == RequestStatus.PENDING }
+    val rejected = requests.filter { it.parsedStatus == RequestStatus.REJECTED }
+    // Only a SUPER_ADMIN can purge stale requests, so the section is not rendered for anyone else.
+    val canSeeRejected = actorProfile?.parsedRole == UserRole.SUPER_ADMIN
+    var pendingPurge by remember { mutableStateOf<RegistrationRequestDto?>(null) }
     LazyColumn(
         modifier = Modifier.fillMaxSize().padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -293,6 +298,48 @@ fun PendingRequestsScreen(
                 }
             }
         }
+        if (canSeeRejected && rejected.isNotEmpty()) {
+            item(key = "rejected_header") {
+                SectionCard(title = "প্রত্যাখ্যাত আবেদন (পুনরায় আমন্ত্রণের পূর্বশর্ত)") {
+                    Text(
+                        "নিবন্ধন আবেদন অ্যাকাউন্ট অনুযায়ী (uid) সংরক্ষিত। প্রত্যাখ্যাত আবেদন রেখে একই Google অ্যাকাউন্টের জন্য নতুন আমন্ত্রণ কোড ব্যবহার করা যায় না — আবেদন মুছে ফেললে নতুন কোড তৈরি করা যাবে। এই কাজ অডিট লগে নথিভুক্ত হবে।",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+            items(rejected, key = { "rejected_${it.uid}" }) { req ->
+                val canDelete = RbacEvaluator.canDeleteRegistrationRequest(actorProfile, req, isOnline)
+                SectionCard(
+                    title = req.displayName,
+                    trailing = { StatusBadge(RequestStatus.REJECTED.displayNameBn, BadgeTone.ERROR) }
+                ) {
+                    Text(req.email, style = MaterialTheme.typography.bodySmall)
+                    Spacer(Modifier.height(10.dp))
+                    DestructiveButton(
+                        label = "আবেদন মুছে ফেলুন",
+                        onClick = { pendingPurge = req },
+                        enabled = canDelete && isOnline,
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                        testTag = "purge_request_${req.uid}"
+                    )
+                }
+            }
+        }
+    }
+
+    pendingPurge?.let { req ->
+        AppConfirmationDialog(
+            title = "প্রত্যাখ্যাত আবেদন মুছে ফেলবেন?",
+            message = "${req.displayName} (${req.email}) এর প্রত্যাখ্যাত আবেদন মুছে ফেলা হবে, যাতে তাকে নতুন আমন্ত্রণ কোড দেওয়া যায়। অ্যাকাউন্টের প্রোফাইল অপরিবর্তিত থাকবে।",
+            confirmLabel = "মুছে ফেলুন",
+            isDestructive = true,
+            onConfirm = {
+                pendingPurge = null
+                onDeleteRejected(req)
+            },
+            onDismiss = { pendingPurge = null }
+        )
     }
 }
 
@@ -417,7 +464,7 @@ fun AccountActionListScreen(
         item {
             SectionCard(title = title) {
                 Text(
-                    "নিরাপত্তা নোট: অফলাইন ডিভাইসে পূর্বের ক্যাশড অনুমতি তাৎক্ষণিকভাবে বাতিল নাও হতে পারে। ডিভাইস পুনরায় অনলাইনে এলে নতুন অবস্থা কার্যকর হবে।",
+                    "নিরাপত্তা নোট: অফলাইন ডিভাইসে পূর্বের ক্যাশড অনুমতি সর্বোচ্চ ৭ দিন পর্যন্ত বলবৎ থাকতে পারে; ডিভাইস অনলাইনে ফিরলে সাথে সাথে প্রোফাইল পুনরায় যাচাই হয়ে নতুন অবস্থা কার্যকর হবে।",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

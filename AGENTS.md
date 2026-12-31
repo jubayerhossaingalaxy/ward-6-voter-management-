@@ -19,6 +19,9 @@ Native Android (Kotlin + Jetpack Compose + Material 3) local-first administrativ
    - Notice banner image gen: `gemini-nano-banana-3` (1K / 2K / 4K)
 
 ## Verification Commands
-- Build verification: `compile_applet`
+- Build verification: `compile_applet` (AI Studio) or `./gradlew :app:assembleDebug` (Gradle wrapper, JDK 21, Android SDK platform 37.0; `app/google-services.json` must exist — see `docs/release/KNOWN_LIMITATIONS.md`)
 - Unit tests: `./gradlew :app:testDebugUnitTest`
-- Firestore rules tests: `node --test firestore.test.js` (requires `node` and Firestore emulator on port `8085`)
+- Android Lint: `./gradlew :app:lintDebug` (report in `app/build/reports/lint-results-debug.txt`; last run 0 errors, 116 documented warnings — `docs/qa/evidence/lint-results-debug.txt`)
+- Firestore rules tests: `npm install` once, then `npm run test:rules` (= `firebase emulators:exec --only firestore --project demo-ward6 "node --test firestore.test.js"`, needs Node 20+ and JDK 25+ for the emulator) — or `node --test firestore.test.js` with an emulator already on `127.0.0.1:8085`
+- OCR accuracy benchmark (desktop Tesseract 5.5 + the shipped `ben.traineddata`): `python3 tools/ocr_benchmark.py --font app/src/main/res/font/hind_siliguri.ttf --tessdata-dir app/src/main/assets/tessdata --out docs/qa/evidence/ocr_benchmark_results.json`
+- Execution log: `docs/qa/EXECUTION_PROGRESS.md` (continuous-execution policy; update after every phase)

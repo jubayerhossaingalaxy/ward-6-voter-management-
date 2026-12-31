@@ -301,7 +301,9 @@ fun RecordSearchScreen(
                 }
             }
         } else {
-            items(records, key = { it.id }) { rec ->
+            // serialCode is unique (Room unique index); combining it with the row id keeps keys
+            // distinct even for not-yet-saved records that share the default id 0 (A11Y-05 test).
+            items(records, key = { "${it.id}:${it.serialCode}" }) { rec ->
                 SectionCard(
                     title = rec.fullNameBn,
                     modifier = Modifier

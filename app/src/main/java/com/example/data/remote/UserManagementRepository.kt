@@ -389,6 +389,29 @@ class UserManagementRepository(private val db: FirebaseFirestore) {
         }
     }
 
+    /**
+     * LC-07: purges a REJECTED `registrationRequests/{uid}` document so the same Google account
+     * can redeem a brand-new invitation (requests are keyed by uid, so the stale document would
+     * otherwise block re-registration). `firestore.rules` permits this only for an active SUPER_ADMIN.
+     */
+    suspend fun deleteRegistrationRequest(targetUid: String, requestStatus: String): Result<Unit> {
+        val docPath = "registrationRequests/$targetUid"
+        return try {
+            val actorUid = requireUserId()
+            require(requestStatus == RequestStatus.REJECTED.name) {
+                "শুধুমাত্র প্রত্যাখ্যাত আবেদন মুছে ফেলা যায়।"
+            }
+            db.collection("registrationRequests").document(targetUid).delete().await()
+            writeAuditLog(actorUid, targetUid, "REJECTED_REQUEST_PURGED", "SUCCESS", "Rejected registration request removed to allow re-invitation")
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            handleFirestoreError(e, OperationType.DELETE, docPath)
+            Result.failure(e)
+        }
+    }
+
     suspend fun updateUserRoleOrStatus(
         targetUid: String,
         newRole: UserRole,

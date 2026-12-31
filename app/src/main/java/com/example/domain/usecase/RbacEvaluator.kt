@@ -3,6 +3,8 @@ package com.example.domain.usecase
 import com.example.domain.model.AccountStatus
 import com.example.domain.model.Permission
 import com.example.domain.model.ROLE_PERMISSIONS
+import com.example.domain.model.RegistrationRequestDto
+import com.example.domain.model.RequestStatus
 import com.example.domain.model.UserProfileDto
 import com.example.domain.model.UserRole
 
@@ -86,6 +88,24 @@ object RbacEvaluator {
         if (actor.uid == targetUid) return false
         if (!hasPermission(actor, Permission.APPROVE_REQUESTS, isOnline = isOnline, requiresFreshOnlineAuth = true)) return false
         return canAssignRole(actor.parsedRole, null, requestedRole)
+    }
+
+    /**
+     * LC-07 re-invitation guard: `registrationRequests` are keyed by `uid`, so a REJECTED request
+     * must be purged before the same Google account can redeem a brand-new invitation code.
+     * Mirrors `firestore.rules` (`isActiveSuperAdmin()` delete): only an online, active
+     * SUPER_ADMIN holding REVOKE_USERS may delete someone else's REJECTED request.
+     * PENDING or APPROVED requests are never deletable from the client.
+     */
+    fun canDeleteRegistrationRequest(
+        actor: UserProfileDto?,
+        request: RegistrationRequestDto,
+        isOnline: Boolean = true
+    ): Boolean {
+        if (actor == null || !isOnline || actor.parsedStatus != AccountStatus.ACTIVE) return false
+        if (actor.uid == request.uid) return false
+        if (request.parsedStatus != RequestStatus.REJECTED) return false
+        return hasPermission(actor, Permission.REVOKE_USERS, isOnline = isOnline, requiresFreshOnlineAuth = true)
     }
 
     fun isOnlineAdminAction(permission: Permission): Boolean {

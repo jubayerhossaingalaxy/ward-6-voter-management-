@@ -11,7 +11,7 @@ enum class PdfLayoutType(val labelBn: String, val expectedColumns: Int) {
 
 enum class PdfSourceMode(val labelBn: String) {
     TEXT_BASED("টেক্সট-ভিত্তিক PDF"),
-    SCANNED_OCR("স্ক্যানকৃত PDF (OCR প্রি-প্রসেস)")
+    SCANNED_OCR("স্ক্যানকৃত PDF (অন-ডিভাইস OCR)")
 }
 
 data class NormalizedRect(

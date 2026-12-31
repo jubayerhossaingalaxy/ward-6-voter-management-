@@ -3,12 +3,14 @@ package com.example
 import android.content.Context
 import android.database.sqlite.SQLiteConstraintException
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
@@ -27,11 +29,13 @@ import com.example.domain.model.RegistrationRequestDto
 import com.example.domain.model.RequestStatus
 import com.example.domain.model.UserProfileDto
 import com.example.domain.model.UserRole
+import com.example.domain.usecase.OfflineProfilePolicy
 import com.example.domain.usecase.RbacEvaluator
 import com.example.ui.admin.AccountActionListScreen
 import com.example.ui.admin.PendingRequestsScreen
 import com.example.ui.admin.PermissionMatrixScreen
 import com.example.ui.admin.RoleManagementScreen
+import com.example.ui.auth.SessionExpiredScreen
 import com.example.ui.theme.WardVoterTheme
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -190,6 +194,147 @@ class MasterRbacAndSecurityTest {
         val suspendedAdmin = admin.copy(status = AccountStatus.SUSPENDED.name)
         assertFalse(RbacEvaluator.canModifyUser(suspendedAdmin, viewer, newStatus = AccountStatus.SUSPENDED))
         assertFalse(RbacEvaluator.canReviewRequest(suspendedAdmin, "new_1", UserRole.VIEWER))
+    }
+
+    // ---------- LC-07: re-invitation after REJECTED ----------
+
+    private fun lc07Actors(): Map<String, UserProfileDto> {
+        fun p(uid: String, email: String, role: UserRole, status: AccountStatus = AccountStatus.ACTIVE) =
+            UserProfileDto(uid = uid, displayName = uid, email = email, role = role.name, status = status.name)
+        return mapOf(
+            "owner" to p("owner_1", RbacEvaluator.OWNER_BOOTSTRAP_EMAIL, UserRole.SUPER_ADMIN),
+            "super2" to p("super_2", "super2@example.com", UserRole.SUPER_ADMIN),
+            "admin" to p("admin_1", "admin@example.com", UserRole.ADMIN),
+            "viewer" to p("viewer_1", "viewer@example.com", UserRole.VIEWER)
+        )
+    }
+
+    private val lc07Requests: List<RegistrationRequestDto> = listOf(
+        RegistrationRequestDto(uid = "pending_1", displayName = "Pending One", email = "pending@example.com", requestedRole = UserRole.VIEWER.name, status = RequestStatus.PENDING.name),
+        RegistrationRequestDto(uid = "rejected_1", displayName = "Rejected One", email = "rejected@example.com", requestedRole = UserRole.VIEWER.name, status = RequestStatus.REJECTED.name)
+    )
+
+    @Test
+    fun lc07_purgeGuard_isSuperAdminOnlyOnlineForeignAndRejectedOnly() {
+        val actors = lc07Actors()
+        val rejected = lc07Requests[1]
+        assertEquals(RequestStatus.REJECTED, rejected.parsedStatus)
+
+        // Only an active SUPER_ADMIN may purge, and only while online
+        assertTrue(RbacEvaluator.canDeleteRegistrationRequest(actors.getValue("owner"), rejected))
+        assertTrue(RbacEvaluator.canDeleteRegistrationRequest(actors.getValue("super2"), rejected))
+        assertFalse("Delegated ADMIN must never purge requests", RbacEvaluator.canDeleteRegistrationRequest(actors.getValue("admin"), rejected))
+        assertFalse(RbacEvaluator.canDeleteRegistrationRequest(actors.getValue("viewer"), rejected))
+        assertFalse(RbacEvaluator.canDeleteRegistrationRequest(null, rejected))
+        assertFalse("Offline SUPER_ADMIN must be denied", RbacEvaluator.canDeleteRegistrationRequest(actors.getValue("owner"), rejected, isOnline = false))
+        assertFalse(RbacEvaluator.canDeleteRegistrationRequest(actors.getValue("super2").copy(status = AccountStatus.SUSPENDED.name), rejected))
+
+        // PENDING / APPROVED requests are never deletable from the client
+        assertFalse(RbacEvaluator.canDeleteRegistrationRequest(actors.getValue("owner"), lc07Requests[0]))
+        assertFalse(RbacEvaluator.canDeleteRegistrationRequest(actors.getValue("owner"), rejected.copy(status = RequestStatus.APPROVED.name)))
+
+        // Never own request, even for the bootstrap owner
+        assertFalse(RbacEvaluator.canDeleteRegistrationRequest(actors.getValue("owner"), rejected.copy(uid = "owner_1")))
+    }
+
+    @Test
+    fun lc07Ui_superAdminSeesRejectedSectionAndMustConfirmBeforePurge() {
+        var purged: String? = null
+        composeTestRule.setContent {
+            WardVoterTheme(themeMode = ThemeMode.LIGHT) {
+                PendingRequestsScreen(
+                    requests = lc07Requests,
+                    isOnline = true,
+                    actorProfile = lc07Actors().getValue("super2"),
+                    onReview = { _, _, _ -> },
+                    onDeleteRejected = { purged = it.uid }
+                )
+            }
+        }
+
+        composeTestRule.onNode(hasScrollAction()).performScrollToNode(hasTestTag("purge_request_rejected_1"))
+        composeTestRule.onNodeWithTag("purge_request_rejected_1").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("purge_request_rejected_1").performClick()
+
+        // Confirmation is mandatory: nothing is purged before the dialog is confirmed
+        composeTestRule.onNodeWithText("প্রত্যাখ্যাত আবেদন মুছে ফেলবেন?").assertIsDisplayed()
+        org.junit.Assert.assertNull("Purge must not run before confirmation", purged)
+        composeTestRule.onNodeWithText("মুছে ফেলুন").performClick()
+        assertEquals("rejected_1", purged)
+    }
+
+    @Test
+    fun lc07Ui_adminNeverSeesRejectedRequestsOrPurgeControls() {
+        composeTestRule.setContent {
+            WardVoterTheme(themeMode = ThemeMode.DARK) {
+                PendingRequestsScreen(
+                    requests = lc07Requests,
+                    isOnline = true,
+                    actorProfile = lc07Actors().getValue("admin"),
+                    onReview = { _, _, _ -> },
+                    onDeleteRejected = { org.junit.Assert.fail("ADMIN must never reach purge") }
+                )
+            }
+        }
+        composeTestRule.onNodeWithTag("purge_request_rejected_1").assertDoesNotExist()
+        composeTestRule.onNodeWithText("প্রত্যাখ্যাত আবেদন (পুনরায় আমন্ত্রণের পূর্বশর্ত)").assertDoesNotExist()
+        composeTestRule.onNodeWithText("আবেদন মুছে ফেলুন").assertDoesNotExist()
+    }
+
+    @Test
+    fun lc07Ui_offlineSuperAdminPurgeButtonIsDisabled() {
+        composeTestRule.setContent {
+            WardVoterTheme(themeMode = ThemeMode.LIGHT) {
+                PendingRequestsScreen(
+                    requests = lc07Requests,
+                    isOnline = false,
+                    actorProfile = lc07Actors().getValue("owner"),
+                    onReview = { _, _, _ -> },
+                    onDeleteRejected = { org.junit.Assert.fail("Offline purge must never run") }
+                )
+            }
+        }
+        composeTestRule.onNode(hasScrollAction()).performScrollToNode(hasTestTag("purge_request_rejected_1"))
+        composeTestRule.onNodeWithTag("purge_request_rejected_1").assertIsNotEnabled()
+    }
+
+    // ---------- RBAC-09: bounded offline window ----------
+
+    private val defaultSessionMessage = "নিরাপত্তার জন্য পুনরায় আপনার Google অ্যাকাউন্ট দিয়ে সাইন ইন করে অনুমোদন যাচাই করুন।"
+
+    @Test
+    fun rbac09Ui_sessionExpiredScreenShowsTheStaleCacheReasonInsteadOfGenericText() {
+        composeTestRule.setContent {
+            WardVoterTheme(themeMode = ThemeMode.LIGHT) {
+                SessionExpiredScreen(messageBn = OfflineProfilePolicy.STALE_CACHE_MESSAGE_BN, onReLogin = {})
+            }
+        }
+        composeTestRule.onNodeWithText(OfflineProfilePolicy.STALE_CACHE_MESSAGE_BN).assertIsDisplayed()
+        composeTestRule.onNodeWithText(defaultSessionMessage).assertDoesNotExist()
+    }
+
+    @Test
+    fun rbac09Ui_sessionExpiredScreenKeepsGenericInstructionWithoutMessage() {
+        composeTestRule.setContent {
+            WardVoterTheme(themeMode = ThemeMode.DARK) { SessionExpiredScreen(onReLogin = {}) }
+        }
+        composeTestRule.onNodeWithText(defaultSessionMessage).assertIsDisplayed()
+    }
+
+    @Test
+    fun rbac09Ui_suspendScreenNoteNamesTheSevenDayOfflineWindow() {
+        composeTestRule.setContent {
+            WardVoterTheme(themeMode = ThemeMode.LIGHT) {
+                AccountActionListScreen(
+                    actorProfile = lc07Actors().getValue("owner"),
+                    users = emptyList(),
+                    isRevocation = false,
+                    isOnline = true,
+                    onAction = { _, _ -> }
+                )
+            }
+        }
+        composeTestRule.onNodeWithText("সর্বোচ্চ ৭ দিন", substring = true).assertIsDisplayed()
     }
 
     @Test

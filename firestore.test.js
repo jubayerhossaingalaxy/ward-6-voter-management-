@@ -555,3 +555,118 @@ test("10. Audit logs restrict non-admin action spoofing and remain strictly immu
   }));
   await assertFails(ownerDb.collection("auditLogs").doc("evt_reg").delete());
 });
+
+test("11. Re-invitation after REJECTED is blocked until a SUPER_ADMIN purges the stale request (LC-07)", async () => {
+  const past = new Date(Date.now() - 5000);
+  const recent = new Date(Date.now() - 500);
+  const future = new Date(Date.now() + 86400000);
+  await seedStandardUsers(past);
+
+  const REJECTED_UID = "rejected_1";
+  const REJECTED_EMAIL = "rejected@ward6.example";
+  const FIRST_HASH = "e".repeat(64);
+  const REINVITE_HASH = "f".repeat(64);
+
+  const ownerDb = testEnv.authenticatedContext(OWNER_UID, { email: OWNER_EMAIL, email_verified: true }).firestore();
+  const secondSuperDb = testEnv.authenticatedContext(SECOND_SUPER_UID, { email: SECOND_SUPER_EMAIL, email_verified: true }).firestore();
+  const adminDb = testEnv.authenticatedContext(ADMIN_UID, { email: ADMIN_EMAIL, email_verified: true }).firestore();
+  const rejectedDb = testEnv.authenticatedContext(REJECTED_UID, { email: REJECTED_EMAIL, email_verified: true }).firestore();
+
+  const invitation = (hash) => ({
+    codeHash: hash,
+    invitedEmail: REJECTED_EMAIL,
+    assignedRole: "VIEWER",
+    createdBy: OWNER_UID,
+    status: "OPEN",
+    expiresAt: future,
+    createdAt: past,
+    updatedAt: past,
+  });
+  const redeemAndRequest = (db, hash) => (async () => {
+    const batch = db.batch();
+    batch.update(db.collection("invitations").doc(hash), {
+      status: "REDEEMED",
+      redeemedBy: REJECTED_UID,
+      updatedAt: recent,
+    });
+    batch.set(db.collection("registrationRequests").doc(REJECTED_UID), {
+      uid: REJECTED_UID,
+      email: REJECTED_EMAIL,
+      displayName: "Rejected Member",
+      invitationHash: hash,
+      requestedRole: "VIEWER",
+      status: "PENDING",
+      createdAt: past,
+      updatedAt: past,
+    });
+    await batch.commit();
+  })();
+
+  // Step 1: first invitation -> redemption -> PENDING request
+  await assertSucceeds(ownerDb.collection("invitations").doc(FIRST_HASH).set(invitation(FIRST_HASH)));
+  await assertSucceeds((async () => {
+    const batch = rejectedDb.batch();
+    batch.update(rejectedDb.collection("invitations").doc(FIRST_HASH), { status: "REDEEMED", redeemedBy: REJECTED_UID, updatedAt: recent });
+    batch.set(rejectedDb.collection("users").doc(REJECTED_UID), makeUser(REJECTED_UID, "Rejected Member", REJECTED_EMAIL, "VIEWER", "PENDING", past));
+    batch.set(rejectedDb.collection("registrationRequests").doc(REJECTED_UID), {
+      uid: REJECTED_UID,
+      email: REJECTED_EMAIL,
+      displayName: "Rejected Member",
+      invitationHash: FIRST_HASH,
+      requestedRole: "VIEWER",
+      status: "PENDING",
+      createdAt: past,
+      updatedAt: past,
+    });
+    await batch.commit();
+  })());
+
+  // Step 2: ADMIN rejects the request (request + profile updated together, version bumped)
+  await assertSucceeds(adminDb.collection("registrationRequests").doc(REJECTED_UID).update({
+    status: "REJECTED",
+    reviewedBy: ADMIN_UID,
+    notes: "not verified",
+    updatedAt: recent,
+  }));
+  await assertSucceeds(adminDb.collection("users").doc(REJECTED_UID).update({
+    role: "VIEWER",
+    status: "REJECTED",
+    approvedBy: ADMIN_UID,
+    approvedAt: recent,
+    permissionVersion: 2,
+    updatedAt: recent,
+  }));
+  await assertFails(rejectedDb.collection("users").get());
+
+  // Step 3: owner issues a brand-new invitation for the same email
+  await assertSucceeds(ownerDb.collection("invitations").doc(REINVITE_HASH).set(invitation(REINVITE_HASH)));
+
+  // Step 4: re-demption is BLOCKED while the stale registrationRequests/{uid} document exists
+  // (set() on an existing doc is an update, and non-admins may not update requests)
+  await assertFails(redeemAndRequest(rejectedDb, REINVITE_HASH));
+
+  // Step 5: neither the rejected user nor a delegated ADMIN may purge the stale request
+  await assertFails(rejectedDb.collection("registrationRequests").doc(REJECTED_UID).delete());
+  await assertFails(adminDb.collection("registrationRequests").doc(REJECTED_UID).delete());
+  await assertSucceeds(adminDb.collection("registrationRequests").doc(REJECTED_UID).get());
+
+  // Step 6: an active SUPER_ADMIN purges the stale request
+  await assertSucceeds(secondSuperDb.collection("registrationRequests").doc(REJECTED_UID).delete());
+
+  // Step 7: re-invitation now succeeds and the account can be re-approved as ACTIVE
+  await assertSucceeds(redeemAndRequest(rejectedDb, REINVITE_HASH));
+  await assertSucceeds(adminDb.collection("registrationRequests").doc(REJECTED_UID).update({
+    status: "APPROVED",
+    reviewedBy: ADMIN_UID,
+    notes: "verified",
+    updatedAt: recent,
+  }));
+  await assertSucceeds(adminDb.collection("users").doc(REJECTED_UID).update({
+    role: "VIEWER",
+    status: "ACTIVE",
+    approvedBy: ADMIN_UID,
+    approvedAt: recent,
+    permissionVersion: 3,
+    updatedAt: recent,
+  }));
+});

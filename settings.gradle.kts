@@ -19,6 +19,11 @@ dependencyResolutionManagement {
   repositories {
     google()
     mavenCentral()
+    // On-device Bengali OCR engine (Tesseract 5.5.1, Apache-2.0). Only published on JitPack.
+    maven {
+      url = uri("https://jitpack.io")
+      content { includeGroup("cz.adaptech.tesseract4android") }
+    }
   }
 }
 
