@@ -32,11 +32,17 @@ jobs:
           distribution: temurin
           java-version: "21"
 
-      - name: Set up Android SDK command-line tools
-        uses: android-actions/setup-android@v3
-
+      # Use the runner's preinstalled SDK. (android-actions/setup-android@v3
+      # asks sdkmanager for the removed "tools" package and fails in 2026.)
       - name: Install Android SDK platform 37.0 and build-tools 37.0.0
-        run: sdkmanager "platforms;android-37.0" "build-tools;37.0.0" "platform-tools"
+        run: |
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -x "$SDKMANAGER" ]; then
+            SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" -name sdkmanager -type f | head -n 1)
+          fi
+          echo "Using sdkmanager: $SDKMANAGER"
+          yes | "$SDKMANAGER" --licenses > /dev/null || true
+          "$SDKMANAGER" "platforms;android-37.0" "build-tools;37.0.0" "platform-tools"
 
       # The real google-services.json is a Firebase secret and is never committed.
       # AuthHelper.kt needs R.string.default_web_client_id, which the
