@@ -526,7 +526,7 @@ fun RecordManagementScreen(
     ) {
         item {
             SectionCard(
-                title = if (isEditing) "রেকর্ড সম্পাদনা (${editingRecord?.serialCode})" else "নতুন অনুমোদিত রেকর্ড যোগ করুন",
+                title = if (editingRecord != null) "রেকর্ড সম্পাদনা (${editingRecord.serialCode})" else "নতুন অনুমোদিত রেকর্ড যোগ করুন",
                 trailing = if (isEditing) {
                     {
                         TextButton(onClick = onCancelEdit, modifier = Modifier.heightIn(min = 48.dp)) {

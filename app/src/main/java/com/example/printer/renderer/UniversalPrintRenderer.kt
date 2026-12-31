@@ -14,6 +14,10 @@ import android.text.Layout
 import android.text.StaticLayout
 import android.text.TextPaint
 import androidx.core.content.res.ResourcesCompat
+import androidx.core.graphics.createBitmap
+import androidx.core.graphics.scale
+import androidx.core.graphics.withClip
+import androidx.core.graphics.withTranslation
 import com.example.R
 import com.example.core.common.HashUtils
 import com.example.printer.domain.PrintDocumentInput
@@ -124,8 +128,9 @@ class UniversalPrintRenderer(private val context: Context) {
                         page.canvas.drawText(input.title, 32f, 40f, titlePaint)
                         val scaledH = (bmp.height * ((pageWidth - 64f) / bmp.width.coerceAtLeast(1))).roundToInt()
                             .coerceAtMost(pageHeight - 120)
-                        val scaled = Bitmap.createScaledBitmap(bmp, pageWidth - 64, scaledH.coerceAtLeast(1), true)
+                        val scaled = bmp.scale(pageWidth - 64, scaledH.coerceAtLeast(1))
                         page.canvas.drawBitmap(scaled, 32f, 60f, null)
+                        if (scaled !== bmp) scaled.recycle()
                         pdf.finishPage(page)
                     }
                 } else {
@@ -139,11 +144,10 @@ class UniversalPrintRenderer(private val context: Context) {
                         val canvas = page.canvas
                         canvas.drawColor(Color.WHITE)
                         canvas.drawText(input.title, 32f, 40f, titlePaint)
-                        canvas.save()
-                        canvas.clipRect(32, 60, pageWidth - 32, pageHeight - 52)
-                        canvas.translate(32f, 60f - (p * usableHeight))
-                        layout.draw(canvas)
-                        canvas.restore()
+                        canvas.withClip(32, 60, pageWidth - 32, pageHeight - 52) {
+                            translate(32f, 60f - (p * usableHeight))
+                            layout.draw(this)
+                        }
                         canvas.drawText(
                             "পৃষ্ঠা ${HashUtils.toBengaliDigits(p + 1)} / ${HashUtils.toBengaliDigits(pages)}",
                             pageWidth - 110f,
@@ -192,19 +196,18 @@ class UniversalPrintRenderer(private val context: Context) {
         val bodyLayout = buildStaticLayout(body, bodyPaint, textWidth)
         val totalHeight = (padding + titleLayout.height + 12 + bodyLayout.height + padding + 16).coerceAtLeast(64)
 
-        val bitmap = Bitmap.createBitmap(safeWidth, totalHeight, Bitmap.Config.ARGB_8888)
+        val bitmap = createBitmap(safeWidth, totalHeight)
         val canvas = Canvas(bitmap)
         canvas.drawColor(Color.WHITE)
 
-        canvas.save()
-        canvas.translate(padding.toFloat(), padding.toFloat())
-        titleLayout.draw(canvas)
-        canvas.translate(0f, (titleLayout.height + 6).toFloat())
-        val linePaint = Paint().apply { color = Color.BLACK; strokeWidth = 2f }
-        canvas.drawLine(0f, 0f, textWidth.toFloat(), 0f, linePaint)
-        canvas.translate(0f, 8f)
-        bodyLayout.draw(canvas)
-        canvas.restore()
+        canvas.withTranslation(padding.toFloat(), padding.toFloat()) {
+            titleLayout.draw(this)
+            translate(0f, (titleLayout.height + 6).toFloat())
+            val linePaint = Paint().apply { color = Color.BLACK; strokeWidth = 2f }
+            drawLine(0f, 0f, textWidth.toFloat(), 0f, linePaint)
+            translate(0f, 8f)
+            bodyLayout.draw(this)
+        }
 
         return bitmap
     }
@@ -233,7 +236,9 @@ class UniversalPrintRenderer(private val context: Context) {
                 } ?: error("ছবি ডিকোড করা যায়নি।")
                 val scaledH = ((decoded.height.toFloat() / decoded.width.coerceAtLeast(1)) * widthPx).roundToInt()
                     .coerceAtLeast(1)
-                listOf(Bitmap.createScaledBitmap(decoded, widthPx, scaledH, true))
+                val scaled = decoded.scale(widthPx, scaledH)
+                if (scaled !== decoded) decoded.recycle()
+                listOf(scaled)
             }
             PrintDocumentType.PDF -> {
                 val file = input.localFilePath?.let { File(it) }?.takeIf { it.exists() }
@@ -264,7 +269,7 @@ class UniversalPrintRenderer(private val context: Context) {
                     renderer.openPage(i).use { page ->
                         val scale = widthPx.toFloat() / page.width.coerceAtLeast(1)
                         val h = (page.height * scale).roundToInt().coerceAtLeast(1)
-                        val bmp = Bitmap.createBitmap(widthPx, h, Bitmap.Config.ARGB_8888)
+                        val bmp = createBitmap(widthPx, h)
                         Canvas(bmp).drawColor(Color.WHITE)
                         page.render(bmp, null, null, PdfRenderer.Page.RENDER_MODE_FOR_PRINT)
                         results.add(bmp)

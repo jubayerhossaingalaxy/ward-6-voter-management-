@@ -2,6 +2,8 @@ package com.example.data.pdf
 
 import android.graphics.Bitmap
 import android.graphics.Color
+import androidx.core.graphics.createBitmap
+import androidx.core.graphics.scale
 
 data class ImageQualityMetrics(
     val width: Int,
@@ -53,7 +55,7 @@ object PdfImagePreprocessor {
             val v = if (luminances[i] >= threshold) 255 else 0
             outPixels[i] = Color.rgb(v, v, v)
         }
-        val processed = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        val processed = createBitmap(width, height)
         processed.setPixels(outPixels, 0, width, 0, 0, width, height)
 
         val metrics = ImageQualityMetrics(
@@ -74,7 +76,7 @@ object PdfImagePreprocessor {
         val ratio = maxDim.toFloat() / largest.toFloat()
         val w = (src.width * ratio).toInt().coerceAtLeast(1)
         val h = (src.height * ratio).toInt().coerceAtLeast(1)
-        return Bitmap.createScaledBitmap(src, w, h, true)
+        return src.scale(w, h)
     }
 
     private fun computeOtsuThreshold(histogram: IntArray, totalPixels: Int): Int {

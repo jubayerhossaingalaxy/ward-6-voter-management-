@@ -3,37 +3,8 @@
     <string name="app_creator_label">নির্মাতা: মোঃ শাকিল</string>
     <string name="app_subtitle_home">স্থানীয় রেকর্ড ব্যবস্থাপনা ও PDF বিশ্লেষণ কেন্দ্র</string>
 
-    <!-- Network & Status -->
-    <string name="status_online">অনলাইন</string>
-    <string name="status_offline">অফলাইন</string>
-    <string name="status_loading">তথ্য লোড হচ্ছে…</string>
-    <string name="status_offline_banner">অফলাইন মোড: শুধু স্থানীয় Room ডেটাবেস চালু আছে। অনলাইন অ্যাডমিন ও AI কাজ সাময়িকভাবে বন্ধ।</string>
-    <string name="status_unauthorized_title">অনুমতি প্রত্যাখ্যাত</string>
-    <string name="status_unauthorized_body">এই অংশে প্রবেশ করার জন্য আপনার পর্যাপ্ত অনুমতি নেই।</string>
-
-    <!-- Actions -->
-    <string name="action_back">ফিরে যান</string>
-    <string name="action_menu_open">মেনু খুলুন</string>
-    <string name="action_cancel">বাতিল</string>
-    <string name="action_confirm">নিশ্চিত করুন</string>
-    <string name="action_retry">আবার চেষ্টা করুন</string>
-    <string name="action_clear_filter">ফিল্টার পরিষ্কার করুন</string>
-    <string name="action_sign_out">সাইন আউট করুন</string>
-    <string name="action_dashboard_return">ড্যাশবোর্ডে ফিরে যান</string>
-
-    <!-- Navigation Labels -->
-    <string name="nav_home">হোম</string>
-    <string name="nav_search">অনুসন্ধান</string>
-    <string name="nav_pdf">PDF</string>
-    <string name="nav_admin">অ্যাডমিন</string>
-    <string name="nav_stats">পরিসংখ্যান</string>
-    <string name="nav_settings">সেটিংস</string>
-
     <!-- PDF Processing -->
     <string name="pdf_limits_hint">সর্বোচ্চ ৫০ পৃষ্ঠা • ২৫ MB স্থানীয় ফাইল • ক্লাউডে আপলোড হয় না</string>
-    <string name="pdf_cancel_processing">প্রসেসিং বাতিল করুন</string>
-    <string name="pdf_cancelled_msg">PDF প্রসেসিং ব্যবহারকারীর অনুরোধে বাতিল করা হয়েছে।</string>
-    <string name="pdf_local_storage_note">স্থানীয় অভ্যন্তরীণ স্টোরেজে নিরাপদভাবে প্রক্রিয়াজাত</string>
     <string name="pdf_search_placeholder">নাম, ক্রমিক, অভিভাবক বা বাড়ি খুঁজুন</string>
     <string name="local_db_health_label">Room SQLite স্বাস্থ্য: সক্রিয় (ক্লাউড সিঙ্ক নেই)</string>
 </resources>

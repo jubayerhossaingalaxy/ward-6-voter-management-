@@ -5,111 +5,95 @@
 **Firestore DB ID:** `ai-studio-android-f68351c2-7f45-4f7e-9980-60c2535a17fe`  
 **Owner Bootstrap Email:** `jubayerhossaingalaxy@gmail.com`  
 **Room Schema Version:** `v3` (`MIGRATION_1_2`, `MIGRATION_2_3`)  
-**Verification Date:** 2026-12-31 (Session 3 — independent audit, targeted fixes & re-verification)
+**Verification Date:** 2026-12-31 (Session 4 — complete lint cleanup, live Firestore emulator run, expanded test suites, real R8 verification)
 
-> Status vocabulary: **PASS** (directly executed & verified in this session), **FAIL**, **BLOCKED** (missing hardware/keystore/emulator/dependencies), **UNVERIFIED** (implemented, not runtime-verified on device), **NOT RUN** (not executed in this session), **N/A**.
+> Status vocabulary: **PASS** (directly executed & verified), **FAIL**, **BLOCKED** (missing hardware/keystore/emulator), **UNVERIFIED** (implemented, not runtime-verified on device), **NOT RUN**, **N/A**.
 
 ---
 
 ## A. Project Overview
-- Native Android Kotlin + Jetpack Compose + Material 3 app following Clean Architecture + MVVM.
-- Strictly local-first data boundary: all administrative/voter records, areas, PDF imports, templates, candidate profiles, activity logs, and encrypted backups live solely in local Room SQLite (`ward6_local_records.db`).
+- Native Android Kotlin + Jetpack Compose + Material 3 following Clean Architecture + MVVM.
+- Local-first boundary: all voter/administrative records, areas, PDF imports, templates, candidate profiles, logs, and encrypted backups reside exclusively in local Room SQLite (`ward6_local_records.db`).
 - Minimal Cloud Firestore metadata only: `users/{uid}`, `invitations/{codeHash}`, `registrationRequests/{uid}`, and immutable `auditLogs/{eventId}`.
 - Zero forbidden services (no Firebase Storage, RTDB, Cloud Functions, Data Connect, political persuasion, or vote-choice tracking).
 
-## B. Implementation Report (Session 3 Fixes Applied)
-Targeted real issues found during independent code/lint audit and fixed cleanly:
-1. **`AuthHelper.kt` (`CredentialManagerMisuse` — 2 warnings cleared):** Added explicit `NoCredentialException` handling in both `attemptAutoSignIn` (silent return to login) and `onGoogleSignInClicked` (clear Bengali message prompting the user to add a Google account instead of raw exception text).
-2. **`DesignStudioScreen.kt` (Back navigation + non-blocking IO):** Added `BackHandler(enabled = isEditorOpen)` so Android Back closes the template editor back to the list instead of popping the route, and moved `copyPickedImageToLocal` onto `Dispatchers.IO` via `rememberCoroutineScope`.
-3. **`CandidateProfileScreen.kt` (Back navigation + OOM/ANR prevention):** Added `BackHandler(enabled = showForm)` to close the form cleanly, replaced main-thread `BitmapFactory.decodeFile` (fixed `inSampleSize = 2`) with `produceState` on `Dispatchers.IO` using two-pass `inJustDecodeBounds` downsampling capped at `512px`, and made `copyPickedImageToLocal` a `suspend` IO function.
-4. **`PdfProcessor.kt` (Null-safety cleanup):** Replaced `hasOcrRecords` + `ocrDraft!!` with `val activeOcrDraft = ocrDraft?.takeIf { it.records.isNotEmpty() }` — zero unsafe `!!` operators.
-5. **`BackupManager.kt` (Constant-time digest comparison):** Switched SHA-256 backup envelope checksum comparison to `MessageDigest.isEqual`.
+## B. Applied Fixes Summary (Session 3 & Session 4)
 
-## C. Feature Completion Status
-
-| Module / Feature | Status | Evidence / Notes |
+| File | Change | Impact |
 | --- | --- | --- |
-| Guest Demo Mode (no login/internet/Firebase) | **PASS** (JVM/Robolectric) | `GuestDemoModeTest` (9/9), `DemoSessionRecreationTest` (1/1). Completely isolated in-memory dataset. |
-| Real Ward 6 Area Hierarchy & Zero Fake Prod Records | **PASS** (JVM/Robolectric) | `ProductionDataImplementationTest` (8/8). Production `buildRecords()` returns `emptyList()`. |
-| Room SQLite v3 + Migrations (`1->2->3`, `2->3`) | **PASS** (JVM/Robolectric) | Strict Room `TableInfo` schema validation passes in Robolectric. |
-| Indexed Search, Filters, Pagination, History | **PASS** (JVM/Robolectric) | Verified in `ProductionDataImplementationTest`. |
-| 5-Role RBAC (`SUPER_ADMIN`, `ADMIN`, `MANAGER`, `DATA_ENTRY`, `VIEWER`) | **PASS** (JVM) / **UNVERIFIED** (live Google Sign-In) | `MasterRbacAndSecurityTest` (16/16), `RbacAndPdfEngineTest` (9/9), `OfflineProfilePolicyTest` (8/8). Live 5-role sign-in needs device/emulator. |
-| Re-invitation after `REJECTED` (LC-07) | **PASS** (JVM) / **NOT RUN** (emulator this session) | Guarded by `RbacEvaluator.canDeleteRegistrationRequest` + `firestore.rules`. Prior session recorded 11/11 rules tests pass. |
-| Google Sign-In (Credential Manager) | **PASS** (compile + lint clean) / **BLOCKED** (device runtime) | Explicit `NoCredentialException` handling added. Live OAuth sheet requires real Android device/Play Services. |
-| Firestore Security Rules (`firestore.rules`) | **NOT RUN** (this session) | `node_modules` absent and JDK 21 present (emulator requires JDK 25+). Prior session recorded 11/11 pass; rules unchanged since then. |
-| Bengali PDF Processing & Layout Engine | **PASS** (JVM) / **UNVERIFIED** (real PDF scan on device) | `OcrPageAssemblerTest` (8/8), `OcrEngineFallbackTest` (3/3). Honest fallback with zero fabricated drafts when native lib unavailable. |
-| On-Device Bengali OCR (Tesseract 5.5.1 + `ben`/`eng`) | **UNVERIFIED** (device) | Assets bundled (`ben.traineddata` 836 KB, `eng.traineddata` 4.0 MB). No Android emulator/device in container. |
-| Custom Document Design Studio & PDF Export | **PASS** (JVM) / **UNVERIFIED** (on-device `PdfDocument` render) | `DocumentLayoutPlanTest` (2/2), `ProductionDataImplementationTest` (8/8). `BackHandler` + async image copy added. |
-| Separate Candidate Profile Storage | **PASS** (JVM/Robolectric) | Stored in `candidate_profiles`, isolated from `authorized_records`. `BackHandler` + bounded async decoding added. |
-| Encrypted Local Backup & 9-Step Restore | **PASS** (envelope/SQLite JVM) / **UNVERIFIED** (Android Keystore on device) | `BackupEnvelopeAndRestoreTest` (3/3). Uses AES-256-GCM + `MessageDigest.isEqual` SHA-256 check. Note: backup format v1 covers `area_configurations` and `authorized_records` (not yet `document_templates` / `candidate_profiles`). |
-| Universal Print Hub (5 transports, 9 drivers) | **PASS** (JVM) / **BLOCKED** (physical printers) | `UniversalPrinterEngineTest` (9/9). Physical BT/USB/Wi-Fi printer output not tested. |
-| Responsive Layout & Accessibility (48dp targets, font scale) | **PASS** (JVM/Robolectric) / **BLOCKED** (TalkBack & live split-screen) | `MultiWindowResizeTest` (5/5), `LargeFontScaleRenderTest` (3/3), `DesignTokensAndContrastTest` (3/3). |
-| Firebase AI Logic (`Firebase.ai` + App Check) | **PASS** (compile + static audit) / **BLOCKED** (device runtime) | Zero `GEMINI_API_KEY` in client code. Release App Check requires `recaptcha_site_key` resource configuration. |
+| `app/src/main/java/com/example/ui/auth/AuthHelper.kt` | Explicit `NoCredentialException` handling in silent & interactive flows | Cleared 2 `CredentialManagerMisuse` warnings; clear Bengali error copy when no Google account exists |
+| `app/src/main/java/com/example/ui/studio/DesignStudioScreen.kt` | `BackHandler(enabled = isEditorOpen)` + async image copy on `Dispatchers.IO` | System Back closes editor instead of popping route; no UI thread stalls |
+| `app/src/main/java/com/example/ui/studio/CandidateProfileScreen.kt` | `BackHandler(enabled = showForm)` + `produceState` async `inJustDecodeBounds` downsampling (512 px cap) + async image copy | Prevents ANR/OOM on high-res photos; proper Back behavior |
+| `app/src/main/java/com/example/data/pdf/PdfProcessor.kt` | Replaced `ocrDraft!!` with `activeOcrDraft`; KTX `createBitmap` / `scale` | Eliminated unsafe non-null assertions & `UseKtx` warnings |
+| `app/src/main/java/com/example/core/security/BackupManager.kt` | `MessageDigest.isEqual` for SHA-256 envelope comparison | Constant-time checksum verification |
+| `app/src/main/java/com/example/core/security/AppCheckConfig.kt` | Direct `R.string.recaptcha_site_key` reference; KTX `prefs.edit(commit = true)` | Cleared `DiscouragedApi`, `UnusedResources`, and `UseKtx` (scoped `ApplySharedPref` for race-free debug secret init) |
+| `app/src/main/java/com/example/data/pdf/DocumentGenerator.kt` | KTX `String.toColorInt()` and `Canvas.withTranslation()` | Cleared 29 `UseKtx` warnings |
+| `app/src/main/java/com/example/data/pdf/PdfImagePreprocessor.kt` | KTX `createBitmap` and `Bitmap.scale` | Cleared 2 `UseKtx` warnings |
+| `app/src/main/java/com/example/printer/renderer/UniversalPrintRenderer.kt` | KTX `createBitmap`, `scale`, `withClip`, `withTranslation` + temporary bitmap recycling | Cleared 6 `UseKtx` warnings & lowered memory retention |
+| `app/src/main/res/values/colors.xml` | Removed 7 unused template colors | Cleared 7 `UnusedResources` warnings |
+| `app/src/main/res/values/strings.xml` | Removed 23 unreferenced strings | Cleared 23 `UnusedResources` warnings |
+| `app/src/main/java/com/example/ui/components/AppIcons.kt` | `Icons.AutoMirrored.Rounded.Logout` | Cleared deprecation warning |
+| `app/src/main/java/com/example/ui/settings/SettingsScreens.kt` | `Icons.AutoMirrored.Rounded.Logout` | Cleared deprecation warning |
+| `app/src/main/java/com/example/ui/ai/AiAssistantScreen.kt` | `PrimaryTabRow` (replacing `TabRow`) | Cleared deprecation warning |
+| `app/src/main/java/com/example/ui/printer/UniversalPrintHubScreen.kt` | `Icons.AutoMirrored.Rounded.BluetoothSearching` | Cleared deprecation warning |
+| `app/src/main/java/com/example/ui/records/RecordsScreens.kt` | Removed unnecessary `?.` on smart-cast `editingRecord` | Cleared Kotlin compiler warning |
+| `app/src/main/java/com/example/printer/transport/BluetoothBleTransport.kt` | Passed `BluetoothDevice.TRANSPORT_LE` to `connectGatt` | Explicit BLE transport selection (API 37 still flags Java `connectGatt` overload) |
+| `app/proguard-rules.pro` | Added keep rules for Firestore DTOs, enums, Room entities, Credential Manager, reCAPTCHA, `SourceFile,LineNumberTable` | Passed real `:app:minifyReleaseWithR8` verification |
 
-## D. Automated Test Report (Executed Directly in Session 3)
+## C. Automated Test & Verification Results (Session 4)
 
-- **Build (`compile_applet`):** `PASS` — `Build succeeded - the applet is compiled`
-- **Unit & Robolectric Suite (`./gradlew :app:testDebugUnitTest`):** `PASS` — **94 tests, 0 failures, 0 errors, 0 skipped** (17 classes)
-  - `BackupEnvelopeAndRestoreTest`: 3
-  - `ComposeUiAndRoomTest`: 5
-  - `DemoSessionRecreationTest`: 1
-  - `DesignTokensAndContrastTest`: 3
-  - `DocumentLayoutPlanTest`: 2
-  - `ExampleRobolectricTest`: 1
-  - `ExampleUnitTest`: 1
-  - `GuestDemoModeTest`: 9
-  - `LargeFontScaleRenderTest`: 3
-  - `MasterRbacAndSecurityTest`: 16
-  - `MultiWindowResizeTest`: 5
-  - `OcrEngineFallbackTest`: 3
-  - `OcrPageAssemblerTest`: 8
-  - `OfflineProfilePolicyTest`: 8
-  - `ProductionDataImplementationTest`: 8
-  - `RbacAndPdfEngineTest`: 9
-  - `UniversalPrinterEngineTest`: 9
-- **Release Kotlin Compilation (`./gradlew :app:compileReleaseKotlin`):** `PASS`
-- **Android Lint (`./gradlew :app:lintDebug`):** `PASS` — **0 errors, 121 warnings** (down from 123; both `CredentialManagerMisuse` warnings resolved). Remaining warnings: `UseKtx` (41), `UnusedResources` (31), `GradleDependency` (23), `NewerVersionAvailable` (9), `IconLauncherShape` (5), `AndroidGradlePluginVersion` (2), `ApplySharedPref` (1), `DiscouragedApi` (1), `IconLocation` (1). Updated report saved at `docs/qa/evidence/lint-results-debug.txt`.
-- **Firestore Emulator Rules (`firestore.test.js`):** `NOT RUN` (no `node_modules` installed; JDK 21 vs required JDK 25+).
+| Verification Gate | Status | Result & Exact Evidence |
+| --- | --- | --- |
+| Debug Build (`compile_applet`) | **PASS** | `Build succeeded - the applet is compiled` |
+| Unit & Robolectric Tests (`:app:testDebugUnitTest`) | **PASS** | **109/109 passed** across **21 classes** (0 failed, 0 errors, 0 skipped) |
+| Firestore Security Rules (`firestore.test.js` vs live Emulator) | **PASS** | **11/11 passed** (`0 fail, 0 skipped`) on JDK 21 + `firebase-tools@15.38.1` (`docs/qa/evidence/firestore-rules-test-output.txt`) |
+| Release Kotlin Compilation (`:app:compileReleaseKotlin`) | **PASS** | Clean build |
+| Real R8 Minification (`:app:minifyReleaseWithR8` via temporary init script) | **PASS** | `BUILD SUCCESSFUL` with updated `app/proguard-rules.pro` (`signingConfigs` untouched) |
+| Android Lint (`:app:lintDebug`) | **PASS** | **0 errors, 47 warnings** (down from 123 → 121 → 47; `docs/qa/evidence/lint-results-debug.txt`) |
 
-## E. Security & Static Audit Summary
-- **No hardcoded API keys/secrets:** Zero matches for `AIzaSy`, `GEMINI_API_KEY` in client Kotlin source.
-- **No prohibited auth/services:** Zero `signInAnonymously()`, no Firebase Storage/RTDB/Cloud Functions/Data Connect.
-- **Least-privilege permissions:** Zero broad storage permissions (`READ_MEDIA_IMAGES`, `READ_EXTERNAL_STORAGE`, `WRITE_EXTERNAL_STORAGE`); uses zero-permission Android Photo Picker (`PickVisualMedia`).
-- **Design token compliance:** Zero raw color literals outside `ui/theme/`.
-- **Authorization defense-in-depth:** `AppViewModel.requirePermission(...)` enforces RBAC on mutations (including Design Studio templates and Candidate Profiles) alongside UI `GuardedRoute` and `firestore.rules`.
-- **Cryptography & Integrity:** Android Keystore AES-256-GCM backups + constant-time SHA-256 envelope verification + 7-day fail-closed offline profile window (`OfflineProfilePolicy`).
+### Unit & Robolectric Breakdown (109/109)
+- **New in Session 4 (+15 tests):**
+  - `AccessibilityAndNavigationTest`: 3/3 (48 dp touch targets on Login/Studio/Candidate Profile + `BackHandler` verification)
+  - `AuthAndRoleMatrixTest`: 5/5 (5-role × all statuses × online admin matrix + `firestore.rules` alignment + `OfflineProfilePolicy`)
+  - `BackupSecurityAndEdgeCasesTest`: 5/5 (wrong/invalidated key, tampered ciphertext, constant-time checksum, corrupt/unsupported envelopes, empty DB round-trip)
+  - `PdfAndPrintRendererTest`: 2/2 (empty/custom/1000-record layout speed + MSB raster packing + ESC/POS, TSPL, ZPL, CPCL framing)
+- **Existing retained intact (94/94):** `BackupEnvelopeAndRestoreTest` (3), `ComposeUiAndRoomTest` (5), `DemoSessionRecreationTest` (1), `DesignTokensAndContrastTest` (3), `DocumentLayoutPlanTest` (2), `ExampleRobolectricTest` (1), `ExampleUnitTest` (1), `GuestDemoModeTest` (9), `LargeFontScaleRenderTest` (3), `MasterRbacAndSecurityTest` (16), `MultiWindowResizeTest` (5), `OcrEngineFallbackTest` (3), `OcrPageAssemblerTest` (8), `OfflineProfilePolicyTest` (8), `ProductionDataImplementationTest` (8), `RbacAndPdfEngineTest` (9), `UniversalPrinterEngineTest` (9).
 
-## F. Performance & Architecture Notes
-- Genuine bundled `HindSiliguri-Regular.ttf` (Bengali + Latin, OFL license in `assets/licenses/Hind-Siliguri-OFL.txt`).
-- Local image preview decoding and Photo Picker file copying now run off the main thread with bounded `inSampleSize` (512px max).
-- `AppViewModel` / `AppRoot` modularization remains deferred intentionally to avoid regression without live device QA.
-- Release build currently sets `isMinifyEnabled = false` in `app/build.gradle.kts` (owner decision before Play upload; ProGuard rules exist in `app/proguard-rules.pro`).
+### Exact Breakdown of Remaining 47 Lint Warnings (0 Errors)
+- **Pinned toolchain/dependency versions (34):** `GradleDependency` (23), `NewerVersionAvailable` (9), `AndroidGradlePluginVersion` (2) — intentionally held as a tested compatible group (e.g., Robolectric 4.16.1 pinned for SDK 36, Firebase BoM 35.1.0, AGP 9.1.1, Kotlin 2.4.21).
+- **Shared Compose API shape (7):** `ModifierParameter` in `AppControls.kt` (2) and `DesignSystem.kt` (5) — kept unchanged to avoid breaking positional callers across screens.
+- **Icon / legacy asset hints (6):** `IconLauncherShape` (5 legacy square PNGs; API 26+ uses adaptive icon), `IconLocation` (1 densityless JPG `ic_ward_emblem_1798665709997.jpg`).
+- **Security / KTX / API / Unused Resource / CredentialManager warnings:** **0**.
 
-## G. Build Report
-- Debug compile (`compile_applet`): **PASS**
-- Release Kotlin compile (`:app:compileReleaseKotlin`): **PASS**
-- Signed release APK/AAB: **BLOCKED** (requires owner upload keystore env vars `KEYSTORE_PATH`, `STORE_PASSWORD`, `KEY_PASSWORD`)
+## D. Feature & Acceptance Status Matrix
 
-## H. Remaining External Blockers Before Calling Fully Production-Ready
-1. **Live Android Device / Emulator Runtime:** Test Google Sign-In across 5 roles, real scanned Bengali PDF OCR (Tesseract 5.5.1 native library), on-device `PdfDocument` rendering, Android Keystore backup/restore, TalkBack traversal, 200% font scale, and split-screen/foldable resize.
-2. **Physical Printer Testing:** Verify Bluetooth Classic/BLE, USB OTG, and Wi-Fi ESC/POS / label / system print output on real hardware.
-3. **Owner Release Actions:** Supply real release upload keystore & sign AAB, provide `recaptcha_site_key` for release App Check, review `isMinifyEnabled = true` for Play release, and verify Play Console data-safety/privacy declarations.
-4. **Backup Scope Note:** Confirm whether `document_templates` and `candidate_profiles` (Room v3 tables) should be added to a future backup format v2.
-5. **Re-run Firestore Rules Tests Locally:** Run `npm install && npm run test:rules` with Node 20+ and JDK 25+ if modifying `firestore.rules`.
+| Acceptance Criteria | Status | Notes |
+| --- | --- | --- |
+| Debug Build | **PASS** | `compile_applet` |
+| Release Compilation | **PASS** | `:app:compileReleaseKotlin` |
+| Existing Tests (94) + New Tests (15) | **PASS** | 109/109 passed |
+| Firestore Rules Suite | **PASS** | 11/11 passed live on Firestore Emulator |
+| Critical Security & RBAC Tests | **PASS** | `MasterRbacAndSecurityTest`, `AuthAndRoleMatrixTest`, `firestore.test.js` |
+| Android Lint Errors | **PASS (0)** | `0 errors` |
+| Actionable Lint Warnings | **PASS (0)** | Only pinned version hints, shared `ModifierParameter` API shape, and legacy icon asset hints remain |
+| App Check Configuration | **PASS (wired)** / **UNVERIFIED (device)** | `R.string.recaptcha_site_key` is already present in `firebase_applet_config.xml` and referenced directly in `AppCheckConfig.kt` |
+| R8 Release Verification | **PASS (build)** / **UNVERIFIED (runtime)** | `:app:minifyReleaseWithR8` succeeded; minified APK smoke test still needs real device |
+| Local Backup / Restore | **PASS (JVM)** / **UNVERIFIED (Keystore device)** | Note: backup v1 covers `area_configurations` and `authorized_records` |
+| Bengali OCR (Tesseract 5.5.1) | **UNVERIFIED (device)** | Assets bundled; live native OCR on real scanned PDFs requires Android device/emulator |
+| `PdfDocument` On-Device Render | **UNVERIFIED (device)** | Pagination & print protocol encoding pass on JVM; real PDF rendering needs device |
+| Accessibility Automated Checks | **PASS (JVM)** / **BLOCKED (TalkBack)** | 48 dp touch targets, contrast tokens, large font scale pass; live TalkBack requires device |
+| Physical Printer Verification | **BLOCKED** | Requires real BT/USB/Wi-Fi printer hardware |
+| Signed AAB & Play Store Upload | **BLOCKED** | Requires owner upload keystore (`KEYSTORE_PATH`, `STORE_PASSWORD`, `KEY_PASSWORD`) & Play Console access |
 
-## I. Google Play Readiness Checklist
-- [x] App name <= 30 characters (`৬ নং ওয়ার্ড ভোটার অনুসন্ধান` = 27 chars), matches `metadata.json`
-- [x] Custom adaptive launcher icons configured
-- [x] Zero broad media/storage permissions (uses `PickVisualMedia`)
-- [x] Zero dynamic code loading
-- [x] `compileSdk`/`targetSdk`/`minSdk` preserved
-- [ ] Signed release AAB generated with owner upload key (**BLOCKED**)
-- [ ] Release R8/shrinking enabled & smoke-tested on device (**PENDING owner action**)
-- [ ] Device QA (TalkBack, real OCR, live sign-in, physical printing) (**BLOCKED**)
+## E. Notes & Repository Follow-Ups for Owner
+1. **CI workflow note (`.github/workflows/ci.yml`):** Line 171 runs `npm ci`, which requires a committed `package-lock.json` (currently absent). Also note `firebase-tools@15.38.1` runs Firestore emulator tests cleanly on JDK 21 (whereas `package.json` specifies `^16.0.1` which needs JDK 25+).
+2. **Release signing:** Enable `isMinifyEnabled = true` in `app/build.gradle.kts` when ready to generate the signed release AAB with your upload keystore, then smoke-test the minified APK on a real Android device (especially Google Sign-In, Firestore DTO loading, App Check, and Tesseract OCR).
+3. **Backup scope decision:** Confirm whether Room v3 tables `document_templates` and `candidate_profiles` should be included in a future backup format v2.
+4. **Device/Hardware QA needed before Play release:** Real Android device/emulator testing (5-role Google Sign-In, real Bengali scanned PDF OCR, `PdfDocument` rendering, Keystore backup/restore, TalkBack, 200% font scale, split-screen resize) + physical Bluetooth/USB/Wi-Fi printer output.
 
-## J. Evidence Paths
-- `app/build/test-results/testDebugUnitTest/TEST-*.xml` (94/94 passed)
-- `app/build/reports/lint-results-debug.txt` & `.html` (0 errors, 121 warnings)
-- `docs/qa/evidence/lint-results-debug.txt` (updated snapshot)
+## F. Evidence Paths
+- `docs/qa/evidence/firestore-rules-test-output.txt` (11/11 live Firestore Emulator output)
+- `docs/qa/evidence/lint-results-debug.txt` (0 errors, 47 warnings)
+- `app/build/test-results/testDebugUnitTest/TEST-*.xml` (109/109 passed across 21 suites)
 - `docs/qa/EXECUTION_PROGRESS.md`
-- `app/docs/qa/PRODUCTION_STATUS_REPORT.md`
+- `app/proguard-rules.pro`

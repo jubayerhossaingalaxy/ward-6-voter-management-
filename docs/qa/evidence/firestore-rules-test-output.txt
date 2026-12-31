@@ -1,0 +1,165 @@
+i  emulators: Starting emulators: firestore
+i  emulators: Detected demo project ID "demo-ward6", emulated services will use a demo configuration and attempts to access non-emulated services for this project will fail.
+i  firestore: Firestore Emulator logging to firestore-debug.log
+✔  firestore: Firestore Emulator was started in standard edition.
+✔  firestore: Firestore Emulator UI websocket is running on 9150.
+i  Running script: NODE_PATH=/tmp/ward6_rules_test/node_modules node --test firestore.test.js
+TAP version 13
+# Subtest: 01. Unauthenticated access is denied on all collections
+ok 1 - 01. Unauthenticated access is denied on all collections
+  ---
+  duration_ms: 4067.052735
+  type: 'test'
+  ...
+# [2026-12-31T13:41:45.883Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x6180da48 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'create' @ L7, false for 'create' @ L154, false for 'update' @ L7, evaluation error at L174:24 for 'update' @ L174, false for 'create' @ L7, false for 'create' @ L154
+# [2026-12-31T13:41:46.017Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x6180da4a error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'update' @ L7, false for 'update' @ L221
+# Subtest: 02. Unverified account cannot bootstrap owner or redeem invitations
+ok 2 - 02. Unverified account cannot bootstrap owner or redeem invitations
+  ---
+  duration_ms: 819.718643
+  type: 'test'
+  ...
+# Subtest: 03. Authorized owner bootstrap succeeds and cross-user reads stay blocked
+ok 3 - 03. Authorized owner bootstrap succeeds and cross-user reads stay blocked
+  ---
+  duration_ms: 427.19426
+  type: 'test'
+  ...
+# [2026-12-31T13:41:46.618Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x6180da4d error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'create' @ L7, evaluation error at L154:24 for 'create' @ L154, false for 'update' @ L7, evaluation error at L174:24 for 'update' @ L174, false for 'create' @ L7, false for 'create' @ L154
+# [2026-12-31T13:41:46.719Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x6180da4e error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'create' @ L7, evaluation error at L154:24 for 'create' @ L154, false for 'update' @ L7, evaluation error at L174:24 for 'update' @ L174, false for 'create' @ L7, false for 'create' @ L154
+# [2026-12-31T13:41:46.918Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x6180da4f error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'update' @ L7, evaluation error at L174:24 for 'update' @ L174, false for 'update' @ L7, false for 'update' @ L174
+# [2026-12-31T13:41:46.997Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x6180da50 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'update' @ L7, evaluation error at L174:24 for 'update' @ L174, false for 'update' @ L7, false for 'update' @ L174
+# [2026-12-31T13:41:47.029Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x6180da51 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'update' @ L7, evaluation error at L174:24 for 'update' @ L174, false for 'update' @ L7, false for 'update' @ L174
+# Subtest: 04. Normal users cannot change own role, activate own account, or inject extra fields
+ok 4 - 04. Normal users cannot change own role, activate own account, or inject extra fields
+  ---
+  duration_ms: 584.387371
+  type: 'test'
+  ...
+# [2026-12-31T13:41:47.409Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x6180da54 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'update' @ L7, evaluation error at L174:24 for 'update' @ L174, false for 'update' @ L7, false for 'update' @ L174
+# [2026-12-31T13:41:47.494Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x6180da55 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'create' @ L7, evaluation error at L213:24 for 'create' @ L213, false for 'update' @ L7, false for 'update' @ L221, false for 'create' @ L7, false for 'create' @ L213
+# [2026-12-31T13:41:47.634Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x6180da57 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'update' @ L7, evaluation error at L174:24 for 'update' @ L174, false for 'update' @ L7, false for 'update' @ L174
+# [2026-12-31T13:41:47.702Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x6180da58 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'create' @ L7, evaluation error at L213:24 for 'create' @ L213, false for 'update' @ L7, false for 'update' @ L221, false for 'create' @ L7, false for 'create' @ L213
+# [2026-12-31T13:41:47.833Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x6180da5a error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'update' @ L7, evaluation error at L174:24 for 'update' @ L174, false for 'update' @ L7, false for 'update' @ L174
+# [2026-12-31T13:41:47.903Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x6180da5b error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'create' @ L7, evaluation error at L213:24 for 'create' @ L213, false for 'update' @ L7, false for 'update' @ L221, false for 'create' @ L7, false for 'create' @ L213
+# Subtest: 05. VIEWER, DATA_ENTRY, and MANAGER cannot perform admin writes or role assignments
+ok 5 - 05. VIEWER, DATA_ENTRY, and MANAGER cannot perform admin writes or role assignments
+  ---
+  duration_ms: 874.274603
+  type: 'test'
+  ...
+# [2026-12-31T13:41:48.222Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x6180da5d error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'update' @ L7, evaluation error at L174:24 for 'update' @ L174, false for 'update' @ L7, false for 'update' @ L174
+# [2026-12-31T13:41:48.290Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x6180da5e error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'update' @ L7, evaluation error at L174:24 for 'update' @ L174, false for 'update' @ L7, false for 'update' @ L174
+# [2026-12-31T13:41:48.315Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x6180da5f error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'update' @ L7, evaluation error at L174:24 for 'update' @ L174, false for 'update' @ L7, false for 'update' @ L174
+# [2026-12-31T13:41:48.337Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x6180da60 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'update' @ L7, evaluation error at L174:24 for 'update' @ L174, false for 'update' @ L7, false for 'update' @ L174
+# [2026-12-31T13:41:48.408Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x6180da61 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'update' @ L7, evaluation error at L174:24 for 'update' @ L174, false for 'update' @ L7, false for 'update' @ L174
+# [2026-12-31T13:41:48.428Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x6180da62 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'delete' @ L7, evaluation error at L200:24 for 'delete' @ L200, false for 'delete' @ L7, false for 'delete' @ L200
+# Subtest: 06. ADMIN can manage lower roles with monotonic permissionVersion, cannot touch SUPER_ADMIN or owner
+ok 6 - 06. ADMIN can manage lower roles with monotonic permissionVersion, cannot touch SUPER_ADMIN or owner
+  ---
+  duration_ms: 524.710691
+  type: 'test'
+  ...
+# [2026-12-31T13:41:48.621Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x6180da64 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'update' @ L7, evaluation error at L174:24 for 'update' @ L174, false for 'update' @ L7, false for 'update' @ L174
+# [2026-12-31T13:41:48.639Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x6180da65 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'delete' @ L7, evaluation error at L200:24 for 'delete' @ L200, false for 'delete' @ L7, false for 'delete' @ L200
+# Subtest: 07. Bootstrap owner is protected against modification and deletion by another SUPER_ADMIN
+ok 7 - 07. Bootstrap owner is protected against modification and deletion by another SUPER_ADMIN
+  ---
+  duration_ms: 299.949738
+  type: 'test'
+  ...
+# [2026-12-31T13:41:49.006Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x6180da69 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'update' @ L7, evaluation error at L174:24 for 'update' @ L174, false for 'update' @ L7, false for 'update' @ L174
+# [2026-12-31T13:41:49.109Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x6180da6b error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'update' @ L7, evaluation error at L174:24 for 'update' @ L174, false for 'update' @ L7, false for 'update' @ L174
+# Subtest: 08. Suspended and Revoked accounts cannot perform protected admin operations
+ok 8 - 08. Suspended and Revoked accounts cannot perform protected admin operations
+  ---
+  duration_ms: 380.523006
+  type: 'test'
+  ...
+# [2026-12-31T13:41:49.311Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x6180da6d error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'create' @ L7, false for 'create' @ L213, false for 'update' @ L7, false for 'update' @ L221
+# [2026-12-31T13:41:49.387Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x6180da6e error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'create' @ L7, evaluation error at L213:24 for 'create' @ L213, false for 'update' @ L7, false for 'update' @ L221, false for 'create' @ L7, false for 'create' @ L213
+# [2026-12-31T13:41:49.428Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x6180da70 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'update' @ L7, evaluation error at L221:24 for 'update' @ L221, false for 'update' @ L7, false for 'update' @ L221
+# [2026-12-31T13:41:49.509Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x6180da71 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'update' @ L7, evaluation error at L221:24 for 'update' @ L221, false for 'update' @ L7, false for 'update' @ L221
+# [2026-12-31T13:41:49.548Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x6180da72 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'create' @ L7, false for 'create' @ L256, false for 'update' @ L7, false for 'update' @ L270
+# [2026-12-31T13:41:49.610Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x6180da73 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'update' @ L7, evaluation error at L221:24 for 'update' @ L221, false for 'create' @ L7, evaluation error at L256:24 for 'create' @ L256, false for 'update' @ L7, false for 'update' @ L270, false for 'update' @ L7, false for 'update' @ L221, false for 'create' @ L7, false for 'create' @ L256
+# [2026-12-31T13:41:49.655Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x6180da74 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'update' @ L7, evaluation error at L221:24 for 'update' @ L221, false for 'update' @ L7, false for 'update' @ L221
+# [2026-12-31T13:41:49.692Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x6180da75 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'update' @ L7, false for 'update' @ L270
+# [2026-12-31T13:41:49.737Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x6180da77 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'update' @ L7, false for 'update' @ L270
+# Subtest: 09. Invitations reject pre-expired create, wrong email, replay, and SUPER_ADMIN redemption forgery
+ok 9 - 09. Invitations reject pre-expired create, wrong email, replay, and SUPER_ADMIN redemption forgery
+  ---
+  duration_ms: 672.494287
+  type: 'test'
+  ...
+# [2026-12-31T13:41:49.907Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x6180da7a error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'create' @ L7, evaluation error at L290:24 for 'create' @ L290, false for 'update' @ L7, false for 'update' @ L297, false for 'create' @ L7, false for 'create' @ L290
+# [2026-12-31T13:41:49.948Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x6180da7c error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'create' @ L7, false for 'create' @ L290, false for 'update' @ L7, false for 'update' @ L297
+# [2026-12-31T13:41:49.989Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x6180da7d error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'update' @ L7, false for 'update' @ L297
+# [2026-12-31T13:41:50.002Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x6180da7e error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'delete' @ L7, false for 'delete' @ L297
+# Subtest: 10. Audit logs restrict non-admin action spoofing and remain strictly immutable
+ok 10 - 10. Audit logs restrict non-admin action spoofing and remain strictly immutable
+  ---
+  duration_ms: 219.77177
+  type: 'test'
+  ...
+# [2026-12-31T13:41:50.388Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x6180da81 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'update' @ L7, evaluation error at L221:24 for 'update' @ L221, false for 'create' @ L7, evaluation error at L256:24 for 'create' @ L256, false for 'update' @ L7, false for 'update' @ L270, false for 'update' @ L7, false for 'update' @ L221, false for 'update' @ L7, false for 'update' @ L270
+# [2026-12-31T13:41:50.404Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x6180da84 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'delete' @ L7, evaluation error at L284:24 for 'delete' @ L284, false for 'delete' @ L7, false for 'delete' @ L284
+# [2026-12-31T13:41:50.414Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x6180da82 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'delete' @ L7, evaluation error at L284:24 for 'delete' @ L284, false for 'delete' @ L7, false for 'delete' @ L284
+# Subtest: 11. Re-invitation after REJECTED is blocked until a SUPER_ADMIN purges the stale request (LC-07)
+ok 11 - 11. Re-invitation after REJECTED is blocked until a SUPER_ADMIN purges the stale request (LC-07)
+  ---
+  duration_ms: 580.513705
+  type: 'test'
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 11
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 10058.504224
+✔  Script exited successfully (code 0)
+i  emulators: Shutting down emulators.
+i  firestore: Stopping Firestore Emulator
+i  hub: Stopping emulator hub
+i  logging: Stopping Logging Emulator

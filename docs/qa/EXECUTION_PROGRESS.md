@@ -119,3 +119,21 @@ Docs updated in session 1: `AGENTS.md`, `README.md`, `docs/release/KNOWN_LIMITAT
   - `./gradlew :app:lintDebug`: **PASS** — **0 errors, 121 warnings** (down from 123; updated snapshot copied to `docs/qa/evidence/lint-results-debug.txt`)
   - `firestore.test.js`: **NOT RUN** in this container (`node_modules` absent; JDK 21 vs required JDK 25+)
 - **Full report:** `docs/qa/FINAL_PRODUCTION_VERIFICATION.md`
+
+## Session 4 — Actionable lint cleanup, live Firestore rules run, expanded tests & R8 check
+- **Code & lint cleanup:**
+  - `AppCheckConfig.kt`: direct `R.string.recaptcha_site_key` reference + KTX `prefs.edit(commit = true)` (cleared `DiscouragedApi`, `UnusedResources`, `UseKtx`).
+  - `DocumentGenerator.kt`, `PdfImagePreprocessor.kt`, `PdfProcessor.kt`, `UniversalPrintRenderer.kt`: migrated to KTX `toColorInt`, `withTranslation`, `withClip`, `createBitmap`, `scale` + recycled temporary scaled bitmaps.
+  - `colors.xml` & `strings.xml`: removed 7 unused template colors + 23 unreferenced strings.
+  - `AppIcons.kt`, `SettingsScreens.kt`, `AiAssistantScreen.kt`, `UniversalPrintHubScreen.kt`, `RecordsScreens.kt`, `BluetoothBleTransport.kt`: cleared 5 Kotlin deprecations/null-safety warnings and passed `BluetoothDevice.TRANSPORT_LE`.
+  - `app/proguard-rules.pro`: added keep rules for Firestore DTOs/enums, Room entities, Credential Manager, reCAPTCHA, and stack trace line numbers.
+- **New tests (+15):** `AccessibilityAndNavigationTest` (3), `AuthAndRoleMatrixTest` (5), `BackupSecurityAndEdgeCasesTest` (5), `PdfAndPrintRendererTest` (2).
+- **Verified results (executed directly):**
+  - `compile_applet`: **PASS**
+  - `./gradlew :app:testDebugUnitTest`: **PASS** — **109/109** across 21 classes (0 failed, 0 errors, 0 skipped)
+  - Firestore Emulator (`firestore.test.js`, JDK 21 + `firebase-tools@15.38.1`): **PASS** — **11/11** (`docs/qa/evidence/firestore-rules-test-output.txt`)
+  - `./gradlew :app:compileReleaseKotlin`: **PASS**
+  - `./gradlew -I /tmp/r8_verify.init.gradle.kts :app:minifyReleaseWithR8`: **PASS** (`signingConfigs` untouched)
+  - `./gradlew :app:lintDebug`: **PASS** — **0 errors, 47 warnings** (down from 123 → 121 → 47; `docs/qa/evidence/lint-results-debug.txt`)
+- **Remaining external blockers:** real Android device/emulator runtime, physical printers, and owner upload keystore / Play Console signing.
+

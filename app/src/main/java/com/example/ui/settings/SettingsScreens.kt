@@ -12,8 +12,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.Logout
 import androidx.compose.material.icons.rounded.Info
-import androidx.compose.material.icons.rounded.Logout
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.PrivacyTip
 import androidx.compose.material.icons.rounded.Security
@@ -113,7 +113,7 @@ fun SettingsScreen(
                 onClick = onSignOut,
                 modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp).testTag("sign_out_button")
             ) {
-                Icon(Icons.Rounded.Logout, contentDescription = null)
+                Icon(Icons.AutoMirrored.Rounded.Logout, contentDescription = null)
                 Text(" সাইন আউট করুন")
             }
         }

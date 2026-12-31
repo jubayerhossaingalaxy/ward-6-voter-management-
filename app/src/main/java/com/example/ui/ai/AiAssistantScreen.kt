@@ -28,8 +28,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Tab
-import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -69,7 +69,7 @@ fun AiAssistantScreen(
     var selectedSize by remember { mutableStateOf(BannerImageSize.SIZE_1K) }
 
     Column(modifier = Modifier.fillMaxSize()) {
-        TabRow(selectedTabIndex = activeTab) {
+        PrimaryTabRow(selectedTabIndex = activeTab) {
             Tab(
                 selected = activeTab == 0,
                 onClick = { activeTab = 0 },

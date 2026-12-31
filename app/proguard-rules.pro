@@ -1,27 +1,31 @@
 # Add project specific ProGuard rules here.
-# You can control the set of applied configuration files using the
-# proguardFiles setting in build.gradle.
-#
-# For more details, see
-#   http://developer.android.com/guide/developing/tools/proguard.html
-
-# If your project uses WebView with JS, uncomment the following
-# and specify the fully qualified class name to the JavaScript interface
-# class:
-#-keepclassmembers class fqcn.of.javascript.interface.for.webview {
-#   public *;
-#}
-
-# Uncomment this to preserve the line number information for
-# debugging stack traces.
-#-keepattributes SourceFile,LineNumberTable
-
-# If you keep the line number information, uncomment this to
-# hide the original source file name.
-#-renamesourcefileattribute SourceFile
+# Keep line numbers for crash stack traces while obfuscating source names.
+-keepattributes SourceFile,LineNumberTable
+-renamesourcefileattribute SourceFile
+-keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod
 
 # tesseract4android: native methods are bound by JNI name and the native side calls back
 # into these classes, so they must survive shrinking/obfuscation untouched.
 -keep class com.googlecode.tesseract.android.** { *; }
 -keep class com.googlecode.leptonica.android.** { *; }
 -keep class cz.adaptech.tesseract4android.** { *; }
+
+# Cloud Firestore DTOs deserialized via reflection (toObject / toObjects).
+-keep class com.example.domain.model.UserProfileDto { *; }
+-keep class com.example.domain.model.InvitationDto { *; }
+-keep class com.example.domain.model.RegistrationRequestDto { *; }
+-keep class com.example.domain.model.AuditLogDto { *; }
+-keep class com.example.domain.model.UserRole { *; }
+-keep class com.example.domain.model.AccountStatus { *; }
+-keep class com.example.domain.model.InvitationStatus { *; }
+-keep class com.example.domain.model.RequestStatus { *; }
+
+# Room entities (preserve constructors/fields if inspected by migrations or reflection).
+-keep class com.example.core.database.** { *; }
+
+# Credential Manager & Google Identity Services.
+-keep class androidx.credentials.** { *; }
+-keep class com.google.android.libraries.identity.googleid.** { *; }
+
+# Firebase App Check reCAPTCHA provider.
+-dontwarn com.google.android.recaptcha.**

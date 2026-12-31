@@ -3,6 +3,7 @@ package com.example.ui.components
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
+import androidx.compose.material.icons.automirrored.rounded.Logout
 import androidx.compose.material.icons.rounded.AdminPanelSettings
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Backup
@@ -24,7 +25,6 @@ import androidx.compose.material.icons.rounded.Inbox
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.LocationCity
 import androidx.compose.material.icons.rounded.Lock
-import androidx.compose.material.icons.rounded.Logout
 import androidx.compose.material.icons.rounded.Menu
 import androidx.compose.material.icons.rounded.PauseCircle
 import androidx.compose.material.icons.rounded.PictureAsPdf
@@ -71,7 +71,7 @@ object AppIcons {
     val Ai = Icons.Rounded.AutoAwesome
     val Settings = Icons.Rounded.Settings
     val Info = Icons.Rounded.Info
-    val Logout = Icons.Rounded.Logout
+    val Logout = Icons.AutoMirrored.Rounded.Logout
     val Edit = Icons.Rounded.Edit
     val Delete = Icons.Rounded.Delete
     val Cancel = Icons.Rounded.Cancel

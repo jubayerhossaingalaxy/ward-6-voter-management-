@@ -15,5 +15,12 @@
   "devDependencies": {
     "@firebase/rules-unit-testing": "^6.0.0",
     "firebase-tools": "^16.0.1"
-  }
+  },
+  "main": "firestore.test.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC"
 }

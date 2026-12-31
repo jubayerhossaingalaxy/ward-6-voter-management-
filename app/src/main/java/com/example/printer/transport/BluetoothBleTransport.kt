@@ -1,6 +1,7 @@
 package com.example.printer.transport
 
 import android.annotation.SuppressLint
+import android.bluetooth.BluetoothDevice
 import android.bluetooth.BluetoothGatt
 import android.bluetooth.BluetoothGattCallback
 import android.bluetooth.BluetoothGattCharacteristic
@@ -155,7 +156,7 @@ class BluetoothBleTransport(private val context: Context) : PrintTransport {
                         )
                     }
                 }
-            })
+            }, BluetoothDevice.TRANSPORT_LE)
 
             withTimeoutOrNull(timeoutMs) { deferred.await() }
                 ?: run {

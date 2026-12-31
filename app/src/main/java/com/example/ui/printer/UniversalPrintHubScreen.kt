@@ -14,7 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.BluetoothSearching
+import androidx.compose.material.icons.automirrored.rounded.BluetoothSearching
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.LinkOff
 import androidx.compose.material.icons.rounded.Print
@@ -160,7 +160,7 @@ fun UniversalPrintHubScreen(
                                     modifier = Modifier.weight(1f).heightIn(min = 50.dp).testTag("search_printers_button")
                                 ) {
                                     Icon(
-                                        if (uiState.isScanning) Icons.Rounded.BluetoothSearching else Icons.Rounded.Search,
+                                        if (uiState.isScanning) Icons.AutoMirrored.Rounded.BluetoothSearching else Icons.Rounded.Search,
                                         contentDescription = null
                                     )
                                     Text(if (uiState.isScanning) " খোঁজা হচ্ছে…" else " প্রিন্টার খুঁজুন")

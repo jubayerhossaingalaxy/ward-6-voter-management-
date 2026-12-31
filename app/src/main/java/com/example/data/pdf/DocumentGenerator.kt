@@ -22,6 +22,8 @@ import android.text.StaticLayout
 import android.text.TextPaint
 import androidx.core.content.FileProvider
 import androidx.core.content.res.ResourcesCompat
+import androidx.core.graphics.toColorInt
+import androidx.core.graphics.withTranslation
 import com.example.R
 import com.example.core.common.HashUtils
 import com.example.core.database.AuthorizedRecordEntity
@@ -114,7 +116,7 @@ class DocumentGenerator(private val context: Context) {
 
             val pdf = PdfDocument()
             val headerPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = Color.parseColor("#064E3B")
+                color = "#064E3B".toColorInt()
                 style = Paint.Style.FILL
             }
             val titlePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -124,31 +126,31 @@ class DocumentGenerator(private val context: Context) {
             }
             val subtitlePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 this.typeface = typeface
-                color = Color.parseColor("#D1FAE5")
+                color = "#D1FAE5".toColorInt()
                 textSize = if (pageSizeCode == "A6") 8.5f else 10.5f
             }
             val cardBgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = Color.parseColor("#F5F8F6")
+                color = "#F5F8F6".toColorInt()
                 style = Paint.Style.FILL
             }
             val borderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = Color.parseColor("#CBD5D1")
+                color = "#CBD5D1".toColorInt()
                 style = Paint.Style.STROKE
                 strokeWidth = 1f
             }
             val bodyBoldPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 this.typeface = Typeface.create(typeface, Typeface.BOLD)
-                color = Color.parseColor("#061C15")
+                color = "#061C15".toColorInt()
                 textSize = if (pageSizeCode == "A6") 9.5f else 11.5f
             }
             val bodyPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 this.typeface = typeface
-                color = Color.parseColor("#1F3A30")
+                color = "#1F3A30".toColorInt()
                 textSize = if (pageSizeCode == "A6") 8f else 10f
             }
             val footerPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 this.typeface = typeface
-                color = Color.parseColor("#4B6359")
+                color = "#4B6359".toColorInt()
                 textSize = if (pageSizeCode == "A6") 7.5f else 9f
             }
 
@@ -230,12 +232,12 @@ class DocumentGenerator(private val context: Context) {
 
             val margin = 20f
             val borderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = Color.parseColor("#064E3B")
+                color = "#064E3B".toColorInt()
                 style = Paint.Style.STROKE
                 strokeWidth = 1.5f
             }
             val headerPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = Color.parseColor("#064E3B")
+                color = "#064E3B".toColorInt()
                 style = Paint.Style.FILL
             }
             val titlePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -245,12 +247,12 @@ class DocumentGenerator(private val context: Context) {
             }
             val labelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 this.typeface = typeface
-                color = Color.parseColor("#4B6359")
+                color = "#4B6359".toColorInt()
                 textSize = 9f
             }
             val valPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 this.typeface = Typeface.create(typeface, Typeface.BOLD)
-                color = Color.parseColor("#061C15")
+                color = "#061C15".toColorInt()
                 textSize = 10.5f
             }
 
@@ -325,13 +327,13 @@ class DocumentGenerator(private val context: Context) {
             val elements = TemplateElementsCodec.decode(template.elementsJson).filter { it.visible }
 
             val borderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = Color.parseColor("#064E3B")
+                color = "#064E3B".toColorInt()
                 style = Paint.Style.STROKE
                 strokeWidth = 1.2f
             }
             val metaPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 this.typeface = typeface
-                color = Color.parseColor("#4B6359")
+                color = "#4B6359".toColorInt()
                 textSize = 9f
             }
 
@@ -386,7 +388,7 @@ class DocumentGenerator(private val context: Context) {
                 } else {
                     val tp = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
                         this.typeface = if (el.bold) Typeface.create(typeface, Typeface.BOLD) else typeface
-                        color = Color.parseColor("#061C15")
+                        color = "#061C15".toColorInt()
                         textSize = el.fontSizeSp.toFloat()
                     }
                     val align = when (el.alignment) {
@@ -407,10 +409,9 @@ class DocumentGenerator(private val context: Context) {
                         drawChrome(canvas, pageNumber)
                         cursorY = margin + 12f
                     }
-                    canvas.save()
-                    canvas.translate(margin, cursorY)
-                    layout.draw(canvas)
-                    canvas.restore()
+                    canvas.withTranslation(margin, cursorY) {
+                        layout.draw(this)
+                    }
                     cursorY += layout.height + el.spacingBottomDp
                 }
             }

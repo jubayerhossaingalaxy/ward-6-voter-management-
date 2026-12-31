@@ -7,6 +7,8 @@ import android.graphics.Color
 import android.graphics.pdf.PdfRenderer
 import android.net.Uri
 import android.os.ParcelFileDescriptor
+import androidx.core.graphics.createBitmap
+import androidx.core.graphics.scale
 import com.example.domain.model.FixtureTestResult
 import com.example.domain.model.FixtureTestSpec
 import com.example.domain.model.PageInspectionResult
@@ -46,7 +48,7 @@ class PdfProcessor(
                             val scale = (maxWidth.toFloat() / page.width.toFloat()).coerceIn(0.4f, 2.0f)
                             val bmpW = (page.width * scale).toInt().coerceAtLeast(1)
                             val bmpH = (page.height * scale).toInt().coerceAtLeast(1)
-                            val bitmap = Bitmap.createBitmap(bmpW, bmpH, Bitmap.Config.ARGB_8888)
+                            val bitmap = createBitmap(bmpW, bmpH)
                             Canvas(bitmap).drawColor(Color.WHITE)
                             page.render(bitmap, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
                             bitmap
@@ -84,21 +86,18 @@ class PdfProcessor(
                                 val maxSideCap = (OCR_MAX_LONG_SIDE_PX / maxOf(page.width, page.height).toFloat()).coerceAtLeast(0.4f)
                                 val ocrScale = (OCR_TARGET_WIDTH_PX / page.width.toFloat()).coerceIn(0.4f, maxSideCap)
                                 val scale = if (ocrEngine != null) ocrScale else legacyScale
-                                val bmp = Bitmap.createBitmap(
+                                val bmp = createBitmap(
                                     (page.width * scale).toInt().coerceAtLeast(1),
-                                    (page.height * scale).toInt().coerceAtLeast(1),
-                                    Bitmap.Config.ARGB_8888
+                                    (page.height * scale).toInt().coerceAtLeast(1)
                                 )
                                 try {
                                     Canvas(bmp).drawColor(Color.WHITE)
                                     page.render(bmp, null, null, PdfRenderer.Page.RENDER_MODE_FOR_PRINT)
                                     // Quality metrics are always computed on the legacy-sized image so
                                     // low-resolution / empty-page classification is independent of the OCR scale.
-                                    val metricsSource = if (scale == legacyScale) bmp else Bitmap.createScaledBitmap(
-                                        bmp,
+                                    val metricsSource = if (scale == legacyScale) bmp else bmp.scale(
                                         (page.width * legacyScale).toInt().coerceAtLeast(1),
-                                        (page.height * legacyScale).toInt().coerceAtLeast(1),
-                                        true
+                                        (page.height * legacyScale).toInt().coerceAtLeast(1)
                                     )
                                     val (_, metrics) = try {
                                         PdfImagePreprocessor.analyzeAndPreprocess(metricsSource, 960)
