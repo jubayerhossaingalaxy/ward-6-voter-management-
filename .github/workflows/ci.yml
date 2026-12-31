@@ -1,0 +1,169 @@
+name: CI
+
+# Build + test proof for every push to main and every pull request.
+# No artifacts and no caches are stored (owner rule: artifact/cache = 0);
+# the APK size + SHA-256 and the test counts are printed in the log/summary.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android:
+    name: Android build, unit tests, lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Android SDK command-line tools
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK platform 37.0 and build-tools 37.0.0
+        run: sdkmanager "platforms;android-37.0" "build-tools;37.0.0" "platform-tools"
+
+      # The real google-services.json is a Firebase secret and is never committed.
+      # AuthHelper.kt needs R.string.default_web_client_id, which the
+      # google-services plugin generates from that file, so CI writes a clearly
+      # labelled stub with dummy values (compile/test only, no real Firebase).
+      - name: Write CI stub google-services.json (dummy values, not a secret)
+        run: |
+          if [ ! -f app/google-services.json ]; then
+            cat > app/google-services.json <<'JSON'
+          {
+            "project_info": {
+              "project_number": "000000000000",
+              "project_id": "ci-stub-ward6",
+              "storage_bucket": "ci-stub-ward6.appspot.com"
+            },
+            "client": [
+              {
+                "client_info": {
+                  "mobilesdk_app_id": "1:000000000000:android:0000000000000000000000",
+                  "android_client_info": {
+                    "package_name": "com.aistudio.wardvotersearch.sklqmr"
+                  }
+                },
+                "oauth_client": [
+                  {
+                    "client_id": "000000000000-cistub000000000000000000000000.apps.googleusercontent.com",
+                    "client_type": 3
+                  }
+                ],
+                "api_key": [
+                  {
+                    "current_key": "AIzaSyCIstubNotARealKey000000000000000"
+                  }
+                ],
+                "services": {
+                  "appinvite_service": {
+                    "other_platform_oauth_client": [
+                      {
+                        "client_id": "000000000000-cistub000000000000000000000000.apps.googleusercontent.com",
+                        "client_type": 3
+                      }
+                    ]
+                  }
+                }
+              }
+            ],
+            "configuration_version": "1"
+          }
+          JSON
+            echo "CI stub google-services.json written (dummy values only)."
+          fi
+
+      # app/build.gradle.kts signs debug builds with <root>/debug.keystore,
+      # which is gitignored. Generate a throwaway one for CI only.
+      - name: Generate throwaway debug keystore
+        run: |
+          if [ ! -f debug.keystore ]; then
+            keytool -genkeypair -keystore debug.keystore -alias androiddebugkey \
+              -storepass android -keypass android -keyalg RSA -keysize 2048 \
+              -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          fi
+
+      - name: Build debug APK
+        run: ./gradlew :app:assembleDebug --stacktrace
+
+      - name: Run unit tests (JVM + Robolectric)
+        if: always()
+        run: ./gradlew :app:testDebugUnitTest --stacktrace
+
+      - name: Run Android Lint
+        if: always()
+        run: ./gradlew :app:lintDebug --stacktrace
+
+      - name: Print APK and test summary (no artifact upload)
+        if: always()
+        run: |
+          {
+            echo "## Ward-6 CI summary"
+            echo ""
+            apk=$(find app/build/outputs/apk/debug -name '*.apk' | head -n 1)
+            if [ -n "$apk" ]; then
+              size=$(stat -c%s "$apk")
+              sha=$(sha256sum "$apk" | cut -d' ' -f1)
+              echo "- Debug APK: \`$apk\` ($size bytes)"
+              echo "- APK SHA-256: \`$sha\`"
+            else
+              echo "- Debug APK: NOT PRODUCED"
+            fi
+            python3 - <<'PY'
+          import glob, xml.etree.ElementTree as ET
+          total = failures = errors = skipped = 0
+          for path in glob.glob("app/build/test-results/testDebugUnitTest/*.xml"):
+              root = ET.parse(path).getroot()
+              total += int(root.get("tests", 0))
+              failures += int(root.get("failures", 0))
+              errors += int(root.get("errors", 0))
+              skipped += int(root.get("skipped", 0))
+          passed = total - failures - errors - skipped
+          print(f"- Unit tests: {passed}/{total} passed, {failures} failures, {errors} errors, {skipped} skipped")
+          PY
+            if [ -f app/build/reports/lint-results-debug.txt ]; then
+              echo "- Lint: $(grep -c 'Error:' app/build/reports/lint-results-debug.txt || true) errors, $(grep -c 'Warning:' app/build/reports/lint-results-debug.txt || true) warnings"
+            fi
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
+  firestore-rules:
+    name: Firestore security rules tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # firebase-tools 16 emulator classes need JDK 25 (see docs/qa/EXECUTION_PROGRESS.md).
+      - name: Set up JDK 25 (Firestore emulator)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+
+      - name: Set up Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install rules-test dependencies
+        run: npm ci
+
+      - name: Run Firestore rules tests against the emulator
+        run: npm run test:rules
