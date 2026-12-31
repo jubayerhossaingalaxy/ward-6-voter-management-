@@ -1,14 +1,20 @@
 package com.example.ui.theme
 
+import android.app.Activity
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
+import androidx.compose.material3.Surface
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalView
+import androidx.core.view.WindowCompat
 import com.example.core.datastore.ThemeMode
 
 private val LightColors = lightColorScheme(
@@ -68,22 +74,45 @@ val WardShapes = Shapes(
 )
 
 @Composable
+fun isWardDarkTheme(themeMode: ThemeMode = ThemeMode.SYSTEM): Boolean = when (themeMode) {
+    ThemeMode.SYSTEM -> isSystemInDarkTheme()
+    ThemeMode.LIGHT -> false
+    ThemeMode.DARK -> true
+}
+
+@Composable
 fun WardVoterTheme(
     themeMode: ThemeMode = ThemeMode.SYSTEM,
     content: @Composable () -> Unit
 ) {
-    val isDark = when (themeMode) {
-        ThemeMode.SYSTEM -> isSystemInDarkTheme()
-        ThemeMode.LIGHT -> false
-        ThemeMode.DARK -> true
-    }
+    val isDark = isWardDarkTheme(themeMode)
+    val activeColors = if (isDark) DarkColors else LightColors
     val semanticColors = if (isDark) DarkSemanticColors else LightSemanticColors
-    CompositionLocalProvider(LocalWardSemanticColors provides semanticColors) {
+    val view = LocalView.current
+    if (!view.isInEditMode) {
+        SideEffect {
+            val window = (view.context as? Activity)?.window
+            if (window != null) {
+                val controller = WindowCompat.getInsetsController(window, view)
+                controller.isAppearanceLightStatusBars = !isDark
+                controller.isAppearanceLightNavigationBars = !isDark
+            }
+        }
+    }
+    CompositionLocalProvider(
+        LocalWardSemanticColors provides semanticColors,
+        LocalContentColor provides activeColors.onBackground
+    ) {
         MaterialTheme(
-            colorScheme = if (isDark) DarkColors else LightColors,
+            colorScheme = activeColors,
             typography = WardTypography,
-            shapes = WardShapes,
-            content = content
-        )
+            shapes = WardShapes
+        ) {
+            Surface(
+                color = activeColors.background,
+                contentColor = activeColors.onBackground,
+                content = content
+            )
+        }
     }
 }

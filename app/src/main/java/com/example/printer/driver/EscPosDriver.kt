@@ -84,17 +84,36 @@ class EscPosDriver(
         input: PrintDocumentInput,
         activityContext: Context?
     ): DriverOperationResult<String> {
-        val bytes = renderer.encodeEscPosRaster(payload.rasterPages, autoCut = printer.capabilities.supportsAutoCut)
+        val bytes = runCatching {
+            renderer.encodeEscPosRaster(payload.rasterPages, autoCut = printer.capabilities.supportsAutoCut)
+        }.getOrElse {
+            return DriverOperationResult(
+                diagnostic = PrinterDiagnostic(TroubleshootCode.UNSUPPORTED_IMAGE, it.message.orEmpty())
+            )
+        }
+        com.example.printer.renderer.PrinterProtocolValidator.validate(protocol, bytes).onFailure {
+            return DriverOperationResult(
+                diagnostic = PrinterDiagnostic(TroubleshootCode.WRONG_DRIVER, it.message.orEmpty())
+            )
+        }
         val transport = transportManager.get(supportedTransport)
         val copies = input.copies.coerceIn(1, 5)
-        repeat(copies) {
+        repeat(copies) { copyIdx ->
             val writeRes = transport.write(bytes)
             if (!writeRes.isSuccess) {
-                return DriverOperationResult(diagnostic = writeRes.diagnostic)
+                val diag = writeRes.diagnostic ?: PrinterDiagnostic(TroubleshootCode.INCOMPLETE_TRANSMISSION)
+                return DriverOperationResult(
+                    diagnostic = if (copyIdx > 0) {
+                        diag.copy(
+                            code = TroubleshootCode.PARTIAL_PRINT,
+                            detail = "কপি $copyIdx / $copies সম্পন্ন হওয়ার পর ব্যর্থ: ${diag.detail}"
+                        )
+                    } else diag
+                )
             }
         }
         val statusMsg = if (!printer.capabilities.supportsStatusQuery) {
-            "ডেটা প্রেরিত হয়েছে (${bytes.size} বাইট)। এই প্রিন্টার স্ট্যাটাস রিপোর্ট করে না — অনুগ্রহ করে প্রিন্ট আউটপুট পরীক্ষা করুন।"
+            "ডেটা প্রেরিত হয়েছে (${bytes.size} বাইট, $copies কপি)। এই প্রিন্টার স্ট্যাটাস রিপোর্ট করে না — অনুগ্রহ করে প্রিন্ট আউটপুট পরীক্ষা করুন।"
         } else {
             "সফলভাবে প্রিন্ট ডেটা প্রেরিত (${bytes.size} বাইট, $copies কপি)।"
         }

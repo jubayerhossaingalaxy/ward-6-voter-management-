@@ -24,32 +24,44 @@ import com.example.printer.domain.TroubleshootCode
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
 
 /**
- * Conservative BLE transport: discovers advertised printer services and ONLY writes to
- * documented, verified GATT characteristics — never blindly writes to unknown characteristics.
+ * Conservative BLE transport:
+ * - Discovers documented printer GATT services only
+ * - Negotiates MTU and clamps packet size safely (default 20B payload for MTU 23)
+ * - Synchronizes every write against `onCharacteristicWrite()` callback (no blind sleeps)
+ * - Guards all CompletableDeferred completions and cleans up GATT safely on disconnect/cancel
  */
 class BluetoothBleTransport(private val context: Context) : PrintTransport {
 
     override val transportType: PrinterTransportType = PrinterTransportType.BLUETOOTH_BLE
-    private var gatt: BluetoothGatt? = null
-    private var verifiedWriteChar: BluetoothGattCharacteristic? = null
-    private var state = TransportConnectionState.DISCONNECTED
+
+    private val ioMutex = Mutex()
+    @Volatile private var gatt: BluetoothGatt? = null
+    @Volatile private var verifiedWriteChar: BluetoothGattCharacteristic? = null
+    @Volatile private var state: TransportConnectionState = TransportConnectionState.DISCONNECTED
+    @Volatile private var pendingWriteResult: CompletableDeferred<Int>? = null
+    @Volatile private var pendingConnectResult: CompletableDeferred<TransportResult<Unit>>? = null
+    private val negotiatedMtu = AtomicInteger(DEFAULT_BLE_MTU)
     private val cancelled = AtomicBoolean(false)
 
     private fun adapter() =
         (context.getSystemService(Context.BLUETOOTH_SERVICE) as? BluetoothManager)?.adapter
 
+    fun computeSafePayloadSize(mtu: Int = negotiatedMtu.get()): Int =
+        (mtu - 3).coerceIn(MIN_BLE_CHUNK_BYTES, MAX_BLE_CHUNK_BYTES)
+
     @SuppressLint("MissingPermission")
     override suspend fun discover(timeoutMs: Long): TransportResult<List<DiscoveredPrinter>> =
         withContext(Dispatchers.IO) {
-            if (!PrinterPermissions.hasBluetoothScanPermission(context) ||
-                !PrinterPermissions.hasBluetoothConnectPermission(context)
-            ) {
+            if (!PrinterPermissions.hasAllBluetoothPermissions(context)) {
                 return@withContext TransportResult.fail(PrinterDiagnostic(TroubleshootCode.PERMISSION_DENIED))
             }
             val bt = adapter() ?: return@withContext TransportResult.fail(
@@ -97,7 +109,7 @@ class BluetoothBleTransport(private val context: Context) : PrintTransport {
                 }
             }
             runCatching { scanner.startScan(callback) }
-            delay(minOf(timeoutMs, 3_500L))
+            delay(timeoutMs.coerceIn(500L, 3_500L))
             runCatching { scanner.stopScan(callback) }
             TransportResult.ok(found.values.toList())
         }
@@ -105,120 +117,208 @@ class BluetoothBleTransport(private val context: Context) : PrintTransport {
     @SuppressLint("MissingPermission")
     override suspend fun connect(printer: DiscoveredPrinter, timeoutMs: Long): TransportResult<Unit> =
         withContext(Dispatchers.IO) {
-            cancelled.set(false)
-            if (!PrinterPermissions.hasBluetoothConnectPermission(context)) {
-                return@withContext TransportResult.fail(PrinterDiagnostic(TroubleshootCode.PERMISSION_DENIED))
-            }
-            val bt = adapter() ?: return@withContext TransportResult.fail(
-                PrinterDiagnostic(TroubleshootCode.PRINTER_NOT_FOUND)
-            )
-            if (!bt.isEnabled) {
-                return@withContext TransportResult.fail(PrinterDiagnostic(TroubleshootCode.BLUETOOTH_DISABLED))
-            }
-            disconnect()
-            state = TransportConnectionState.CONNECTING
-            val deferred = CompletableDeferred<TransportResult<Unit>>()
-            val device = bt.getRemoteDevice(printer.deviceIdentifier)
-            gatt = device.connectGatt(context, false, object : BluetoothGattCallback() {
-                override fun onConnectionStateChange(g: BluetoothGatt, status: Int, newState: Int) {
-                    if (newState == BluetoothProfile.STATE_CONNECTED) {
-                        g.discoverServices()
-                    } else if (newState == BluetoothProfile.STATE_DISCONNECTED) {
-                        state = TransportConnectionState.DISCONNECTED
-                        if (!deferred.isCompleted) {
-                            deferred.complete(TransportResult.fail(PrinterDiagnostic(TroubleshootCode.PRINTER_DISCONNECTED)))
+            ioMutex.withLock {
+                cancelled.set(false)
+                if (!PrinterPermissions.hasBluetoothConnectPermission(context)) {
+                    return@withLock TransportResult.fail(PrinterDiagnostic(TroubleshootCode.PERMISSION_DENIED))
+                }
+                val bt = adapter() ?: return@withLock TransportResult.fail(
+                    PrinterDiagnostic(TroubleshootCode.PRINTER_NOT_FOUND)
+                )
+                if (!bt.isEnabled) {
+                    return@withLock TransportResult.fail(PrinterDiagnostic(TroubleshootCode.BLUETOOTH_DISABLED))
+                }
+                closeGattUnlocked()
+                negotiatedMtu.set(DEFAULT_BLE_MTU)
+                state = TransportConnectionState.CONNECTING
+                val deferred = CompletableDeferred<TransportResult<Unit>>()
+                pendingConnectResult = deferred
+
+                val device = runCatching { bt.getRemoteDevice(printer.deviceIdentifier) }.getOrElse {
+                    state = TransportConnectionState.ERROR
+                    pendingConnectResult = null
+                    return@withLock TransportResult.fail(
+                        PrinterDiagnostic(TroubleshootCode.PRINTER_NOT_FOUND, it.message.orEmpty())
+                    )
+                }
+
+                gatt = device.connectGatt(context, false, object : BluetoothGattCallback() {
+                    override fun onConnectionStateChange(g: BluetoothGatt, status: Int, newState: Int) {
+                        if (newState == BluetoothProfile.STATE_CONNECTED && status == BluetoothGatt.GATT_SUCCESS) {
+                            runCatching { g.requestMtu(REQUESTED_BLE_MTU) }
+                            runCatching { g.discoverServices() }
+                        } else if (newState == BluetoothProfile.STATE_DISCONNECTED) {
+                            state = TransportConnectionState.DISCONNECTED
+                            verifiedWriteChar = null
+                            completeWriteCallback(BluetoothGatt.GATT_FAILURE)
+                            if (!deferred.isCompleted) {
+                                deferred.complete(
+                                    TransportResult.fail(PrinterDiagnostic(TroubleshootCode.PRINTER_DISCONNECTED))
+                                )
+                            }
                         }
                     }
-                }
 
-                override fun onServicesDiscovered(g: BluetoothGatt, status: Int) {
-                    if (status != BluetoothGatt.GATT_SUCCESS) {
-                        deferred.complete(TransportResult.fail(PrinterDiagnostic(TroubleshootCode.UNSUPPORTED_PROTOCOL)))
-                        return
+                    override fun onMtuChanged(g: BluetoothGatt, mtu: Int, status: Int) {
+                        if (status == BluetoothGatt.GATT_SUCCESS && mtu >= DEFAULT_BLE_MTU) {
+                            negotiatedMtu.set(mtu)
+                        }
                     }
-                    val char = g.services
-                        .filter { it.uuid.toString().lowercase() in PrinterCompatibilityDatabase.KNOWN_BLE_PRINTER_SERVICES }
-                        .flatMap { it.characteristics }
-                        .firstOrNull { it.uuid.toString().lowercase() in PrinterCompatibilityDatabase.KNOWN_BLE_WRITE_CHARACTERISTICS }
-                    if (char != null) {
-                        verifiedWriteChar = char
-                        state = TransportConnectionState.CONNECTED
-                        deferred.complete(TransportResult.ok(Unit))
-                    } else {
-                        state = TransportConnectionState.ERROR
-                        deferred.complete(
-                            TransportResult.fail(
-                                PrinterDiagnostic(
-                                    TroubleshootCode.UNSUPPORTED_PROTOCOL,
-                                    "যাচাইকৃত BLE প্রিন্টার GATT ক্যারেক্টারিস্টিক পাওয়া যায়নি।"
+
+                    override fun onServicesDiscovered(g: BluetoothGatt, status: Int) {
+                        if (deferred.isCompleted) return
+                        if (status != BluetoothGatt.GATT_SUCCESS) {
+                            state = TransportConnectionState.ERROR
+                            deferred.complete(TransportResult.fail(PrinterDiagnostic(TroubleshootCode.UNSUPPORTED_PROTOCOL)))
+                            return
+                        }
+                        val char = g.services
+                            .filter { it.uuid.toString().lowercase() in PrinterCompatibilityDatabase.KNOWN_BLE_PRINTER_SERVICES }
+                            .flatMap { it.characteristics }
+                            .firstOrNull {
+                                it.uuid.toString().lowercase() in PrinterCompatibilityDatabase.KNOWN_BLE_WRITE_CHARACTERISTICS
+                            }
+                        if (char != null) {
+                            verifiedWriteChar = char
+                            state = TransportConnectionState.CONNECTED
+                            deferred.complete(TransportResult.ok(Unit))
+                        } else {
+                            state = TransportConnectionState.ERROR
+                            deferred.complete(
+                                TransportResult.fail(
+                                    PrinterDiagnostic(
+                                        TroubleshootCode.UNSUPPORTED_PROTOCOL,
+                                        "যাচাইকৃত BLE প্রিন্টার GATT ক্যারেক্টারিস্টিক পাওয়া যায়নি।"
+                                    )
                                 )
                             )
-                        )
+                        }
                     }
-                }
-            }, BluetoothDevice.TRANSPORT_LE)
 
-            withTimeoutOrNull(timeoutMs) { deferred.await() }
-                ?: run {
-                    disconnect()
+                    override fun onCharacteristicWrite(
+                        g: BluetoothGatt,
+                        characteristic: BluetoothGattCharacteristic,
+                        status: Int
+                    ) {
+                        completeWriteCallback(status)
+                    }
+                }, BluetoothDevice.TRANSPORT_LE)
+
+                val result = withTimeoutOrNull(timeoutMs.coerceIn(1_000L, 20_000L)) { deferred.await() }
+                pendingConnectResult = null
+                result ?: run {
+                    closeGattUnlocked()
+                    state = TransportConnectionState.ERROR
                     TransportResult.fail(PrinterDiagnostic(TroubleshootCode.CONNECTION_TIMEOUT))
                 }
+            }
         }
+
+    private fun completeWriteCallback(status: Int) {
+        pendingWriteResult?.let { ref ->
+            if (!ref.isCompleted) ref.complete(status)
+        }
+    }
 
     @SuppressLint("MissingPermission")
     override suspend fun disconnect() = withContext(Dispatchers.IO) {
-        runCatching { gatt?.close() }
+        ioMutex.withLock {
+            closeGattUnlocked()
+            state = TransportConnectionState.DISCONNECTED
+        }
+    }
+
+    @SuppressLint("MissingPermission")
+    private fun closeGattUnlocked() {
+        completeWriteCallback(BluetoothGatt.GATT_FAILURE)
+        pendingWriteResult = null
+        pendingConnectResult?.let {
+            if (!it.isCompleted) it.complete(TransportResult.fail(PrinterDiagnostic(TroubleshootCode.PRINTER_DISCONNECTED)))
+        }
+        pendingConnectResult = null
+        val old = gatt
         gatt = null
         verifiedWriteChar = null
-        state = TransportConnectionState.DISCONNECTED
+        if (old != null) {
+            runCatching { old.disconnect() }
+            runCatching { old.close() }
+        }
     }
 
     @SuppressLint("MissingPermission")
     override suspend fun write(data: ByteArray, timeoutMs: Long): TransportResult<Int> =
         withContext(Dispatchers.IO) {
-            val activeGatt = gatt
-            val characteristic = verifiedWriteChar
-            if (activeGatt == null || characteristic == null) {
-                return@withContext TransportResult.fail(PrinterDiagnostic(TroubleshootCode.PRINTER_DISCONNECTED))
-            }
-            state = TransportConnectionState.BUSY
-            val chunkSize = 180
-            var offset = 0
-            while (offset < data.size) {
-                if (cancelled.get()) {
-                    state = TransportConnectionState.CONNECTED
-                    return@withContext TransportResult.fail(
-                        PrinterDiagnostic(TroubleshootCode.PARTIAL_PRINT, "প্রেরিত: $offset / ${data.size} বাইট")
+            ioMutex.withLock {
+                if (data.isEmpty()) {
+                    return@withLock TransportResult.fail(
+                        PrinterDiagnostic(TroubleshootCode.INCOMPLETE_TRANSMISSION, "প্রিন্ট ডেটা খালি।")
                     )
                 }
-                val chunk = data.copyOfRange(offset, minOf(offset + chunkSize, data.size))
-                // API 33 overload: the result is a BluetoothStatusCodes value, not a Boolean.
-                val ok = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                    activeGatt.writeCharacteristic(
-                        characteristic,
-                        chunk,
-                        BluetoothGattCharacteristic.WRITE_TYPE_NO_RESPONSE
-                    ) == BluetoothStatusCodes.SUCCESS
+                if (data.size > PrinterPermissions.MAX_PRINT_PAYLOAD_BYTES) {
+                    return@withLock TransportResult.fail(
+                        PrinterDiagnostic(TroubleshootCode.UNSUPPORTED_IMAGE, "প্রিন্ট ডেটা সর্বোচ্চ সীমার চেয়ে বড়।")
+                    )
+                }
+                val activeGatt = gatt
+                val characteristic = verifiedWriteChar
+                if (activeGatt == null || characteristic == null) {
+                    return@withLock TransportResult.fail(PrinterDiagnostic(TroubleshootCode.PRINTER_DISCONNECTED))
+                }
+                state = TransportConnectionState.BUSY
+                val chunkSize = computeSafePayloadSize()
+                val writeType = if ((characteristic.properties and BluetoothGattCharacteristic.PROPERTY_WRITE) != 0) {
+                    BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT
                 } else {
-                    @Suppress("DEPRECATION")
-                    characteristic.value = chunk
-                    @Suppress("DEPRECATION")
-                    activeGatt.writeCharacteristic(characteristic)
+                    BluetoothGattCharacteristic.WRITE_TYPE_NO_RESPONSE
                 }
-                if (!ok) {
-                    state = TransportConnectionState.ERROR
-                    return@withContext TransportResult.fail(
-                        PrinterDiagnostic(
-                            if (offset > 0) TroubleshootCode.PARTIAL_PRINT else TroubleshootCode.INCOMPLETE_TRANSMISSION,
-                            "প্রেরিত: $offset / ${data.size} বাইট"
+                val perChunkTimeoutMs = (timeoutMs / 4L).coerceIn(1_500L, 5_000L)
+                var offset = 0
+
+                while (offset < data.size) {
+                    if (cancelled.get()) {
+                        state = TransportConnectionState.CONNECTED
+                        return@withLock TransportResult.fail(
+                            PrinterDiagnostic(TroubleshootCode.PARTIAL_PRINT, "প্রেরিত: $offset / ${data.size} বাইট")
                         )
-                    )
+                    }
+                    val chunk = data.copyOfRange(offset, minOf(offset + chunkSize, data.size))
+                    val writeAck = CompletableDeferred<Int>()
+                    pendingWriteResult = writeAck
+
+                    val dispatched = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                        activeGatt.writeCharacteristic(characteristic, chunk, writeType) == BluetoothStatusCodes.SUCCESS
+                    } else {
+                        @Suppress("DEPRECATION")
+                        characteristic.writeType = writeType
+                        @Suppress("DEPRECATION")
+                        characteristic.value = chunk
+                        @Suppress("DEPRECATION")
+                        activeGatt.writeCharacteristic(characteristic)
+                    }
+                    if (!dispatched) {
+                        pendingWriteResult = null
+                        state = TransportConnectionState.ERROR
+                        return@withLock TransportResult.fail(
+                            PrinterDiagnostic(
+                                if (offset > 0) TroubleshootCode.PARTIAL_PRINT else TroubleshootCode.INCOMPLETE_TRANSMISSION,
+                                "BLE write শুরু করা যায়নি ($offset / ${data.size} বাইট)"
+                            )
+                        )
+                    }
+                    val gattStatus = withTimeoutOrNull(perChunkTimeoutMs) { writeAck.await() }
+                    pendingWriteResult = null
+                    if (gattStatus == null || gattStatus != BluetoothGatt.GATT_SUCCESS) {
+                        state = TransportConnectionState.ERROR
+                        val code = if (offset > 0) TroubleshootCode.PARTIAL_PRINT else TroubleshootCode.INCOMPLETE_TRANSMISSION
+                        return@withLock TransportResult.fail(
+                            PrinterDiagnostic(code, "BLE write ACK ব্যর্থ (status=$gattStatus, $offset/${data.size} বাইট)")
+                        )
+                    }
+                    offset += chunk.size
                 }
-                offset += chunk.size
-                delay(20L)
+                state = TransportConnectionState.CONNECTED
+                TransportResult.ok(offset)
             }
-            state = TransportConnectionState.CONNECTED
-            TransportResult.ok(offset)
         }
 
     override suspend fun status(): TransportStatus = TransportStatus(
@@ -234,5 +334,16 @@ class BluetoothBleTransport(private val context: Context) : PrintTransport {
 
     override fun cancel() {
         cancelled.set(true)
+        completeWriteCallback(BluetoothGatt.GATT_FAILURE)
+        pendingConnectResult?.let {
+            if (!it.isCompleted) it.complete(TransportResult.fail(PrinterDiagnostic(TroubleshootCode.PRINTER_DISCONNECTED)))
+        }
+    }
+
+    companion object {
+        const val DEFAULT_BLE_MTU = 23
+        const val REQUESTED_BLE_MTU = 247
+        const val MIN_BLE_CHUNK_BYTES = 20
+        const val MAX_BLE_CHUNK_BYTES = 244
     }
 }

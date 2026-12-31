@@ -137,3 +137,41 @@ Docs updated in session 1: `AGENTS.md`, `README.md`, `docs/release/KNOWN_LIMITAT
   - `./gradlew :app:lintDebug`: **PASS** — **0 errors, 47 warnings** (down from 123 → 121 → 47; `docs/qa/evidence/lint-results-debug.txt`)
 - **Remaining external blockers:** real Android device/emulator runtime, physical printers, and owner upload keystore / Play Console signing.
 
+
+## Session 5 — Dark-Mode Black Text Fix, Single Launch Flow & Real-Data Read-Only Demo Mode (2026-12-31)
+- **Dark-mode black text visibility fix (VERIFIED):**
+  - Root cause: `WardVoterTheme` (`app/src/main/java/com/example/ui/theme/Theme.kt`) did not provide `LocalContentColor` or a root `Surface(color = background, contentColor = onBackground)`, so `Text` widgets inside `Modifier.background(...)` boxes (including `LoginScreen` title `"৬ নং ওয়ার্ড ভোটার অনুসন্ধান"` and `AccountStatusScreen` title) fell back to `Color.Black` on dark emerald `#061C15`.
+  - Fixed in `Theme.kt` (`LocalContentColor` + root `Surface` + `WindowCompat.getInsetsController` system bar icon sync), `AuthScreens.kt` (explicit `onBackground`/`onSurface` colors), `DesignSystem.kt` (`EmptyStateView` title + `ActionTile` default tint), and `DashboardScreen.kt` / `AdminScreens.kt` / `SettingsScreens.kt` (replaced hardcoded light-only tints with `MaterialTheme.colorScheme` and `WardTheme.semantic`).
+- **Single clean app entry flow (VERIFIED):**
+  - Removed the redundant `OnboardingScreen` gate from `AppRoot.kt`. `AuthGateState.SignedOut` now opens directly to `LoginScreen` with Google Sign-In and `ডেমো দেখুন (Explore Demo)`.
+- **Zero-fake-data real-DB Demo Mode (VERIFIED):**
+  - Removed all synthetic/dummy voter records, fake areas, fake PDF fixtures, and fake admin users/invitations/requests/audit logs from `DemoDataSource.kt` and `DemoRepository.kt`.
+  - Connected `DemoViewModel` (via `DemoViewModel.Factory` in `MainActivity.kt`) read-only to the exact same real `LocalWardRepository` and `WardDatabase` (`ward6_local_records.db`).
+  - Personal voter record fields remain strictly masked (`DemoRecordSummary`) and unauthenticated mutations/exports/Firebase access remain blocked by `SessionGuard`.
+  - Expanded Demo Mode UI coverage across all 12 modules (`DemoWorkspace.kt`, `DemoTabScreens.kt`, `DemoExtendedScreens.kt`), including real Ward 6 areas, masked record search, PDF import history, document metadata, design studio templates, candidate profiles, printer profiles & print history, backups metadata, dynamic Room stats, live 5-role `RbacEvaluator` matrix preview, settings/theme toggle, and About/Privacy dialogs.
+- **Verification Results:**
+  - `compile_applet`: `Build succeeded - the applet is compiled`
+  - `./gradlew :app:testDebugUnitTest`: **109/109 passed** across **22 classes** (0 failures, 0 errors, 0 skipped), including new `ThemeVisibilityAndContrastTest` (Dark & Light `LocalContentColor` contrast regression test).
+  - `./gradlew :app:compileReleaseKotlin`: `BUILD SUCCESSFUL`
+  - `./gradlew :app:lintDebug`: **0 errors, 47 warnings** (updated `docs/qa/evidence/lint-results-debug.txt`)
+  - Fake-record grep audit in `data/demo/` & `ui/demo/`: `CLEAN_ZERO_FAKE_RECORDS`
+- **Still Blocked (Environment):** Physical device/emulator visual screenshots, live TalkBack, native Tesseract OCR on real scanned PDFs, physical BT/USB/Wi-Fi printers, and release upload keystore signing.
+
+
+## Session 6 — Printer System Deep Audit & Implementation (2026-12-31)
+- Audited all 27 printer Kotlin source files + manifest + `file_paths.xml` + `DocumentGenerator.kt`.
+- Identified 32 gaps (`PRN-01`–`PRN-32`) and fixed every fixable software/security/protocol/UI gap in source code.
+- Added 20 new automated printer tests across `PrinterProtocolAndBengaliTest.kt`, `PrinterTransportAndSecurityTest.kt` (real loopback TCP `ServerSocket` integration test), and `PrintQueueAndCoordinatorTest.kt`.
+- Verified: `compile_applet` PASS, `compileReleaseKotlin` PASS, `testDebugUnitTest` **129/129 PASS (0 fail, 0 err, 0 skip)**, `lintDebug` **0 errors, 47 warnings**.
+- Created `docs/qa/PRINTER_DEEP_AUDIT.md` and all 7 evidence files under `docs/qa/evidence/printer/`.
+- Physical hardware printing tests remain honestly **BLOCKED** (no physical hardware/emulator/ADB).
+
+
+## Phase: Complete Virtual Printer System (2026-12-31)
+- **Status:** COMPLETED (Software / Virtual / Local-TCP verified; Physical hardware UNVERIFIED/BLOCKED)
+- **Debug/Release Isolation:** `app/src/debug/java/com/example/printer/virtual/` vs no-op `app/src/release/java/com/example/printer/virtual/VirtualPrinterEntryPoint.kt`
+- **Tests:** `CLASSES=29 TESTS=152 FAIL=0 ERR=0 SKIP=0` (+23 new tests)
+- **Release Check:** `:app:compileReleaseKotlin` PASS | Grep isolation check CLEAN
+- **Artifacts:** 18 captured raw/summary/PNG files under `docs/qa/evidence/printer/virtual/virtual-printer-output/`
+- **Bugs Fixed:** TSPL quoted payload regex (`lastOrNull()`), ZPL greedy tokenizer regex (`TOKEN_REGEX`), Robolectric `NATIVE` graphics mode for real Bengali rasterization.
+- **Report:** `docs/qa/PRINTER_VIRTUAL_TEST_REPORT.md`

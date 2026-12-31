@@ -85,6 +85,7 @@ enum class PrintJobState(val labelBn: String) {
     PRINTING("প্রিন্ট হচ্ছে"),
     COMPLETED("সম্পন্ন"),
     FALLBACK_OPENED("বিকল্প প্রিন্ট মাধ্যমে খোলা"),
+    RETRY_PENDING("পুনঃচেষ্টার অপেক্ষায়"),
     CANCELLED("বাতিল"),
     FAILED("ব্যর্থ")
 }

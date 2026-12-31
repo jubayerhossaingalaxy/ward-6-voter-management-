@@ -1,0 +1,1396 @@
+# ANDROID APPLICATION — COMPLETE REAL DATA INTEGRATION, FULL APPLICATION DEMO, UI/UX REDESIGN & PRODUCTION COMPLETION
+
+## STRICT FINAL MASTER IMPLEMENTATION PROMPT
+### REAL DATA ONLY • COMPLETE FEATURE COVERAGE • FULL UI/UX • ZERO FAKE DATA • EVIDENCE-BASED VERIFICATION
+
+তুমি এই Android Project-এর Senior Android Engineer, Lead Kotlin Developer, Jetpack Compose Architect, UI/UX Designer, Product Architect, Database Engineer, Security Engineer এবং QA Automation Engineer হিসেবে দায়িত্ব পালন করবে।
+
+আমার লক্ষ্য শুধু অ্যাপের Dashboard সুন্দর করা বা কয়েকটি Screen তৈরি করা নয়।
+
+আমি চাই সম্পূর্ণ Android Application-এর প্রতিটি Feature, Screen, Navigation, Menu, Dialog, Form, Database Module, Data Flow, PDF, OCR, Backup, Restore, Printer এবং Settings বাস্তবে সম্পূর্ণভাবে Implemented, Connected, Functional এবং Verified হোক।
+
+অ্যাপটি Open করলে যেন একটি Professional, Modern, Consistent এবং সম্পূর্ণ ব্যবহারযোগ্য Application পাওয়া যায়।
+
+Demo Mode চালু করলে যেন পুরো Application-এর সমস্ত UI, Screen, Module, Feature ও Navigation দেখা এবং পরীক্ষা করা যায়।
+
+**অত্যন্ত গুরুত্বপূর্ণ: Demo Mode-এও সম্পূর্ণ Real Data ব্যবহার করতে হবে। কোনো Fake, Dummy, Synthetic বা Artificial Sample Data ব্যবহার করা যাবে না।**
+
+আমার চূড়ান্ত লক্ষ্য:
+
+**COMPLETE ANDROID APPLICATION + 100% REAL DATA + FULL APPLICATION DEMO + COMPLETE UI/UX + ALL FEATURES WORKING + VERIFIED PRODUCTION READINESS.**
+
+---
+
+# 1. COMPLETE PROJECT AUDIT FIRST
+
+প্রথমে সম্পূর্ণ Repository গভীরভাবে Inspect করবে।
+
+কোনো File, Folder, Module, Screen, Feature বা গুরুত্বপূর্ণ Implementation বাদ দেওয়া যাবে না।
+
+সম্পূর্ণ Project-এর Architecture এবং Dependency Flow বুঝে তারপর কাজ শুরু করবে।
+
+### Inspect Everything
+
+- সমস্ত Source Code।
+- সমস্ত Kotlin Files।
+- Jetpack Compose Screens।
+- Navigation Graph।
+- Activities এবং Application Class।
+- ViewModels।
+- Repositories।
+- Use Cases।
+- Room Database।
+- Database Entities।
+- DAOs।
+- Database Migrations।
+- Firebase Authentication।
+- Firestore Integration।
+- Firestore Security Rules।
+- PDF Processing।
+- Bengali OCR Engine।
+- Backup/Restore।
+- Android Keystore।
+- Printer Integration।
+- Settings।
+- Theme ও Color System।
+- Fonts ও Typography।
+- Icons ও Drawables।
+- Menus ও Dialogs।
+- Notifications।
+- Permissions।
+- Background Workers।
+- Dependency Injection।
+- Error Handling।
+- Existing Tests।
+- Existing Demo বা Preview Implementation।
+- Build Configuration।
+- Release Configuration।
+- ProGuard/R8।
+- CI/CD Configuration।
+- Existing QA Documentation।
+
+প্রথমে একটি Complete Feature Inventory, Screen Inventory, Navigation Inventory এবং Data Inventory তৈরি করবে।
+
+### Feature Status
+
+প্রতিটি Feature-এর প্রকৃত অবস্থা নিচের যেকোনো একটি দিয়ে চিহ্নিত করবে:
+
+- IMPLEMENTED
+- PARTIALLY IMPLEMENTED
+- UI ONLY
+- PLACEHOLDER
+- NOT IMPLEMENTED
+- BROKEN
+- UNVERIFIED
+
+কোনো Feature শুধু UI-তে থাকলে সেটিকে Working Feature হিসেবে গণ্য করবে না।
+
+কোনো Function শুধু Interface থেকে Click করা যায় বলেই সেটিকে Complete বলা যাবে না। তার Backend Logic, Database Operation, Validation এবং Actual Result পরীক্ষা করতে হবে।
+
+---
+
+# 2. COMPLETE REAL DATA POPULATION & INTEGRATION
+
+আমার Application-এর প্রতিটি Module-এ প্রকৃত Data Source থেকে পাওয়া Real Data সঠিকভাবে Integrate করতে হবে।
+
+শুধু Dashboard-এ কয়েকটি সংখ্যা, Dummy Card বা Hardcoded Record দেখিয়ে Data Population সম্পন্ন হয়েছে বলা যাবে না।
+
+প্রতিটি Module-এর Database, List, Details, Search, Filter, Form, Report, Statistics, PDF এবং Export-এর মধ্যে প্রকৃত Data Flow থাকতে হবে।
+
+### All Required Data Modules
+
+- Voter Records।
+- Administrative Records।
+- Areas ও Locations।
+- Candidate Profiles।
+- Candidate Information।
+- Templates।
+- PDF Documents।
+- OCR Documents।
+- Backup Records।
+- Printing Records।
+- User Accounts।
+- User Profiles।
+- Invitations।
+- Requests।
+- Audit Logs।
+- Application Settings।
+- Reports।
+- Statistics।
+- অন্যান্য Existing Project Data Modules।
+
+Project-এ এর বাইরে আরও Module থাকলে সেগুলোও বাদ দেওয়া যাবে না।
+
+### Data Requirements
+
+প্রতিটি Module-এর ক্ষেত্রে নিশ্চিত করবে:
+
+1. প্রকৃত Data Database-এ সংরক্ষিত হয়।
+2. Application Restart করলে Data অক্ষত থাকে।
+3. Create Operation কাজ করে।
+4. Read Operation কাজ করে।
+5. Update Operation কাজ করে।
+6. Delete Operation কাজ করে।
+7. Search কাজ করে।
+8. Filters কাজ করে।
+9. Sorting কাজ করে।
+10. Pagination বা Large Dataset Handling কাজ করে।
+11. Related Data সঠিকভাবে যুক্ত থাকে।
+12. Invalid Data Reject হয়।
+13. Data Validation কাজ করে।
+14. Error হলে User-Friendly Message দেখায়।
+15. Empty State সঠিকভাবে দেখায়।
+16. Database Transaction ও Consistency বজায় থাকে।
+17. Backup/Restore-এর সঙ্গে সামঞ্জস্য থাকে।
+18. Export ও PDF Output-এ সঠিক Data আসে।
+
+UI-তে Hardcoded Fake Data রেখে Production Feature হিসেবে দেখাবে না।
+
+Dashboard-এর Statistics অবশ্যই প্রকৃত Database Query থেকে Calculate করতে হবে।
+
+কোনো সংখ্যা বা Summary Hardcode করে দেখানো যাবে না।
+
+### Real Data Import
+
+যদি Existing Database-এ কোনো Data অনুপস্থিত থাকে, তাহলে আমার দেওয়া বা অনুমোদিত প্রকৃত Dataset থেকে Import করার ব্যবস্থা Implement করবে।
+
+Import-এর ক্ষেত্রে:
+
+- File Format Validation।
+- Required Field Validation।
+- Duplicate Detection।
+- Unique Identifier Validation।
+- Invalid Record Handling।
+- Data Normalization।
+- Relationship Validation।
+- Import Summary।
+- Error Report।
+- Rollback Support।
+
+সবকিছু সঠিকভাবে Implement করতে হবে।
+
+কোনো ব্যক্তির Voter ID, নাম, ঠিকানা, ফোন নম্বর বা অন্য Personal Information নিজে থেকে তৈরি করে Real Data হিসেবে ব্যবহার করা যাবে না।
+
+প্রয়োজনীয় Real Dataset না থাকলে Fake Data তৈরি করবে না। বরং কোন Data Source বা Import File প্রয়োজন তা নির্দিষ্টভাবে রিপোর্ট করবে।
+
+---
+
+# 3. CRITICAL: SAME REAL DATA IN PRODUCTION MODE & DEMO MODE
+
+এটি এই Project-এর সবচেয়ে গুরুত্বপূর্ণ Requirement।
+
+## NO FAKE DATA — NO SYNTHETIC DATA — NO DUMMY RECORDS
+
+আমার Demo Mode-এর জন্য আলাদা Fake Dataset তৈরি করবে না।
+
+Production Mode এবং Demo Mode উভয় জায়গায় একই প্রকৃত Application Database এবং একই অনুমোদিত Real Data ব্যবহার করতে হবে।
+
+### Data Rules
+
+- Same Real Database।
+- Same Real Records।
+- Same Authorized Data Source।
+- Same Existing Data Relationships।
+- Same Database Integrity।
+- Same Data Validation।
+- Same Real Statistics।
+- Same Actual Reports।
+- Same Actual PDF Content।
+
+Demo Mode চালু করলে কোনো Sample বা Artificial Record Insert করা যাবে না।
+
+Demo Mode বন্ধ করলে Database পরিবর্তন করা যাবে না।
+
+### Absolutely Prohibited
+
+নিচের কোনো কিছু করা যাবে না:
+
+- Fake Voter Records।
+- Dummy Candidate Records।
+- Synthetic User Profiles।
+- Artificial Addresses।
+- Artificial Voter IDs।
+- Hardcoded Dashboard Statistics।
+- Fake Reports।
+- Fake Backup History।
+- Fake Printing History।
+- Mock Records Presented as Real Data।
+- Placeholder Personal Information।
+- Randomly Generated Real-Looking Data।
+
+কোনো Module-এ প্রকৃত Record না থাকলে পরিষ্কার ও সুন্দর Empty State দেখাবে।
+
+কেবল UI পূর্ণ দেখানোর জন্য Fake Record তৈরি করা যাবে না।
+
+### Demo Mode Must Show Everything
+
+Demo Mode একটি সম্পূর্ণ Application Preview এবং Exploration Experience হবে।
+
+এতে Application-এর সমস্ত Screen, Menu, Dialog, Navigation এবং Feature দেখা ও পরীক্ষা করা যাবে।
+
+তবে Demo Mode কখনো নতুন Fake Database বা Fake Data Source ব্যবহার করবে না।
+
+### Data Integrity
+
+Demo Mode চালু বা বন্ধ করলে:
+
+- Real Records Delete হবে না।
+- Real Records Reset হবে না।
+- Duplicate Records তৈরি হবে না।
+- Existing User Data পরিবর্তিত হবে না।
+- Database Migration নষ্ট হবে না।
+- Existing Database File Overwrite হবে না।
+- Backup Data নষ্ট হবে না।
+- Production Data এবং Demo Data নামে কোনো Duplicate Data Architecture তৈরি হবে না।
+
+**Demo Mode হবে একই Real Application-এর সম্পূর্ণ Preview Experience, আলাদা Fake Application নয়।**
+
+---
+
+# 4. FULL APPLICATION DEMO — 100% SCREEN & FEATURE COVERAGE
+
+Demo Mode-এ Application-এর কোনো UI/UX, Screen, Feature, Module, Navigation Item, Menu বা Secondary Interface বাদ দেওয়া যাবে না।
+
+সম্পূর্ণ Application-এর সমস্ত অংশ দেখতে ও পরীক্ষা করতে হবে।
+
+### Complete Screen Coverage
+
+- App Launch।
+- Authentication Screen।
+- Dashboard।
+- Main Navigation।
+- All Navigation Destinations।
+- All Five Role-based Screens।
+- Voter Management।
+- Voter Details।
+- Administrative Management।
+- Area Management।
+- Candidate Management।
+- Candidate Details।
+- Data Entry Forms।
+- Edit Forms।
+- Search Screens।
+- Filter Screens।
+- Report Screens।
+- PDF Documents।
+- PDF Preview।
+- OCR Interface।
+- Backup Screen।
+- Restore Screen।
+- Printer Interface।
+- Print Preview।
+- User Profile।
+- Notifications।
+- Settings।
+- Help & About।
+- Confirmation Dialogs।
+- Bottom Sheets।
+- Popup Menus।
+- Date Picker।
+- Time Picker।
+- Dropdowns।
+- Error Screens।
+- Empty States।
+- Loading States।
+- Success States।
+- সমস্ত Existing Secondary Screens।
+
+Project-এ এর বাইরে আরও কোনো Screen থাকলে সেটিও Inventory-তে অন্তর্ভুক্ত করবে।
+
+কোনো Feature বা Screen Demo Mode-এ লুকিয়ে রাখা যাবে না।
+
+প্রতিটি Navigation Item Click করলে সংশ্লিষ্ট Screen খুলতে হবে।
+
+প্রতিটি Button-এর বাস্তব Action থাকতে হবে।
+
+কোনো Decorative বা Inert Button রাখা যাবে না।
+
+### Demo Mode Navigation
+
+Demo Mode থেকে সম্পূর্ণ Application-এর মধ্যে Navigation করতে হবে।
+
+একটি Screen থেকে অন্য Screen-এ যাওয়া, Back Navigation, Dialog Open/Close, Tab Change এবং সমস্ত Interactive State পরীক্ষা করা যাবে।
+
+### Five-Role UI Preview
+
+Application-এর পাঁচটি Role-এর জন্য পৃথক UI ও Navigation Inventory তৈরি করবে।
+
+প্রতিটি Role-এর জন্য পরীক্ষা করবে:
+
+- Dashboard।
+- Navigation Items।
+- Accessible Modules।
+- Restricted Modules।
+- Details Screens।
+- Forms।
+- Reports।
+- Available Actions।
+- Data Scope।
+
+Demo Mode-এ Role-based UI Preview সুবিধা রাখা যেতে পারে।
+
+তবে অত্যন্ত গুরুত্বপূর্ণ Security Rule:
+
+Role Switcher কখনো প্রকৃত Authentication বা Authorization পরিবর্তন করতে পারবে না।
+
+কোনো User অন্য Role-এর Sensitive Real Data দেখতে পারবে না।
+
+যে Role-এর অনুমতি নেই, সেই Role-এর Data বা Restricted Action প্রদর্শনের বদলে সঠিক Access Denied বা Restricted Preview দেখাতে হবে।
+
+Authorized Admin-এর জন্য Role UI Preview থাকলেও সেটি Firestore Rules, ViewModel Authorization বা Security Boundary Bypass করতে পারবে না।
+
+**100% Screen Coverage নিশ্চিত করতে হবে, কিন্তু Security Violation করে Real Data প্রকাশ করা যাবে না।**
+
+---
+
+# 5. CRITICAL UI BUG — BLACK TEXT INVISIBILITY FIX
+
+বর্তমান Application-এর একটি গুরুতর UI সমস্যা আছে।
+
+**App Open করলে অনেক Text কালো হয়ে যাচ্ছে এবং Background-এর সঙ্গে মিশে যাচ্ছে। ফলে লেখা পড়া যাচ্ছে না।**
+
+এই সমস্যাটি সম্পূর্ণ Root Cause Analysis করে Fix করতে হবে।
+
+শুধু Text-এর Color White করে সমস্যাটি ঢেকে রাখা যাবে না।
+
+সম্পূর্ণ Application-এর Theme, Typography এবং Color Architecture Audit করতে হবে।
+
+### Inspect Every Text Component
+
+- Primary Text।
+- Secondary Text।
+- Heading।
+- Body Text।
+- Caption।
+- Label।
+- Button Text।
+- TextField Text।
+- Placeholder।
+- Hint Text।
+- Dialog Text।
+- Dropdown Text।
+- Navigation Text।
+- Bottom Navigation Labels।
+- Top App Bar Text।
+- Card Text।
+- Disabled Text।
+- Error Messages।
+- Success Messages।
+- Snackbar।
+- Tooltip।
+- Date Picker।
+- Time Picker।
+- Popup Menu।
+- Bottom Sheet।
+- PDF Preview Text।
+- Bengali Typography।
+
+### Root Cause Investigation
+
+বিশেষভাবে পরীক্ষা করবে:
+
+- `Color.Black`
+- `Color.White`
+- `Color.Unspecified`
+- Hardcoded Hex Colors।
+- Incorrect `contentColor`।
+- Incorrect `LocalContentColor`।
+- Incorrect MaterialTheme Color Tokens।
+- TextField Color Overrides।
+- Incorrect Container Colors।
+- System Bar Appearance।
+- Light/Dark Theme Mismatch।
+- Dynamic Color Conflicts।
+- Incorrect Theme Initialization।
+- Missing Theme Provider।
+- Incorrect Compose Material Theme Usage।
+
+সব সমস্যার Root Cause Fix করবে।
+
+### Consistent Semantic Color System
+
+একটি সম্পূর্ণ Semantic Color Token System তৈরি বা সংশোধন করবে।
+
+প্রয়োজনীয় Tokens:
+
+- Background।
+- On Background।
+- Surface।
+- On Surface।
+- Surface Variant।
+- On Surface Variant।
+- Primary।
+- On Primary।
+- Secondary।
+- On Secondary।
+- Outline।
+- Error।
+- Success।
+- Warning।
+- Disabled।
+- Text Primary।
+- Text Secondary।
+- Text Muted।
+
+Light Background-এ পাঠযোগ্য Dark Foreground থাকতে হবে।
+
+Dark Background-এ পাঠযোগ্য Light Foreground থাকতে হবে।
+
+কোনো Screen-এ ভুল Foreground/Background Combination থাকবে না।
+
+### Theme Verification
+
+Light Theme এবং Dark Theme দুটোই সঠিকভাবে Implement করতে হবে।
+
+প্রতিটি Screen-এ:
+
+- Text Visible।
+- Icons Visible।
+- Buttons Readable।
+- Input Fields Readable।
+- Dropdown Readable।
+- Selected States Clear।
+- Disabled States Understandable।
+- Error Messages Visible।
+- Dialogs Readable।
+
+বাংলা এবং English উভয় Typography পরীক্ষা করবে।
+
+WCAG 2.2 AA Contrast Requirement যেখানে প্রযোজ্য সেখানে অনুসরণ করবে।
+
+**Acceptance Criteria: কোনো Screen-এ Invisible Text, Black-on-Black, White-on-White অথবা Unreadable Low-Contrast Text থাকতে পারবে না।**
+
+---
+
+# 6. APP OPENING — SINGLE CLEAN ENTRY EXPERIENCE
+
+Application Open করলে অপ্রয়োজনীয় একাধিক Opening বা Landing Page আসা যাবে না।
+
+বর্তমান Launch এবং Navigation Structure Audit করে Duplicate Opening Flow Fix করবে।
+
+আমি একটি পরিষ্কার, দ্রুত এবং Consistent Opening Experience চাই।
+
+### Authentication-based Launch
+
+- Logged Out হলে সরাসরি Login Screen।
+- Logged In হলে সরাসরি Main Dashboard।
+- Unauthorized User হলে Access Denied Screen।
+- সত্যিকারের First-Time Setup প্রয়োজন হলে শুধু প্রয়োজনীয় Setup Screen।
+
+### Remove Unnecessary Opening Pages
+
+একই কাজের জন্য একাধিক Welcome Screen বা Landing Page দেখানো যাবে না।
+
+অপ্রয়োজনীয় Onboarding Page, Duplicate Dashboard Entry এবং Repeated Navigation তৈরি করবে না।
+
+Splash Screen থাকলে সেটি শুধুমাত্র প্রয়োজনীয় Initialization-এর জন্য ব্যবহার করবে।
+
+Initialization সম্পন্ন হলে সরাসরি সঠিক Destination-এ Navigate করবে।
+
+### Launch Experience Acceptance
+
+- No Duplicate Landing Page।
+- No Unnecessary Welcome Page।
+- No Repeated Login।
+- No Duplicate Dashboard।
+- No Blank Screen।
+- No Flashing Intermediate Screen।
+- No Duplicate Navigation Destination।
+- Correct Authentication Routing।
+- Correct System Back Behavior।
+
+**App Open করলে একটি মাত্র সঠিক Entry Flow থাকবে, একাধিক Opening Page নয়।**
+
+---
+
+# 7. COMPLETE UI/UX REDESIGN & PROFESSIONAL POLISH
+
+সম্পূর্ণ Application-এর UI/UX একসঙ্গে Review করে Consistent Design System Implement করবে।
+
+একটি Screen সুন্দর করে অন্য Screen পুরোনো বা অসম্পূর্ণ রেখে দেওয়া যাবে না।
+
+### Design Requirements
+
+- Modern Professional Dashboard।
+- Consistent App Bar।
+- Consistent Navigation।
+- Professional Cards।
+- Clean Forms।
+- Readable Tables ও Lists।
+- Clear Action Buttons।
+- Proper Dialogs।
+- Consistent Icons।
+- Typography Hierarchy।
+- Spacing System।
+- Alignment।
+- Corner Radius।
+- Shadows।
+- Elevation।
+- Responsive Layout।
+- Loading Indicators।
+- Empty States।
+- Error States।
+- Success Feedback।
+- Consistent Color Tokens।
+- Bengali Typography।
+
+### UI/UX Principles
+
+- Visual Hierarchy।
+- Consistency।
+- Predictability।
+- Accessibility।
+- Readability।
+- Discoverability।
+- User Feedback।
+- Error Prevention।
+- Error Recovery।
+- Cognitive Load Reduction।
+- Clear Navigation।
+- Appropriate Information Density।
+
+অপ্রয়োজনীয় Decoration, Excessive Cards, Unnecessary Animations এবং Cluttered Layout এড়িয়ে চলবে।
+
+Design যেন বাস্তব Application-এর কাজের সঙ্গে মানানসই হয়।
+
+অপ্রয়োজনীয় Redesign-এর কারণে কোনো Existing Feature বা Workflow নষ্ট করবে না।
+
+---
+
+# 8. ALL UI COMPONENTS MUST BE FUNCTIONAL
+
+সব UI Element বাস্তবে পরীক্ষা করতে হবে।
+
+### Interactive Components
+
+- Buttons।
+- Icon Buttons।
+- Dropdowns।
+- Navigation Items।
+- Tabs।
+- Search Fields।
+- Text Inputs।
+- Checkboxes।
+- Radio Buttons।
+- Switches।
+- Sliders।
+- Date Pickers।
+- Time Pickers।
+- Filter Chips।
+- Menus।
+- Dialogs।
+- Bottom Sheets।
+- Pagination।
+- File Pickers।
+- Floating Action Buttons।
+- Expandable Sections।
+- Tooltips।
+
+প্রতিটি Interactive Component-এর Action, State এবং Actual Result থাকতে হবে।
+
+যে Button কোনো কাজ করে না, সেটি Bug।
+
+কোনো Placeholder Action বা Fake Success Message দেখানো যাবে না।
+
+---
+
+# 9. COMPLETE END-TO-END USER FLOW TESTING
+
+শুধু আলাদা আলাদা Screen পরীক্ষা করলেই হবে না।
+
+প্রতিটি গুরুত্বপূর্ণ Feature-এর Complete End-to-End User Flow পরীক্ষা করতে হবে।
+
+### Voter Management
+
+Dashboard → Voter List → Search → Filter → Voter Details → Edit → Save → Database Verification।
+
+### Candidate Management
+
+Candidate Management → Add Candidate → Validate → Save → Details → PDF Export → Print Preview।
+
+### PDF Management
+
+Select Data → Generate PDF → Render PDF → Preview → Save → Verify File Integrity।
+
+### OCR
+
+Select Real PDF → Process OCR → Extract Text → Preview → Validate Output → Save → Database Verification।
+
+### Backup & Restore
+
+Create Backup → Encrypt → Verify Checksum → Restore → Verify Database Integrity।
+
+### Printer
+
+Select Document → Print Preview → Select Printer → Connect → Print → Verify Result।
+
+এইভাবে প্রতিটি গুরুত্বপূর্ণ Feature-এর End-to-End Workflow পরীক্ষা করবে।
+
+কেবল Screen Open করতে পারা মানেই Flow সম্পূর্ণ নয়।
+
+---
+
+# 10. FIVE-ROLE PERMISSION & DEMO CONSISTENCY
+
+Application-এর পাঁচটি Role-এর Permission Architecture অক্ষত রাখতে হবে।
+
+প্রতিটি Role-এর:
+
+- Allowed Features।
+- Restricted Features।
+- Navigation Visibility।
+- Screen Access।
+- Action Permissions।
+- Data Scope।
+- API/Firestore Permissions।
+
+যাচাই করবে।
+
+Demo Mode-এ পাঁচটি Role-এর UI Preview করা যাবে।
+
+কিন্তু Production Authorization কখনো Demo Mode-এর মাধ্যমে পরিবর্তন করা যাবে না।
+
+### Security Requirements
+
+- UI Navigation Guard।
+- ViewModel Authorization।
+- Repository-level Permission Checks যেখানে প্রয়োজন।
+- Firestore Security Rules।
+- Ownership Validation।
+- Cross-User Access Protection।
+- Cross-Area Access Protection।
+- Unauthorized Read Protection।
+- Unauthorized Write Protection।
+
+Client-side UI Guard-কে একমাত্র Security Layer হিসেবে ব্যবহার করা যাবে না।
+
+UI, ViewModel এবং Firestore Security Rules-এর Permission অবশ্যই সামঞ্জস্যপূর্ণ হতে হবে।
+
+---
+
+# 11. DATABASE & DATA INTEGRITY
+
+Existing Room SQLite Database-এর Architecture এবং Schema সম্পূর্ণ Audit করবে।
+
+কোনো Database Reset বা Destructive Migration করবে না।
+
+### Data Model Verification
+
+প্রতিটি Entity-এর জন্য:
+
+- Unique ID।
+- Required Fields।
+- Correct Data Types।
+- Relationships।
+- Foreign Keys।
+- Validation।
+- Timestamps।
+- Update Handling।
+- Delete Handling।
+- Referential Integrity।
+
+যাচাই করতে হবে।
+
+### Database Safety
+
+- Safe Database Migrations।
+- Existing Records Preservation।
+- Transaction Safety।
+- Duplicate Prevention।
+- Referential Integrity।
+- Large Dataset Performance।
+- Query Optimization।
+- Data Consistency।
+- Backup Compatibility।
+- Restore Compatibility।
+
+Demo Mode ও Production Mode-এর জন্য একই Real Database ব্যবহার করবে।
+
+কোনো আলাদা Synthetic Dataset বা Demo Database তৈরি করবে না।
+
+---
+
+# 12. SCREEN-BY-SCREEN VISUAL QA
+
+প্রতিটি Screen-এর Visual Inspection বাধ্যতামূলক।
+
+### Required Workflow
+
+SCREEN INVENTORY → DESIGN REVIEW → IMPLEMENT → BUILD → RENDER → SCREENSHOT → INSPECT → IDENTIFY ISSUES → FIX → RE-RENDER → SIDE-BY-SIDE VERIFY → FINAL APPROVAL
+
+### Inspect Every Screen For
+
+- Text Visibility।
+- Alignment।
+- Spacing।
+- Typography।
+- Icon Size।
+- Color Contrast।
+- Overflow।
+- Clipping।
+- Overlapping।
+- Touch Targets।
+- Screen Responsiveness।
+- Bengali Font Rendering।
+- Component Consistency।
+- Navigation Consistency।
+
+প্রতিটি Screen-এর Screenshot Evidence সংরক্ষণ করবে।
+
+Demo Mode-এ সব Navigation Destination একবার করে Open করে Screenshot নিতে হবে।
+
+প্রতিটি Dialog, Popup, Bottom Sheet এবং Secondary UI State-এরও Screenshot Evidence রাখতে হবে।
+
+কোনো Screen বাদ যাবে না।
+
+### Evidence Privacy
+
+Screenshots-এ Real Personal বা Sensitive Voter Data প্রকাশ করা যাবে না।
+
+QA Evidence-এর জন্য Sensitive Field Mask বা Redact করতে হবে।
+
+এতে Application-এর মূল Database বা Real Data পরিবর্তন করা যাবে না।
+
+---
+
+# 13. RESPONSIVE UI & ACCESSIBILITY
+
+সম্পূর্ণ Application-এর Accessibility এবং Responsive Behavior পরীক্ষা করবে।
+
+### Device & Layout Testing
+
+- Small Screen।
+- Large Screen।
+- Portrait।
+- Landscape।
+- Split-Screen।
+- Multi-Window।
+- Configuration Changes।
+- Process Recreation।
+- 200% Font Scaling।
+
+### Accessibility Testing
+
+- TalkBack।
+- Semantic Labels।
+- Content Descriptions।
+- Focus Order।
+- Keyboard Navigation।
+- Focus Visibility।
+- Color Contrast।
+- Touch Target Size।
+- Screen Reader Announcements।
+- Dialog Accessibility।
+- Error Message Accessibility।
+- Bengali Text Readability।
+
+সব Screen-এ Text এবং Interactive Elements ব্যবহারযোগ্য থাকতে হবে।
+
+---
+
+# 14. PERFORMANCE & ERROR HANDLING
+
+সম্পূর্ণ Application Performance Audit করবে।
+
+### Performance Testing
+
+- App Launch।
+- Dashboard Loading।
+- Large Dataset।
+- Search।
+- Filtering।
+- Database Queries।
+- PDF Generation।
+- OCR।
+- Image Decoding।
+- Backup/Restore।
+- Printing।
+- Background Processing।
+
+### Stability Requirements
+
+- No Main Thread Blocking।
+- No Unbounded Memory Usage।
+- No Unhandled Exception।
+- No Unnecessary Recomposition।
+- No Memory Leaks।
+- Correct Coroutine Cancellation।
+- Lifecycle Safety।
+- Large Image Handling।
+- Large PDF Handling।
+- Graceful Failure Recovery।
+
+প্রতিটি প্রয়োজনীয় Feature-এ সঠিক:
+
+- Loading State।
+- Success State।
+- Empty State।
+- Error State।
+- Retry Mechanism।
+
+থাকতে হবে।
+
+---
+
+# 15. COMPLETE PDF, OCR & PRINTER IMPLEMENTATION
+
+Application-এর PDF, OCR এবং Printing Feature-গুলোকে বিশেষ গুরুত্ব দিয়ে সম্পূর্ণ Audit করবে।
+
+## A. PDF
+
+যাচাই করবে:
+
+- Bengali Font Rendering।
+- English/Bengali Mixed Text।
+- Unicode Support।
+- Table Rendering।
+- Header/Footer।
+- Multi-Page Output।
+- Page Break।
+- Images।
+- Long Text।
+- Large Dataset।
+- Empty Data।
+- File Integrity।
+- PDF Preview।
+- Save/Share।
+
+PDF Generate হলেই PASS দেওয়া যাবে না।
+
+বাস্তবে Render করে Visual Output যাচাই করবে।
+
+## B. OCR
+
+যাচাই করবে:
+
+- Native Tesseract Bengali OCR।
+- Bengali Text Recognition।
+- English/Bengali Mixed Content।
+- Real Scanned PDFs।
+- Rotated Documents।
+- Low-Quality Images।
+- Multi-Page Documents।
+- Image-Only PDFs।
+- Large PDFs।
+- Corrupted PDFs।
+- OCR Failure Recovery।
+- Memory Usage।
+- Background Processing।
+
+Known Ground Truth Dataset দিয়ে Extracted Text তুলনা করবে।
+
+শুধু Function Call সফল হলে OCR PASS বলা যাবে না।
+
+## C. PRINTER — COMPLETE MULTI-PROTOCOL PRINTING SYSTEM
+
+Printer Integration-কে সম্পূর্ণ Working Feature হিসেবে Audit ও Implement করবে।
+
+শুধু Encoding Library বা Print Preview তৈরি করেই কাজ শেষ করবে না।
+
+### Printer Connectivity
+
+- Bluetooth Printer।
+- USB OTG Printer।
+- Wi-Fi Printer।
+- Network Printer।
+- Android Print Framework যেখানে উপযুক্ত।
+
+প্রতিটি Connection Method-এর আলাদা Implementation এবং Permission Handling থাকতে হবে।
+
+### Printer Protocols
+
+- ESC/POS।
+- TSPL।
+- ZPL।
+- CPCL।
+
+যে Printer বাস্তবে Protocol Support করে, তার সঙ্গে সঠিক Encoding ও Communication Implement করতে হবে।
+
+সব Printer-কে Universal Compatible দাবি করবে না।
+
+### Printer Features
+
+- Printer Discovery।
+- Device Selection।
+- Connection Manager।
+- Connection Status।
+- Permission Handling।
+- Print Preview।
+- Bengali Font Handling।
+- PDF Printing।
+- Receipt Printing।
+- Label Printing।
+- Multi-Page Printing।
+- Paper Size।
+- Print Density।
+- Orientation।
+- Scaling।
+- Print Queue।
+- Print Cancellation।
+- Print Error Handling।
+- Connection Recovery।
+- Printer Unavailable Handling।
+
+### Bengali Printing
+
+Bengali Text সঠিকভাবে Render বা Print হতে হবে।
+
+যেখানে Printer Native Bengali Glyph Support করে না, সেখানে উপযুক্ত Image/Raster Printing Fallback Implement করবে।
+
+### Printer Verification
+
+Automated Encoder Tests এবং Real Printer Output Verification আলাদা করে রিপোর্ট করবে।
+
+Real Bluetooth, USB OTG ও Wi-Fi Printer ছাড়া Physical Printing PASS দাবি করা যাবে না।
+
+---
+
+# 16. LOCAL-FIRST DATA SECURITY & PRIVACY
+
+Existing Local-First Architecture অবশ্যই বজায় রাখতে হবে।
+
+যাচাই করবে:
+
+- Voter Records Local Room SQLite-এ থাকে।
+- Administrative Records Local থাকে।
+- Areas Local থাকে।
+- Candidate Profiles Local থাকে।
+- Templates Local থাকে।
+- PDFs Local থাকে।
+- Encrypted Backups Local Storage-এ থাকে।
+
+Cloud Firestore-এ কেবল অনুমোদিত Account, Invitation, Request এবং Audit Metadata থাকবে।
+
+### Security Checks
+
+- Network Traffic।
+- Firebase Data Access।
+- Firestore Collection Permissions।
+- Local Database Security।
+- Sensitive Data Exposure।
+- Logging।
+- Crash Reporting।
+- API Key Handling।
+- Secret Management।
+- Runtime Permissions।
+- Backup Security।
+- Authentication।
+- Authorization।
+- Role Escalation।
+- Unauthorized Access।
+
+কোনো Sensitive Voter বা Administrative Data অনুমতি ছাড়া Cloud-এ পাঠানো যাবে না।
+
+কোনো Hardcoded Secret বা Private Credential Commit করা যাবে না।
+
+Demo Mode-এও একই Security Policy অনুসরণ করতে হবে।
+
+---
+
+# 17. COMPLETE RELEASE BUILD, R8 & APP CHECK
+
+Release Configuration সম্পূর্ণ Audit করবে।
+
+### Build Verification
+
+- Debug Build।
+- Release Compilation।
+- Real R8 Minification।
+- Resource Shrinking।
+- ProGuard Rules।
+- Reflection Compatibility।
+- Serialization Compatibility।
+- OCR Native Library Compatibility।
+- PDF Compatibility।
+- Firebase SDK Compatibility।
+- Crash Reporting।
+- App Check Configuration।
+- Release Manifest।
+- Target SDK।
+- Signing Configuration।
+
+R8 Minification চালু করলে Minified Release APK/AAB Install করে Critical User Flow পরীক্ষা করবে।
+
+কোনো সমস্যা থাকলে Root Cause Fix করবে।
+
+শুধু R8 বন্ধ করে সমস্যা লুকাবে না।
+
+App Check Configuration Official Firebase Documentation অনুযায়ী যাচাই করবে।
+
+Existing Signing Configuration অনুমতি ছাড়া পরিবর্তন করবে না।
+
+### Signed AAB
+
+Release Signing Pipeline সম্পূর্ণ প্রস্তুত করবে।
+
+প্রয়োজন:
+
+- Secure Keystore Integration।
+- KEYSTORE_PATH।
+- STORE_PASSWORD।
+- KEY_PASSWORD।
+- Signing Validation।
+- AAB Build।
+- AAB Integrity Check।
+- Version Code।
+- Version Name।
+- Release Manifest।
+- Play Console Compatibility।
+
+আমার Upload Keystore বা Play Console Credentials না থাকলে Fake Keystore, Dummy Credentials বা Fake Signed AAB তৈরি করবে না।
+
+সেগুলো ছাড়া যতটুকু সম্ভব সম্পূর্ণ Release Pipeline প্রস্তুত করবে।
+
+---
+
+# 18. TEST COVERAGE & REGRESSION VERIFICATION
+
+বর্তমান Automated Tests অক্ষত রাখতে হবে।
+
+আগের রিপোর্টে উল্লেখ করা Verification Results পুনরায় যাচাই করবে।
+
+### Previously Reported Baseline
+
+- Unit ও Robolectric Tests: 109/109 PASS।
+- Firestore Rules Tests: 11/11 PASS।
+- Android Lint: 0 Errors, 47 Warnings।
+- R8 Minification: PASS।
+- Debug ও Release Compilation: PASS।
+
+এসবকে পূর্ববর্তী রিপোর্টের ফলাফল হিসেবে বিবেচনা করবে, নতুন Verification-এর বিকল্প হিসেবে নয়।
+
+Repository ও Evidence থেকে প্রকৃত অবস্থা যাচাই করবে।
+
+### New Testing Requirements
+
+- Authentication।
+- Authorization।
+- Firestore Rules।
+- Database।
+- CRUD।
+- Demo Mode।
+- Real Data Integrity।
+- Navigation।
+- UI Components।
+- Theme।
+- Text Visibility।
+- Light/Dark Theme।
+- Bengali Typography।
+- PDF।
+- OCR।
+- Backup/Restore।
+- Printer Encoding।
+- Printer Connectivity যেখানে সম্ভব।
+- Accessibility।
+- Performance।
+- Error Handling।
+- Regression।
+
+প্রতিটি নতুন Test বাস্তব Requirement বা Bug যাচাই করবে।
+
+শুধু Test সংখ্যা বৃদ্ধি করা উদ্দেশ্য নয়।
+
+Test Disable, Skip, Delete বা Assertion দুর্বল করা নিষিদ্ধ।
+
+Failed Test Hide করা যাবে না।
+
+---
+
+# 19. GIT SAFETY & CHANGE MANAGEMENT
+
+কাজ শুরুর আগে:
+
+- Current Branch পরীক্ষা করো।
+- Git Status পরীক্ষা করো।
+- Current HEAD Commit Hash সংরক্ষণ করো।
+- Existing Uncommitted Changes সংরক্ষণ করো।
+- Existing User Files শনাক্ত করো।
+
+Implementation চলাকালে:
+
+- প্রতিটি Logical Unit Track করো।
+- Unrelated File পরিবর্তন করবে না।
+- User Changes Overwrite করবে না।
+- Database Reset করবে না।
+- Destructive Git Reset করবে না।
+- Force Push করবে না।
+- অনুমতি ছাড়া Commit, Push বা Merge করবে না।
+- Git History Rewrite করবে না।
+
+সব Source Changes Evidence-সহ Track করতে হবে।
+
+---
+
+# 20. STRICT IMPLEMENTATION WORKFLOW
+
+প্রতিটি Logical Implementation Unit-এর জন্য বাধ্যতামূলক Workflow:
+
+DISCOVER → INSPECT → IDENTIFY ROOT CAUSE → PLAN → IMPLEMENT → FORMAT → LINT → BUILD → UNIT TEST → INTEGRATION TEST → SECURITY TEST → UI TEST → E2E TEST → DIFFERENTIAL TEST (WHEN APPLICABLE) → VISUAL VERIFY → REAL RUNTIME VERIFY → SAVE EVIDENCE → UPDATE REPORT → NEXT UNIT
+
+### Mandatory Rules
+
+- একবারে একটি Logical Unit নিয়ে কাজ করবে।
+- একটি Unit-এর Critical Validation ব্যর্থ হলে তা Fix না করে পরবর্তী Unit-এ যাবে না।
+- Failed Test Ignore করবে না।
+- Warning Suppression দিয়ে সমস্যা লুকাবে না।
+- Test দুর্বল করবে না।
+- Fake Evidence তৈরি করবে না।
+- Unsupported PASS দাবি করবে না।
+- Existing Functionality নষ্ট করবে না।
+- User Data Delete করবে না।
+- অনুমতি ছাড়া Database Reset করবে না।
+- Production ও Demo Mode-এর মধ্যে Real Data আলাদা বা Duplicate করবে না।
+- Fake Data তৈরি করবে না।
+- Placeholder Button রাখবে না।
+- Dead Navigation রাখবে না।
+- Hardcoded Statistics রাখবে না।
+- Invisible Text রাখবে না।
+- Duplicate Opening Page রাখবে না।
+
+কোনো External Environment বা Hardware Blocker থাকলে প্রস্তুতি ও Automated অংশ সম্পন্ন করে সঠিক Blocker রিপোর্ট করবে।
+
+শুধু Progress Report দেখিয়ে কাজ শেষ করবে না। Environment যতটুকু অনুমতি দেয়, বাস্তবে Implementation সম্পূর্ণ করবে।
+
+---
+
+# 21. FINAL ACCEPTANCE CRITERIA
+
+| Requirement | Expected Result |
+|---|---|
+| Complete Project Audit | PASS |
+| Complete Feature Inventory | PASS |
+| Complete Screen Inventory | PASS |
+| Complete Navigation Inventory | PASS |
+| Real Data Integration | PASS |
+| Same Real Database in Demo | PASS |
+| Fake Data | NONE |
+| Synthetic Data | NONE |
+| Dummy Records | NONE |
+| Real Data Integrity | PASS |
+| All Application Screens | COMPLETE |
+| All Modules | INCLUDED |
+| All Navigation Items | WORKING |
+| All Features | FUNCTIONAL |
+| Five-Role UI Coverage | PASS |
+| Five-Role Security | PASS |
+| Black Text Visibility Bug | FIXED |
+| Light Theme | PASS |
+| Dark Theme | PASS |
+| Bengali Typography | PASS |
+| Color Contrast | PASS |
+| Single Opening Flow | PASS |
+| Duplicate Landing Pages | NONE |
+| Buttons & Interactions | PASS |
+| CRUD Operations | PASS |
+| Search & Filters | PASS |
+| Database Persistence | PASS |
+| PDF Generation | PASS |
+| OCR Automated Tests | PASS |
+| Backup/Restore | PASS |
+| Printer Encoding Tests | PASS |
+| Physical Printer Tests | PASS WHEN HARDWARE AVAILABLE |
+| Accessibility | PASS |
+| Responsive UI | PASS |
+| Performance Critical Checks | PASS |
+| Regression Tests | PASS |
+| R8 Release Verification | PASS |
+| Signed AAB | WHEN REAL SIGNING CREDENTIALS AVAILABLE |
+| Visual Screenshot Audit | PASS |
+
+কোনো Acceptance Criteria অসম্পূর্ণ থাকলে সেটিকে নিচের Status-এর একটি দিয়ে চিহ্নিত করবে:
+
+- PASS
+- FAIL
+- BLOCKED
+- UNVERIFIED
+- IN PROGRESS
+- NOT RUN
+- N/A
+
+কোনো BLOCKED, UNVERIFIED বা NOT RUN বিষয়কে PASS হিসেবে দেখানো যাবে না।
+
+কোনো Overall Production PASS ঘোষণা করা যাবে না যদি Critical Acceptance Criteria অসম্পূর্ণ থাকে।
+
+---
+
+# 22. FINAL QA DOCUMENTATION & EVIDENCE
+
+কাজ শেষে Existing Documentation Update করবে:
+
+- `docs/qa/FINAL_PRODUCTION_VERIFICATION.md`
+- `docs/qa/EXECUTION_PROGRESS.md`
+- `docs/qa/evidence/lint-results-debug.txt`
+
+প্রয়োজনে নতুন Evidence তৈরি করবে।
+
+### Required Evidence
+
+- Complete Screen Inventory।
+- Complete Feature Inventory।
+- Data Source Inventory।
+- Database Integrity Report।
+- Real Data Integration Report।
+- Demo Mode Verification।
+- Theme/Color Verification।
+- Text Visibility Screenshots।
+- Launch Flow Screenshots।
+- Screen-by-Screen UI Screenshots।
+- Five-Role UI Verification।
+- Navigation Test Results।
+- CRUD Test Results।
+- PDF Evidence।
+- OCR Evidence।
+- Printer Encoder Test Results।
+- Printer Connectivity Evidence।
+- Firestore Rules Test Evidence।
+- Authentication Test Evidence।
+- Security Audit Evidence।
+- Accessibility Evidence।
+- Performance Evidence।
+- Build Logs।
+- Release Verification।
+- Regression Test Results।
+
+প্রতিটি Test-এর জন্য সংরক্ষণ করবে:
+
+1. Exact Command।
+2. Execution Date/Time।
+3. Environment Details।
+4. Exit Code।
+5. Test Result।
+6. Total Tests।
+7. Passed।
+8. Failed।
+9. Skipped।
+10. Error Logs।
+11. Relevant Screenshots।
+12. Artifact Hash যেখানে প্রযোজ্য।
+
+Screenshots-এ Sensitive Personal Data Mask বা Redact করবে।
+
+মূল Application Data পরিবর্তন বা Fake Data দিয়ে প্রতিস্থাপন করবে না।
+
+---
+
+# 23. EXTERNAL DEPENDENCIES, HARDWARE & MANUAL REQUIREMENTS
+
+আগের রিপোর্টে উল্লেখ করা সব External Blocker সমাধানের যথাসাধ্য চেষ্টা করবে।
+
+বিশেষভাবে:
+
+- Missing Dependencies।
+- Firebase Emulator।
+- JDK Compatibility।
+- Android Emulator।
+- Real Android Device।
+- Google Sign-In।
+- Native OCR।
+- Keystore।
+- Physical Printer।
+- Bluetooth।
+- USB OTG।
+- Wi-Fi।
+- Play Console।
+- Signed AAB।
+
+প্রয়োজনীয় Dependencies Lockfile অনুসারে Install করবে।
+
+Environment Compatibility Official Requirements অনুযায়ী যাচাই করবে।
+
+কোনো Hardware বা Credential অনুপস্থিত থাকলে:
+
+1. Automated Test সম্পন্ন করবে।
+2. Test Harness তৈরি করবে।
+3. Required Configuration প্রস্তুত করবে।
+4. Manual Test Procedure লিখবে।
+5. Exact Blocker উল্লেখ করবে।
+6. আমার কাছ থেকে নির্দিষ্ট Hardware বা Credential প্রয়োজন হলে তা জানাবে।
+
+যে কাজ বাস্তবে পরীক্ষা করা হয়নি, সেটি Verified বলবে না।
+
+---
+
+# 24. FINAL DELIVERABLES
+
+সব কাজ শেষে আমাকে প্রদান করবে:
+
+1. Complete Updated Android Project Source Code।
+2. Fully Integrated Real Data Architecture।
+3. Same Real Database in Demo and Production।
+4. Complete Application Demo Experience।
+5. All Existing Screens and Features।
+6. Complete Feature Inventory।
+7. Complete Screen Inventory।
+8. Complete Navigation Inventory।
+9. Fixed Black Text Visibility Bug।
+10. Complete Light/Dark Theme System।
+11. Fixed Single App Opening Flow।
+12. Complete UI/UX Improvements।
+13. Full CRUD Verification।
+14. Complete PDF/OCR Verification।
+15. Printer Integration and Protocol Test Evidence।
+16. Updated Database ও Migration।
+17. Complete Security Verification।
+18. Accessibility Report।
+19. Performance Report।
+20. Complete Automated Test Results।
+21. Updated QA Documentation।
+22. Screen-by-Screen Screenshot Evidence।
+23. Remaining Blocker List।
+24. Release Build/AAB, যখন প্রয়োজনীয় Credentials পাওয়া যাবে।
+
+প্রত্যেক Deliverable-এর প্রকৃত File Path এবং Status উল্লেখ করবে।
+
+---
+
+# FINAL COMMAND — START IMPLEMENTATION NOW
+
+এখনই সম্পূর্ণ Repository Inspection শুরু করো।
+
+প্রথমে সম্পূর্ণ Project-এর Feature, Screen, Navigation এবং Data Inventory তৈরি করো।
+
+তারপর একে একে সমস্ত অসম্পূর্ণ Feature Implement করো।
+
+আমার দেওয়া এবং বিদ্যমান অনুমোদিত Real Data সঠিকভাবে Integrate করো।
+
+**Demo Mode-এও একই Real Database এবং একই প্রকৃত Data ব্যবহার করো। কোনো Fake, Dummy, Synthetic বা Placeholder Record তৈরি করবে না।**
+
+সম্পূর্ণ Application-এর প্রতিটি Screen, Navigation Item, Dialog, Popup, Form, Report, PDF, OCR, Backup এবং Printer Interface অন্তর্ভুক্ত করো।
+
+বিশেষভাবে:
+
+- Black Text Visibility Problem সম্পূর্ণ Fix করো।
+- Light এবং Dark Theme ঠিক করো।
+- Bengali ও English Typography ঠিক করো।
+- Duplicate Opening Page সরিয়ে একটি Clean Launch Flow তৈরি করো।
+- সব Button ও Navigation Functional করো।
+- পাঁচটি Role-এর UI Coverage নিশ্চিত করো।
+- Security ও Real Data Privacy অক্ষত রাখো।
+- সমস্ত Critical Bugs Fix করো।
+- Build ও Automated Tests চালাও।
+- Visual Screenshot নিয়ে প্রতিটি Screen Verify করো।
+- সব Evidence ও QA Report Update করো।
+
+আমার অ্যাপ Open করলেই যেন একটি সম্পূর্ণ Professional Application পাওয়া যায়।
+
+Demo Mode চালু করলে Dashboard থেকে সর্বশেষ Settings, Dialog, Popup, Report, PDF, OCR, Backup এবং Printer Screen পর্যন্ত সম্পূর্ণ Application দেখা ও পরীক্ষা করা যায়।
+
+কোনো Feature বাদ যাবে না।
+
+কোনো Screen অসম্পূর্ণ থাকবে না।
+
+কোনো Fake Data থাকবে না।
+
+কোনো Real Data হারাবে না।
+
+কোনো Security Bypass থাকবে না।
+
+কোনো Button Dead থাকবে না।
+
+কোনো Text Invisible থাকবে না।
+
+কোনো Duplicate Opening Page থাকবে না।
+
+কোনো Failed Test লুকানো যাবে না।
+
+**FINAL GOAL: COMPLETE REAL-DATA ANDROID APPLICATION + SAME REAL DATA IN DEMO MODE + 100% SCREEN & FEATURE COVERAGE + PROFESSIONAL UI/UX + VERIFIED FUNCTIONALITY + SECURE PRODUCTION RELEASE READINESS.**

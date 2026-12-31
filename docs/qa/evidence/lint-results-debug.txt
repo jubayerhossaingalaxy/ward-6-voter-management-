@@ -131,13 +131,13 @@ robolectric = "4.16.1"
 /app/applet/app/src/main/java/com/example/ui/components/AppControls.kt:212: Warning: Modifier parameter should be the first optional parameter [ModifierParameter from androidx.compose.ui]
     modifier: Modifier = Modifier
     ~~~~~~~~
-/app/applet/app/src/main/java/com/example/ui/components/DesignSystem.kt:108: Warning: Modifier parameter should be the first optional parameter [ModifierParameter from androidx.compose.ui]
+/app/applet/app/src/main/java/com/example/ui/components/DesignSystem.kt:107: Warning: Modifier parameter should be the first optional parameter [ModifierParameter from androidx.compose.ui]
     modifier: Modifier = Modifier,
     ~~~~~~~~
-/app/applet/app/src/main/java/com/example/ui/components/DesignSystem.kt:376: Warning: Modifier parameter should be the first optional parameter [ModifierParameter from androidx.compose.ui]
+/app/applet/app/src/main/java/com/example/ui/components/DesignSystem.kt:375: Warning: Modifier parameter should be the first optional parameter [ModifierParameter from androidx.compose.ui]
 fun LoadingStateView(message: String = "তথ্য লোড হচ্ছে…", modifier: Modifier = Modifier) {
                                                           ~~~~~~~~
-/app/applet/app/src/main/java/com/example/ui/components/DesignSystem.kt:402: Warning: Modifier parameter should be the first optional parameter [ModifierParameter from androidx.compose.ui]
+/app/applet/app/src/main/java/com/example/ui/components/DesignSystem.kt:401: Warning: Modifier parameter should be the first optional parameter [ModifierParameter from androidx.compose.ui]
     modifier: Modifier = Modifier
     ~~~~~~~~
 /app/applet/app/src/main/java/com/example/ui/components/DesignSystem.kt:455: Warning: Modifier parameter should be the first optional parameter [ModifierParameter from androidx.compose.ui]

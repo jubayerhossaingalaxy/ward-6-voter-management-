@@ -56,10 +56,8 @@ import com.example.R
 import com.example.ui.components.AppIcons
 import com.example.ui.components.SectionHeader
 import com.example.ui.theme.EmeraldMintSoft
-import com.example.ui.theme.EmeraldPrimary
-import com.example.ui.theme.EmeraldSecondary
 import com.example.ui.theme.GoldAccent
-import com.example.ui.theme.StatusInfo
+import com.example.ui.theme.WardTheme
 
 @Composable
 fun DashboardScreen(
@@ -74,6 +72,9 @@ fun DashboardScreen(
     val can = { perm: Permission ->
         RbacEvaluator.hasPermission(profile, perm, isOnline = isOnline)
     }
+    val semantic = WardTheme.semantic
+    val primaryColor = MaterialTheme.colorScheme.primary
+    val secondaryColor = MaterialTheme.colorScheme.secondary
 
     LazyColumn(
         modifier = Modifier
@@ -163,7 +164,7 @@ fun DashboardScreen(
                     subtitle = "নাম, ক্রমিক, বাড়ি বা এলাকা অনুযায়ী দ্রুত স্থানীয় অনুসন্ধান",
                     icon = Icons.Rounded.Search,
                     testTag = "dash_search_tile",
-                    accentColor = EmeraldPrimary,
+                    accentColor = primaryColor,
                     onClick = { onNavigate(AppRoute.RECORD_SEARCH) }
                 )
             }
@@ -176,7 +177,7 @@ fun DashboardScreen(
                     subtitle = "১/২/৩-কলাম পৃথকীকরণ, প্রিভিউ ও ১০-ফিক্সচার রিগ্রেশন টেস্ট",
                     icon = Icons.Rounded.PictureAsPdf,
                     testTag = "dash_pdf_import_tile",
-                    accentColor = EmeraldSecondary,
+                    accentColor = secondaryColor,
                     onClick = { onNavigate(AppRoute.PDF_IMPORT) }
                 )
             }
@@ -189,7 +190,7 @@ fun DashboardScreen(
                     subtitle = "নিরপেক্ষ প্রশাসনিক রিপোর্ট, ল্যান্ডস্কেপ ও প্রিন্ট",
                     icon = Icons.Rounded.Description,
                     testTag = "dash_doc_gen_tile",
-                    accentColor = StatusInfo,
+                    accentColor = semantic.info,
                     onClick = { onNavigate(AppRoute.DOCUMENT_GENERATOR) }
                 )
             }
@@ -199,7 +200,7 @@ fun DashboardScreen(
                     subtitle = "স্থানীয় টেমপ্লেট এডিটর, লোগো, Undo/Redo ও PDF রপ্তানি",
                     icon = Icons.Rounded.Brush,
                     testTag = "dash_design_studio_tile",
-                    accentColor = EmeraldPrimary,
+                    accentColor = primaryColor,
                     onClick = { onNavigate(AppRoute.DESIGN_STUDIO) }
                 )
             }
@@ -209,7 +210,7 @@ fun DashboardScreen(
                     subtitle = "ভোটার রেকর্ড থেকে সম্পূর্ণ আলাদা যাচাইকৃত পাবলিক প্রোফাইল",
                     icon = Icons.Rounded.PersonOutline,
                     testTag = "dash_candidate_profiles_tile",
-                    accentColor = EmeraldSecondary,
+                    accentColor = secondaryColor,
                     onClick = { onNavigate(AppRoute.CANDIDATE_PROFILES) }
                 )
             }
@@ -235,7 +236,7 @@ fun DashboardScreen(
                     subtitle = "এলাকাভিত্তিক রেকর্ড বন্টন ও স্থানীয় ডেটাবেস স্বাস্থ্য",
                     icon = Icons.Rounded.BarChart,
                     testTag = "dash_stats_tile",
-                    accentColor = EmeraldSecondary,
+                    accentColor = secondaryColor,
                     onClick = { onNavigate(AppRoute.STATISTICS) }
                 )
             }
@@ -248,7 +249,7 @@ fun DashboardScreen(
                     subtitle = "আমন্ত্রণ কোড, রোল নির্ধারণ, অনুমোদন ও অডিট লগ",
                     icon = Icons.Rounded.AdminPanelSettings,
                     testTag = "dash_admin_tile",
-                    accentColor = EmeraldPrimary,
+                    accentColor = primaryColor,
                     onClick = { onNavigate(AppRoute.ADMIN_DASHBOARD) }
                 )
             }
@@ -261,7 +262,7 @@ fun DashboardScreen(
                     subtitle = "Android Keystore AES-256-GCM স্থানীয় ব্যাকআপ",
                     icon = Icons.Rounded.Backup,
                     testTag = "dash_backup_tile",
-                    accentColor = StatusInfo,
+                    accentColor = semantic.info,
                     onClick = { onNavigate(AppRoute.BACKUP) }
                 )
             }
@@ -355,7 +356,7 @@ fun AreaSelectionScreen(
                 subtitle = "৬ নং ওয়ার্ডের সব পাড়া একত্রে দেখুন",
                 icon = Icons.Rounded.LocationCity,
                 testTag = "area_all_tile",
-                accentColor = if (selectedAreaCode == null) EmeraldPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+                accentColor = if (selectedAreaCode == null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                 onClick = { onSelectArea(null) }
             )
         }

@@ -3,4 +3,5 @@
     <files-path name="generated_pdfs" path="documents/" />
     <files-path name="encrypted_backups" path="backups/" />
     <cache-path name="pdf_cache" path="pdf_preview/" />
+    <cache-path name="universal_print_pdf" path="universal_print_pdf/" />
 </paths>

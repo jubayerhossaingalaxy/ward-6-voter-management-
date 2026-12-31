@@ -48,33 +48,49 @@ class PrinterProfileRepository(private val db: WardDatabase) {
         db.printerProfileDao().markDefault(id)
     }
 
+    suspend fun renameProfile(id: Long, newName: String) = withContext(Dispatchers.IO) {
+        val clean = newName.trim().take(48)
+        if (clean.isEmpty()) return@withContext
+        val existing = db.printerProfileDao().getProfilesOnce().firstOrNull { it.id == id } ?: return@withContext
+        db.printerProfileDao().upsert(existing.copy(displayName = clean, updatedAt = System.currentTimeMillis()))
+    }
+
     suspend fun deleteProfile(id: Long) = withContext(Dispatchers.IO) {
         db.printerProfileDao().deleteById(id)
     }
 
     /**
-     * Persists sanitized print history (strictly zero voter/personal content or full MACs).
+     * Persists sanitized print history (strictly zero voter/personal content or full MACs/IPs).
      */
     suspend fun recordHistory(job: PrintJob, actorUid: String) = withContext(Dispatchers.IO) {
-        val sanitizedLabel = job.documentTitle.take(64)
+        val sanitizedLabel = redactNetworkIdentifiers(job.documentTitle).take(64)
+        val sanitizedMessage = redactNetworkIdentifiers(job.messageBn).take(160)
         db.printHistoryDao().insert(
             PrintHistoryEntity(
                 jobId = job.jobId,
                 documentLabel = sanitizedLabel,
                 documentType = job.documentType.name,
                 pageCount = job.pageCount,
-                printerDisplayName = job.printerName.take(48),
+                printerDisplayName = redactNetworkIdentifiers(job.printerName).take(48),
                 transport = job.transport?.name ?: PrinterTransportType.ANDROID_SYSTEM_PRINT.name,
                 protocol = job.protocol.name,
                 driverId = job.driverId,
                 routeUsed = job.routeUsed.name,
                 status = job.state.name,
                 diagnosticCode = job.diagnostic?.code?.name,
-                messageBn = job.messageBn.take(160),
+                messageBn = sanitizedMessage,
                 actorUid = actorUid,
                 createdAt = job.createdAt
             )
         )
+    }
+
+    private fun redactNetworkIdentifiers(raw: String): String {
+        val macRegex = Regex("""([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}""")
+        val ipRegex = Regex("""\b\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}\b""")
+        return raw
+            .replace(macRegex, "XX:XX:**:**:XX:XX")
+            .replace(ipRegex, "LAN-***")
     }
 
     suspend fun clearHistory() = withContext(Dispatchers.IO) {

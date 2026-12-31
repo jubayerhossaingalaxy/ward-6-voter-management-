@@ -1,0 +1,5 @@
+SIZE 48 mm,25 mm
+GAP 2 mm,0 mm
+CLS
+BITMAP 0,0,2,2,0,ðªU
+PRINT 1,1

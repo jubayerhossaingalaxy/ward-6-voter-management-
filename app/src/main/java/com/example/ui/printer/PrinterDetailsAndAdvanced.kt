@@ -43,6 +43,7 @@ import com.example.printer.domain.PrintDocumentType
 import com.example.printer.domain.PrintJob
 import com.example.printer.domain.PrintJobState
 import com.example.printer.domain.PrinterDiagnostic
+import com.example.printer.domain.PrinterProtocol
 import com.example.printer.domain.TroubleshootCode
 import com.example.printer.driver.PrinterDriver
 import com.example.ui.components.AppConfirmationDialog
@@ -170,8 +171,10 @@ fun PrintPreviewAndQueueSection(
     uiState: PrintHubUiState,
     jobs: List<PrintJob>,
     onUpdateDoc: (String, String, PrintDocumentType) -> Unit,
+    onCopiesChange: (Int) -> Unit = {},
     onSubmitPrint: (savePdfOnly: Boolean, confirmExternalShare: Boolean) -> Unit,
-    onCancelJob: (String) -> Unit
+    onCancelJob: (String) -> Unit,
+    onClearCompleted: () -> Unit = {}
 ) {
     var confirmExternalDialog by remember { mutableStateOf(false) }
 
@@ -207,6 +210,19 @@ fun PrintPreviewAndQueueSection(
                     )
                 }
             }
+            Spacer(Modifier.height(8.dp))
+            Text("কপির সংখ্যা:", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
+            Spacer(Modifier.height(4.dp))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                (1..5).forEach { count ->
+                    FilterChip(
+                        selected = uiState.previewCopies == count,
+                        onClick = { onCopiesChange(count) },
+                        label = { Text(HashUtils.toBengaliDigits(count)) },
+                        modifier = Modifier.testTag("copies_chip_$count")
+                    )
+                }
+            }
             if (uiState.previewRenderedText.isNotBlank()) {
                 Spacer(Modifier.height(8.dp))
                 Text(
@@ -219,7 +235,7 @@ fun PrintPreviewAndQueueSection(
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(
                     onClick = {
-                        if (uiState.selectedPrinter?.protocol == com.example.printer.domain.PrinterProtocol.MANUFACTURER_SDK) {
+                        if (uiState.selectedPrinter?.protocol == PrinterProtocol.MANUFACTURER_SDK) {
                             confirmExternalDialog = true
                         } else {
                             onSubmitPrint(false, false)
@@ -252,7 +268,17 @@ fun PrintPreviewAndQueueSection(
             }
         }
 
-        SectionCard(title = "প্রিন্ট কিউ (${HashUtils.toBengaliDigits(jobs.size)})") {
+        SectionCard(
+            title = "প্রিন্ট কিউ (${HashUtils.toBengaliDigits(jobs.size)})",
+            trailing = if (jobs.isNotEmpty()) {
+                {
+                    OutlinedButton(
+                        onClick = onClearCompleted,
+                        modifier = Modifier.heightIn(min = 48.dp).testTag("clear_completed_jobs_button")
+                    ) { Text("সম্পন্ন মুছুন") }
+                }
+            } else null
+        ) {
             if (jobs.isEmpty()) {
                 EmptyStateView("কোনো প্রিন্ট কাজ কিউতে নেই", "উপরের প্রিন্ট বোতাম থেকে নতুন জব যোগ করুন।")
             } else {
@@ -279,11 +305,19 @@ fun PrintPreviewAndQueueSection(
                                     PrintJobState.COMPLETED -> BadgeTone.SUCCESS
                                     PrintJobState.FAILED -> BadgeTone.ERROR
                                     PrintJobState.FALLBACK_OPENED -> BadgeTone.INFO
+                                    PrintJobState.RETRY_PENDING -> BadgeTone.WARNING
                                     else -> BadgeTone.WARNING
                                 }
                             )
                         }
-                        if (job.state in setOf(PrintJobState.QUEUED, PrintJobState.RENDERING, PrintJobState.PRINTING)) {
+                        if (job.state in setOf(
+                                PrintJobState.QUEUED,
+                                PrintJobState.RENDERING,
+                                PrintJobState.CONNECTING,
+                                PrintJobState.PRINTING,
+                                PrintJobState.RETRY_PENDING
+                            )
+                        ) {
                             OutlinedButton(
                                 onClick = { onCancelJob(job.jobId) },
                                 modifier = Modifier.heightIn(min = 48.dp)

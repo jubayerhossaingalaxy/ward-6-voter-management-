@@ -14,6 +14,7 @@ import com.example.printer.driver.DriverOperationResult
 import com.example.printer.driver.PrinterDriver
 import com.example.printer.driver.PrinterDriverFactory
 import com.example.printer.renderer.UniversalPrintRenderer
+import com.example.printer.transport.PrintTransport
 import com.example.printer.transport.PrintTransportManager
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
@@ -23,20 +24,24 @@ import kotlinx.coroutines.flow.StateFlow
  */
 class UniversalPrinterManager(
     context: Context,
-    database: WardDatabase
+    database: WardDatabase,
+    allowLoopbackForTesting: Boolean = false,
+    customTransports: Map<PrinterTransportType, PrintTransport> = emptyMap(),
+    retryDelayMs: Long = 300L
 ) {
     private val appContext = context.applicationContext
 
     val profileRepository = PrinterProfileRepository(database)
-    val transportManager = PrintTransportManager(appContext)
+    val transportManager = PrintTransportManager(appContext, allowLoopbackForTesting, customTransports)
     val renderer = UniversalPrintRenderer(appContext)
     val driverFactory = PrinterDriverFactory(appContext, transportManager, renderer)
     val discoveryEngine = PrinterDiscoveryEngine(transportManager, driverFactory, profileRepository)
     val connectionManager = PrinterConnectionManager(transportManager, driverFactory)
-    val jobCoordinator = PrintJobCoordinator(driverFactory, profileRepository)
+    val jobCoordinator = PrintJobCoordinator(driverFactory, profileRepository, retryDelayMs)
 
     val connectionState: StateFlow<ActiveConnectionState> = connectionManager.connectionState
     val jobQueue: StateFlow<List<PrintJob>> = jobCoordinator.queue
+    val isQueuePaused: StateFlow<Boolean> = jobCoordinator.isQueuePaused
     val savedProfiles: Flow<List<VerifiedPrinterProfile>> = profileRepository.profiles
     val printHistory: Flow<List<PrintHistoryEntity>> = profileRepository.history
 
@@ -62,6 +67,19 @@ class UniversalPrinterManager(
         return driver.testPrint(printer)
     }
 
+    suspend fun renameProfile(id: Long, newName: String) = profileRepository.renameProfile(id, newName)
+
+    suspend fun cancelJob(jobId: String) = jobCoordinator.cancelJob(jobId)
+
+    fun pauseQueue() = jobCoordinator.pauseQueue()
+
+    fun resumeQueue() = jobCoordinator.resumeQueue()
+
+    suspend fun retryJob(jobId: String, activityContext: Context? = null): PrintJob? =
+        jobCoordinator.retryJob(jobId, activityContext)
+
+    fun clearCompletedJobs() = jobCoordinator.clearCompleted()
+
     suspend fun saveVerifiedProfile(
         printer: DiscoveredPrinter,
         driverId: String,
@@ -69,7 +87,8 @@ class UniversalPrinterManager(
         testSucceeded: Boolean = false
     ): Long {
         val driver = driverFactory.resolveDriver(driverId)
-        val printablePx = if (paperWidthMm <= 58) 384 else if (paperWidthMm <= 80) 576 else 595
+        val safePaperMm = paperWidthMm.coerceIn(48, 210)
+        val printablePx = if (safePaperMm <= 58) 384 else if (safePaperMm <= 80) 576 else 595
         val status = if (testSucceeded) {
             CompatibilityLevel.FULLY_VERIFIED
         } else {
@@ -77,7 +96,7 @@ class UniversalPrinterManager(
         }
         return profileRepository.saveProfile(
             VerifiedPrinterProfile(
-                displayName = printer.displayName,
+                displayName = printer.displayName.trim().ifBlank { "সংরক্ষিত প্রিন্টার" }.take(48),
                 brand = printer.identity.manufacturer ?: "অজানা",
                 model = printer.identity.model ?: printer.displayName,
                 deviceIdentifier = printer.deviceIdentifier,
@@ -86,7 +105,7 @@ class UniversalPrinterManager(
                 protocol = driver?.protocol ?: printer.protocol,
                 driverId = driverId,
                 driverVersion = driver?.driverVersion ?: "1.0.0",
-                paperWidthMm = paperWidthMm,
+                paperWidthMm = safePaperMm,
                 printableWidthPx = printablePx,
                 dpi = printer.capabilities.dpi,
                 supportedCommands = printer.capabilities.supportedCommands,

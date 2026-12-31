@@ -1,0 +1,9 @@
+Capture ID: cap_a90bf104
+Printer: Virtual Thermal 80mm (BT) (BLUETOOTH_CLASSIC)
+SHA-256: 56A52C00A63DA9A8AC6B67E127C7BE90CD6214590AA15AF9A976C50B28EF6BFC
+Expected Bytes: 22049 | Received Bytes: 22049
+Truncated: false | Corrupted: false
+Protocol: ESC_POS | Paper: 80mm | Raw: 22049 bytes
+Commands: 4 (4 supported, 0 unsupported)
+Decoded Rasters: 1 | Copies: 1 | Valid: true
+Render Metrics: 600x382 px, ink=6.66%, bbox=(7,7)-(592,374), clipped=false

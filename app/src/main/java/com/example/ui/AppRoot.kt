@@ -97,7 +97,6 @@ import com.example.ui.auth.EmailVerificationScreen
 import com.example.ui.auth.ForgotPasswordInfoScreen
 import com.example.ui.auth.InvitationRedeemScreen
 import com.example.ui.auth.LoginScreen
-import com.example.ui.auth.OnboardingScreen
 import com.example.ui.auth.PendingApprovalScreen
 import com.example.ui.auth.RejectedAccountScreen
 import com.example.ui.auth.SessionExpiredScreen
@@ -150,7 +149,6 @@ fun AppRoot(
     val credentialManager = remember(context) { CredentialManager.create(context) }
 
     val authGateState by viewModel.authGateState.collectAsStateWithLifecycle()
-    val onboardingDone by viewModel.onboardingCompleted.collectAsStateWithLifecycle()
     val prodThemeMode by viewModel.themeMode.collectAsStateWithLifecycle()
     val demoThemeMode by demoViewModel.demoThemeMode.collectAsStateWithLifecycle()
     val invitationSubmitting by viewModel.invitationSubmitting.collectAsStateWithLifecycle()
@@ -218,19 +216,12 @@ fun AppRoot(
             }
 
             AuthGateState.SignedOut -> {
-                if (!onboardingDone) {
-                    OnboardingScreen(
-                        onContinue = { viewModel.completeOnboarding() },
-                        onExploreDemo = enterDemoMode
-                    )
-                } else {
-                    LoginScreen(
-                        onAuthSuccess = { viewModel.onAuthSucceeded() },
-                        onShowHelp = { showAuthHelp = true },
-                        onShowPrivacy = { showAuthPrivacy = true },
-                        onExploreDemo = enterDemoMode
-                    )
-                }
+                LoginScreen(
+                    onAuthSuccess = { viewModel.onAuthSucceeded() },
+                    onShowHelp = { showAuthHelp = true },
+                    onShowPrivacy = { showAuthPrivacy = true },
+                    onExploreDemo = enterDemoMode
+                )
             }
 
             is AuthGateState.UnverifiedEmail -> {
@@ -789,10 +780,22 @@ private fun AuthenticatedWorkspace(
                                 val printVm: UniversalPrintHubViewModel = androidx.lifecycle.viewmodel.compose.viewModel(
                                     factory = UniversalPrintHubViewModel.Factory(app.container.universalPrinterManager)
                                 )
-                                UniversalPrintHubScreen(
-                                    actorProfile = profile,
-                                    viewModel = printVm
-                                )
+                                var showVirtualLab by rememberSaveable { mutableStateOf(false) }
+                                if (com.example.printer.virtual.VirtualPrinterEntryPoint.isAvailable && showVirtualLab) {
+                                    androidx.activity.compose.BackHandler { showVirtualLab = false }
+                                    com.example.printer.virtual.VirtualPrinterEntryPoint.VirtualPrinterDebugHost(
+                                        database = app.container.database,
+                                        onDismiss = { showVirtualLab = false }
+                                    )
+                                } else {
+                                    UniversalPrintHubScreen(
+                                        actorProfile = profile,
+                                        viewModel = printVm,
+                                        onOpenVirtualLab = if (com.example.printer.virtual.VirtualPrinterEntryPoint.isAvailable) {
+                                            { showVirtualLab = true }
+                                        } else null
+                                    )
+                                }
                             }
                         }
 

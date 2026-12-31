@@ -30,6 +30,15 @@
     <uses-feature android:name="android.hardware.usb.host" android:required="false" />
 
 
+    <!-- Android 11+ package visibility for manufacturer print service detection -->
+    <queries>
+        <package android:name="epson.print" />
+        <package android:name="com.hp.printercontrol" />
+        <package android:name="com.brother.mfc.brprint" />
+        <package android:name="jp.co.canon.bsd.ad.pixmaprint" />
+        <package android:name="org.mopria.printplugin" />
+    </queries>
+
     <application
         android:name=".WardVoterApp"
         android:allowBackup="false"

@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.ExitToApp
 import androidx.compose.material.icons.rounded.AdminPanelSettings
 import androidx.compose.material.icons.rounded.BarChart
@@ -25,6 +26,7 @@ import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material.icons.rounded.Science
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -78,16 +80,25 @@ fun DemoWorkspace(
     val simulatedRole by demoViewModel.simulatedRole.collectAsStateWithLifecycle()
     val demoThemeMode by demoViewModel.demoThemeMode.collectAsStateWithLifecycle()
     val areas by demoViewModel.areas.collectAsStateWithLifecycle()
-    val records by demoViewModel.records.collectAsStateWithLifecycle()
+    val recordCount by demoViewModel.recordCount.collectAsStateWithLifecycle()
     val filteredRecords by demoViewModel.filteredRecords.collectAsStateWithLifecycle()
+    val realStats by demoViewModel.realStats.collectAsStateWithLifecycle()
     val importJobs by demoViewModel.importJobs.collectAsStateWithLifecycle()
-    val reports by demoViewModel.reports.collectAsStateWithLifecycle()
-    val activities by demoViewModel.activities.collectAsStateWithLifecycle()
+    val documents by demoViewModel.documents.collectAsStateWithLifecycle()
+    val templates by demoViewModel.documentTemplates.collectAsStateWithLifecycle()
+    val candidates by demoViewModel.candidateProfiles.collectAsStateWithLifecycle()
+    val backups by demoViewModel.backups.collectAsStateWithLifecycle()
+    val printerProfiles by demoViewModel.printerProfiles.collectAsStateWithLifecycle()
+    val printHistory by demoViewModel.printHistory.collectAsStateWithLifecycle()
+    val recentActivityMeta by demoViewModel.recentActivityMeta.collectAsStateWithLifecycle()
+    val sessionNotes by demoViewModel.sessionNotes.collectAsStateWithLifecycle()
     val searchQuery by demoViewModel.searchQuery.collectAsStateWithLifecycle()
     val selectedAreaId by demoViewModel.selectedAreaId.collectAsStateWithLifecycle()
-    val selectedFixture by demoViewModel.selectedFixture.collectAsStateWithLifecycle()
+    val selectedGender by demoViewModel.selectedGender.collectAsStateWithLifecycle()
     val selectedRecord by demoViewModel.selectedRecord.collectAsStateWithLifecycle()
     val lastFeedback by demoViewModel.lastFeedback.collectAsStateWithLifecycle()
+    val showAbout by demoViewModel.showAboutDialog.collectAsStateWithLifecycle()
+    val showPrivacy by demoViewModel.showPrivacyDialog.collectAsStateWithLifecycle()
 
     val snackbarHostState = remember { SnackbarHostState() }
 
@@ -99,12 +110,13 @@ fun DemoWorkspace(
         }
     }
 
-    // Back press navigates back to HOME inside Demo before exiting to Login.
     BackHandler {
-        if (selectedTab != DemoTab.HOME) {
-            demoViewModel.selectTab(DemoTab.HOME)
-        } else {
-            onExitDemoToLogin()
+        when {
+            showAbout -> demoViewModel.setShowAboutDialog(false)
+            showPrivacy -> demoViewModel.setShowPrivacyDialog(false)
+            selectedRecord != null -> demoViewModel.setSelectedRecord(null)
+            selectedTab != DemoTab.HOME -> demoViewModel.selectTab(DemoTab.HOME)
+            else -> onExitDemoToLogin()
         }
     }
 
@@ -122,17 +134,33 @@ fun DemoWorkspace(
             add(DemoNavItem(DemoTab.SETTINGS, Icons.Rounded.Settings))
         }
     }
+    val isTopLevel = primaryNavItems.any { it.tab == selectedTab }
 
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val useRail = maxWidth >= 840.dp
 
         Scaffold(
             contentWindowInsets = WindowInsets.safeDrawing,
+            containerColor = MaterialTheme.colorScheme.background,
+            contentColor = MaterialTheme.colorScheme.onBackground,
             snackbarHost = { SnackbarHost(snackbarHostState) },
             topBar = {
                 Column(modifier = Modifier.fillMaxWidth()) {
                     DemoModeBanner(simulatedRole = simulatedRole)
                     TopAppBar(
+                        navigationIcon = {
+                            if (!isTopLevel) {
+                                IconButton(
+                                    onClick = { demoViewModel.selectTab(DemoTab.HOME) },
+                                    modifier = Modifier.testTag("demo_back_button")
+                                ) {
+                                    Icon(
+                                        Icons.AutoMirrored.Rounded.ArrowBack,
+                                        contentDescription = "হোমে ফিরে যান"
+                                    )
+                                }
+                            }
+                        },
                         title = {
                             Column {
                                 Text(
@@ -140,10 +168,11 @@ fun DemoWorkspace(
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
                                     fontWeight = FontWeight.SemiBold,
-                                    style = MaterialTheme.typography.titleMedium
+                                    style = MaterialTheme.typography.titleMedium,
+                                    color = MaterialTheme.colorScheme.onSurface
                                 )
                                 Text(
-                                    text = "লগইনবিহীন প্রদর্শনী • ${simulatedRole.displayNameBn}",
+                                    text = "রিড-অনলি বাস্তব DB • ${simulatedRole.displayNameBn}",
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     maxLines = 1,
@@ -158,7 +187,7 @@ fun DemoWorkspace(
                             ) {
                                 Icon(
                                     Icons.Rounded.RestartAlt,
-                                    contentDescription = "ডেমো সেশন রিসেট করুন"
+                                    contentDescription = "ডেমো UI রিসেট করুন"
                                 )
                             }
                             TextButton(
@@ -177,7 +206,10 @@ fun DemoWorkspace(
                             }
                         },
                         colors = TopAppBarDefaults.topAppBarColors(
-                            containerColor = MaterialTheme.colorScheme.surface
+                            containerColor = MaterialTheme.colorScheme.surface,
+                            titleContentColor = MaterialTheme.colorScheme.onSurface,
+                            actionIconContentColor = MaterialTheme.colorScheme.onSurface,
+                            navigationIconContentColor = MaterialTheme.colorScheme.onSurface
                         )
                     )
                     HorizontalDivider()
@@ -227,72 +259,103 @@ fun DemoWorkspace(
                     when (selectedTab) {
                         DemoTab.HOME -> DemoHomeTab(
                             simulatedRole = simulatedRole,
-                            recordCount = records.size,
+                            recordCount = recordCount,
                             areaCount = areas.size,
                             importCount = importJobs.size,
-                            reportCount = reports.size,
+                            documentCount = documents.size,
+                            templateCount = templates.size,
+                            backupCount = backups.size,
+                            printerCount = printerProfiles.size,
+                            candidateCount = candidates.size,
                             canPreviewAdmin = canPreviewAdmin,
-                            activities = activities,
+                            isRealDbConnected = demoViewModel.repository.isConnectedToRealDb,
+                            sessionNotes = sessionNotes,
+                            recentActivityMeta = recentActivityMeta,
                             onSelectRole = { demoViewModel.switchRole(it) },
                             onNavigateTab = { demoViewModel.selectTab(it) }
                         )
 
                         DemoTab.SEARCH -> DemoSearchTab(
                             records = filteredRecords,
+                            totalDbCount = recordCount,
                             areas = areas,
                             searchQuery = searchQuery,
                             selectedAreaId = selectedAreaId,
+                            selectedGender = selectedGender,
                             selectedRecord = selectedRecord,
                             onQueryChange = { demoViewModel.setSearchQuery(it) },
                             onAreaFilterChange = { demoViewModel.setAreaFilter(it) },
-                            onSelectRecord = { demoViewModel.setSelectedRecord(it) }
+                            onGenderFilterChange = { demoViewModel.setGenderFilter(it) },
+                            onSelectRecord = { demoViewModel.setSelectedRecord(it) },
+                            onBlockedAction = { demoViewModel.blockProtectedAction(it) }
                         )
 
                         DemoTab.AREAS -> DemoAreasTab(
                             areas = areas,
-                            records = records,
-                            onAddDemoArea = { c, n, d -> demoViewModel.addDemoArea(c, n, d) },
+                            stats = realStats,
                             onSelectAreaForSearch = { areaId ->
                                 demoViewModel.setAreaFilter(areaId)
                                 demoViewModel.selectTab(DemoTab.SEARCH)
-                            }
+                            },
+                            onBlockedAction = { demoViewModel.blockProtectedAction(it) }
                         )
 
                         DemoTab.PDF -> DemoPdfTab(
-                            fixtures = demoViewModel.repository.pdfFixtures,
-                            selectedFixture = selectedFixture,
                             importJobs = importJobs,
-                            onSelectFixture = { demoViewModel.selectFixture(it) },
-                            onRunSimulation = { demoViewModel.runSimulatedImport(it) }
+                            onBlockedAction = { demoViewModel.blockProtectedAction(it) }
                         )
 
                         DemoTab.REPORTS -> DemoReportsTab(
-                            recordCount = records.size,
-                            reports = reports,
-                            onGenerateReport = { t, s, p -> demoViewModel.generateSampleReport(t, s, p) }
+                            documents = documents,
+                            recordCount = recordCount,
+                            onOpenStudio = { demoViewModel.selectTab(DemoTab.DESIGN_STUDIO) },
+                            onOpenPrintHub = { demoViewModel.selectTab(DemoTab.PRINT_HUB) },
+                            onBlockedAction = { demoViewModel.blockProtectedAction(it) }
+                        )
+
+                        DemoTab.DESIGN_STUDIO -> DemoDesignStudioTab(
+                            templates = templates,
+                            onBlockedAction = { demoViewModel.blockProtectedAction(it) }
+                        )
+
+                        DemoTab.CANDIDATES -> DemoCandidatesTab(
+                            candidates = candidates,
+                            onBlockedAction = { demoViewModel.blockProtectedAction(it) }
+                        )
+
+                        DemoTab.PRINT_HUB -> DemoPrintHubTab(
+                            printers = printerProfiles,
+                            history = printHistory,
+                            onBlockedAction = { demoViewModel.blockProtectedAction(it) }
+                        )
+
+                        DemoTab.BACKUP -> DemoBackupTab(
+                            backups = backups,
+                            onBlockedAction = { demoViewModel.blockProtectedAction(it) }
                         )
 
                         DemoTab.STATS -> DemoStatsTab(
                             areas = areas,
-                            records = records,
+                            stats = realStats,
                             importCount = importJobs.size,
-                            reportCount = reports.size
+                            documentCount = documents.size,
+                            backupCount = backups.size,
+                            printJobCount = printHistory.size
                         )
 
                         DemoTab.ADMIN -> DemoAdminPreviewTab(
                             simulatedRole = simulatedRole,
-                            users = demoViewModel.repository.adminUsers,
-                            invitations = demoViewModel.repository.adminInvitations,
-                            requests = demoViewModel.repository.adminRequests,
-                            auditLogs = demoViewModel.repository.auditLogs,
                             onBlockedAction = { demoViewModel.blockProtectedAction(it) }
                         )
 
                         DemoTab.SETTINGS -> DemoSettingsTab(
                             demoThemeMode = demoThemeMode,
                             simulatedRole = simulatedRole,
+                            isRealDbConnected = demoViewModel.repository.isConnectedToRealDb,
                             onThemeChange = { demoViewModel.setDemoTheme(it) },
                             onRoleChange = { demoViewModel.switchRole(it) },
+                            onOpenAbout = { demoViewModel.setShowAboutDialog(true) },
+                            onOpenPrivacy = { demoViewModel.setShowPrivacyDialog(true) },
                             onBlockedAction = { demoViewModel.blockProtectedAction(it) },
                             onResetDemo = { demoViewModel.resetDemoSession() },
                             onExitDemo = onExitDemoToLogin
@@ -301,6 +364,49 @@ fun DemoWorkspace(
                 }
             }
         }
+    }
+
+    if (showAbout) {
+        AlertDialog(
+            onDismissRequest = { demoViewModel.setShowAboutDialog(false) },
+            title = { Text("অ্যাপ সম্পর্কে", fontWeight = FontWeight.Bold) },
+            text = {
+                Text(
+                    "৬ নং ওয়ার্ড ভোটার অনুসন্ধান\nনির্মাতা: মোঃ শাকিল\n\n" +
+                        "স্থানীয়-প্রথম Room SQLite ডেটাবেস (${DemoDataSource.REAL_DB_NAME}), " +
+                        "৫-স্তরের RBAC ও এনক্রিপ্টেড ব্যাকআপ সহ সম্পূর্ণ নেটিভ Android অ্যাপ।",
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = { demoViewModel.setShowAboutDialog(false) },
+                    modifier = Modifier.heightIn(min = AppSpacing.minTouchTarget)
+                ) { Text("বন্ধ করুন") }
+            }
+        )
+    }
+
+    if (showPrivacy) {
+        AlertDialog(
+            onDismissRequest = { demoViewModel.setShowPrivacyDialog(false) },
+            title = { Text("গোপনীয়তা ও নিরাপত্তা নীতি", fontWeight = FontWeight.Bold) },
+            text = {
+                Text(
+                    "• ডেমো মোডে কোনো ভুয়া বা কাল্পনিক রেকর্ড তৈরি হয় না।\n" +
+                        "• ব্যক্তিগত ভোটার নাম, পিতা/মাতার নাম ও ঠিকানা লগইন ছাড়া প্রদর্শিত হয় না।\n" +
+                        "• কোনো তথ্য মুছে ফেলা বা পরিবর্তন করা হয় না।\n" +
+                        "• মূল রেকর্ড ও PDF কখনো ক্লাউডে পাঠানো হয় না।",
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = { demoViewModel.setShowPrivacyDialog(false) },
+                    modifier = Modifier.heightIn(min = AppSpacing.minTouchTarget)
+                ) { Text("বুঝেছি") }
+            }
+        )
     }
 }
 
@@ -336,7 +442,7 @@ private fun DemoModeBanner(simulatedRole: UserRole) {
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
-                    text = "ভূমিকা প্রিভিউ: ${simulatedRole.name} (শুধু সিমুলেটেড)",
+                    text = "ভূমিকা প্রিভিউ: ${simulatedRole.name} • কোনো ভুয়া ডেটা নেই",
                     style = MaterialTheme.typography.labelSmall,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis

@@ -1,14 +1,24 @@
 package com.example.ui.demo
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.example.core.database.AreaConfigurationEntity
+import com.example.core.database.BackupMetadataEntity
+import com.example.core.database.CandidateProfileEntity
+import com.example.core.database.DocumentMetadataEntity
+import com.example.core.database.DocumentTemplateEntity
+import com.example.core.database.ImportJobEntity
+import com.example.core.database.PrintHistoryEntity
+import com.example.core.database.PrinterProfileEntity
+import com.example.core.database.WardDatabase
 import com.example.core.datastore.ThemeMode
-import com.example.data.demo.DemoArea
-import com.example.data.demo.DemoGeneratedReport
-import com.example.data.demo.DemoImportJob
-import com.example.data.demo.DemoPdfFixture
-import com.example.data.demo.DemoRecord
+import com.example.data.demo.DemoActivityItem
+import com.example.data.demo.DemoRealStats
+import com.example.data.demo.DemoRecordSummary
 import com.example.data.demo.DemoRepository
+import com.example.data.repository.LocalWardRepository
+import com.example.domain.model.AccountStatus
 import com.example.domain.model.AppSession
 import com.example.domain.model.Permission
 import com.example.domain.model.UserRole
@@ -18,57 +28,111 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
 enum class DemoTab(val labelBn: String) {
     HOME("হোম"),
     SEARCH("অনুসন্ধান"),
     AREAS("এলাকা"),
     PDF("PDF"),
-    REPORTS("রিপোর্ট"),
+    REPORTS("ডকুমেন্ট"),
+    DESIGN_STUDIO("স্টুডিও"),
+    CANDIDATES("প্রার্থী"),
+    PRINT_HUB("প্রিন্ট"),
+    BACKUP("ব্যাকআপ"),
     STATS("পরিসংখ্যান"),
     ADMIN("অ্যাডমিন"),
     SETTINGS("সেটিংস")
 }
 
 /**
- * Completely isolated ViewModel for Guest Demo Mode.
- * Never receives AppContainer, WardDatabase, FirebaseAuth, or UserManagementRepository.
+ * Full-coverage read-only Demo Mode ViewModel bound to the exact same real Room DB.
+ * Zero fake data, zero DB mutations, zero Firebase Auth/Firestore bypass.
  */
 class DemoViewModel(
     val repository: DemoRepository = DemoRepository()
 ) : ViewModel() {
+
+    class Factory(
+        private val localWardRepository: LocalWardRepository,
+        private val database: WardDatabase
+    ) : ViewModelProvider.Factory {
+        @Suppress("UNCHECKED_CAST")
+        override fun <T : ViewModel> create(modelClass: Class<T>): T {
+            return DemoViewModel(DemoRepository(localWardRepository, database)) as T
+        }
+    }
+
+    init {
+        viewModelScope.launch {
+            repository.ensureRealAreasAvailable()
+        }
+    }
 
     private val _session = MutableStateFlow(AppSession.Demo(UserRole.VIEWER))
     val session: StateFlow<AppSession.Demo> = _session.asStateFlow()
 
     val demoThemeMode: StateFlow<ThemeMode> = repository.demoThemeMode
     val simulatedRole: StateFlow<UserRole> = repository.simulatedRole
-    val areas: StateFlow<List<DemoArea>> = repository.areas
-    val records: StateFlow<List<DemoRecord>> = repository.records
-    val importJobs: StateFlow<List<DemoImportJob>> = repository.importJobs
-    val reports: StateFlow<List<DemoGeneratedReport>> = repository.reports
-    val activities: StateFlow<List<String>> = repository.activities
     val searchQuery: StateFlow<String> = repository.searchQuery
     val selectedAreaId: StateFlow<Long?> = repository.selectedAreaId
+    val selectedGender: StateFlow<String> = repository.selectedGender
+    val sessionNotes: StateFlow<List<String>> = repository.sessionNotes
 
-    val filteredRecords: StateFlow<List<DemoRecord>> = repository.filteredRecords
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), repository.records.value)
+    val areas: StateFlow<List<AreaConfigurationEntity>> = repository.areas
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    val recordCount: StateFlow<Int> = repository.recordCount
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
+
+    val filteredRecords: StateFlow<List<DemoRecordSummary>> = repository.filteredRecords
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    val realStats: StateFlow<DemoRealStats> = repository.realStats
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), DemoRealStats())
+
+    val importJobs: StateFlow<List<ImportJobEntity>> = repository.importJobs
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    val documents: StateFlow<List<DocumentMetadataEntity>> = repository.documents
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    val documentTemplates: StateFlow<List<DocumentTemplateEntity>> = repository.documentTemplates
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    val candidateProfiles: StateFlow<List<CandidateProfileEntity>> = repository.candidateProfiles
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    val backups: StateFlow<List<BackupMetadataEntity>> = repository.backups
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    val printerProfiles: StateFlow<List<PrinterProfileEntity>> = repository.printerProfiles
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    val printHistory: StateFlow<List<PrintHistoryEntity>> = repository.printHistory
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    val recentActivityMeta: StateFlow<List<DemoActivityItem>> = repository.recentActivityMeta
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     private val _selectedTab = MutableStateFlow(DemoTab.HOME)
     val selectedTab: StateFlow<DemoTab> = _selectedTab.asStateFlow()
 
-    private val _selectedFixture = MutableStateFlow<DemoPdfFixture>(repository.pdfFixtures.first())
-    val selectedFixture: StateFlow<DemoPdfFixture> = _selectedFixture.asStateFlow()
-
     private val _lastFeedback = MutableStateFlow<String?>(null)
     val lastFeedback: StateFlow<String?> = _lastFeedback.asStateFlow()
 
-    private val _selectedRecord = MutableStateFlow<DemoRecord?>(null)
-    val selectedRecord: StateFlow<DemoRecord?> = _selectedRecord.asStateFlow()
+    private val _selectedRecord = MutableStateFlow<DemoRecordSummary?>(null)
+    val selectedRecord: StateFlow<DemoRecordSummary?> = _selectedRecord.asStateFlow()
+
+    private val _showAboutDialog = MutableStateFlow(false)
+    val showAboutDialog: StateFlow<Boolean> = _showAboutDialog.asStateFlow()
+
+    private val _showPrivacyDialog = MutableStateFlow(false)
+    val showPrivacyDialog: StateFlow<Boolean> = _showPrivacyDialog.asStateFlow()
 
     fun selectTab(tab: DemoTab) {
         if (tab == DemoTab.ADMIN && !canPreviewAdmin()) {
-            _lastFeedback.value = "সিমুলেটেড ভূমিকা (${simulatedRole.value.displayNameBn}) এর জন্য অ্যাডমিন প্রিভিউ লুকানো।"
+            _lastFeedback.value = "ভূমিকা প্রিভিউ (${simulatedRole.value.displayNameBn}) এর জন্য অ্যাডমিন প্যানেল লুকানো আছে।"
             return
         }
         _selectedTab.value = tab
@@ -80,7 +144,7 @@ class DemoViewModel(
         if (_selectedTab.value == DemoTab.ADMIN && !canPreviewAdmin()) {
             _selectedTab.value = DemoTab.HOME
         }
-        _lastFeedback.value = "সিমুলেটেড ভূমিকা: ${role.displayNameBn} (কোনো প্রকৃত অধিকার নেই)"
+        _lastFeedback.value = "ভূমিকা প্রিভিউ: ${role.displayNameBn} (শুধু UI — প্রকৃত অধিকার নেই)"
     }
 
     fun canPreviewAdmin(): Boolean {
@@ -91,7 +155,7 @@ class DemoViewModel(
     fun hasSimulatedPermission(permission: Permission): Boolean {
         return RbacEvaluator.hasPermission(
             role = simulatedRole.value,
-            status = com.example.domain.model.AccountStatus.ACTIVE,
+            status = AccountStatus.ACTIVE,
             permission = permission,
             isOnline = true
         )
@@ -99,36 +163,18 @@ class DemoViewModel(
 
     fun setSearchQuery(query: String) = repository.setSearchQuery(query)
     fun setAreaFilter(areaId: Long?) = repository.setSelectedAreaId(areaId)
-    fun setSelectedRecord(record: DemoRecord?) { _selectedRecord.value = record }
-    fun selectFixture(fixture: DemoPdfFixture) { _selectedFixture.value = fixture }
+    fun setGenderFilter(gender: String) = repository.setSelectedGender(gender)
+    fun setSelectedRecord(record: DemoRecordSummary?) { _selectedRecord.value = record }
+    fun setShowAboutDialog(show: Boolean) { _showAboutDialog.value = show }
+    fun setShowPrivacyDialog(show: Boolean) { _showPrivacyDialog.value = show }
 
     fun setDemoTheme(mode: ThemeMode) {
         repository.setDemoThemeMode(mode)
         _lastFeedback.value = "ডেমো থিম: ${mode.labelBn} (প্রোডাকশন সেটিংস অপরিবর্তিত)"
     }
 
-    fun addDemoArea(code: String, nameBn: String, descBn: String) {
-        val ok = repository.addDemoArea(code, nameBn, descBn)
-        _lastFeedback.value = if (ok) {
-            "কাল্পনিক এলাকা যুক্ত হয়েছে: $nameBn (শুধু মেমরিতে)"
-        } else {
-            "সঠিক কোড ও নাম দিন (একই কোড পুনরায় হবে না)।"
-        }
-    }
-
-    fun runSimulatedImport(fixture: DemoPdfFixture) {
-        _selectedFixture.value = fixture
-        val job = repository.simulatePdfImport(fixture)
-        _lastFeedback.value = "সিমুলেটেড প্রিভিউ সম্পন্ন: ${job.fileName} (${job.columnCount} কলাম) — আসল PDF প্রসেসিং নয়।"
-    }
-
-    fun generateSampleReport(title: String, subtitle: String, perPage: Int) {
-        val rep = repository.generateSampleReport(title, subtitle, perPage)
-        _lastFeedback.value = rep.summaryBn
-    }
-
     fun blockProtectedAction(actionName: String) {
-        _lastFeedback.value = "ডেমো মোডে নিষিদ্ধ: '$actionName' এর জন্য প্রোডাকশন লগইন প্রয়োজন।"
+        _lastFeedback.value = "রিড-অনলি ডেমো: '$actionName' করতে অনুমোদিত Google লগইন প্রয়োজন।"
     }
 
     fun clearFeedback() {
@@ -139,8 +185,9 @@ class DemoViewModel(
         repository.resetDemoSession()
         _session.value = AppSession.Demo(UserRole.VIEWER)
         _selectedTab.value = DemoTab.HOME
-        _selectedFixture.value = repository.pdfFixtures.first()
         _selectedRecord.value = null
-        _lastFeedback.value = "ডেমো সেশন রিসেট হয়েছে (কাল্পনিক প্রাথমিক ডেটা পুনরুদ্ধার)।"
+        _showAboutDialog.value = false
+        _showPrivacyDialog.value = false
+        _lastFeedback.value = "ডেমো UI অবস্থা রিসেট হয়েছে (প্রকৃত ডেটাবেস অক্ষত)।"
     }
 }

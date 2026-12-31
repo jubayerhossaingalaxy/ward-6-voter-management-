@@ -1,0 +1,15 @@
+PRINTER PROTOCOL TESTS EVIDENCE — ৬ নং ওয়ার্ড ভোটার অনুসন্ধান
+Command: ./gradlew :app:testDebugUnitTest --console=plain
+
+Verified Encoders & Validator (JVM/Robolectric):
+- ESC/POS (ESC @ + GS v 0 raster + ESC d 3 + optional GS V 66 0 partial cut): PASS
+- TSPL (SIZE mm + GAP 2 mm,0 mm + CLS + BITMAP inverted 0=black + PRINT 1,1): PASS
+- ZPL II (^XA^FO0,0^GFA,<len>,<len>,<widthBytes>,<HEX>^XZ): PASS
+- CPCL (! 0 200 200 <h> 1 + EG <wBytes> <h> 0 0 <HEX> + FORM + PRINT): PASS
+- PrinterProtocolValidator accepts valid payloads and rejects empty, mismatched, corrupted, and UNKNOWN protocol payloads: PASS
+- Strict bounds validation rejects empty raster list and mismatched widthBytes * heightPx != packedBits.size: PASS
+- TSPL paperWidthMm clamped to [32, 210] to prevent command injection (-50 -> 32, 999 -> 210): PASS
+- BLE MTU payload clamping verified: MTU 23 -> 20B, MTU 10 -> 20B, MTU 50 -> 47B, MTU 247 -> 244B, MTU 512 -> 244B: PASS
+- USB zero-write retry constant bounded (MAX_CONSECUTIVE_ZERO_WRITES = 5): PASS
+
+Physical protocol verification on real ESC/POS, TSPL, ZPL, CPCL printers: BLOCKED (no hardware).

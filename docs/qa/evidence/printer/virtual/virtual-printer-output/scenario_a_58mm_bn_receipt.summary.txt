@@ -1,0 +1,9 @@
+Capture ID: cap_45cfbe3c
+Printer: Virtual Thermal 58mm (BT) (BLUETOOTH_CLASSIC)
+SHA-256: C60D981FB95115C82295EFA919AA4D34662AB931B6CC64DAC4F5313416647A72
+Expected Bytes: 13213 | Received Bytes: 13213
+Truncated: false | Corrupted: false
+Protocol: ESC_POS | Paper: 58mm | Raw: 13213 bytes
+Commands: 3 (3 supported, 0 unsupported)
+Decoded Rasters: 1 | Copies: 1 | Valid: true
+Render Metrics: 408x351 px, ink=8.01%, bbox=(7,7)-(400,343), clipped=false

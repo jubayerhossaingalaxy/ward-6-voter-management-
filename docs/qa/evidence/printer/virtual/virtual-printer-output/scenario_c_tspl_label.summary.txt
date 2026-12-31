@@ -1,0 +1,10 @@
+Capture ID: cap_c506b138
+Printer: Virtual TSPL Label 100mm (BLUETOOTH_CLASSIC)
+SHA-256: 9108E2F4FE7537542D96BBBDD1E559D2574A5EB27673E0B5E891645F70903A68
+Expected Bytes: 30673 | Received Bytes: 30673
+Truncated: false | Corrupted: false
+Protocol: TSPL | Paper: 100mm | Raw: 30673 bytes
+Commands: 5 (5 supported, 0 unsupported)
+Label Size: 100mm x 38mm (Gap: 2mm)
+Decoded Rasters: 1 | Copies: 1 | Valid: true
+Render Metrics: 824x382 px, ink=5.01%, bbox=(7,7)-(816,374), clipped=false

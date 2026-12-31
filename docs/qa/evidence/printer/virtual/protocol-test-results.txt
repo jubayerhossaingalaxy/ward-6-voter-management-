@@ -1,0 +1,19 @@
+# Virtual Printer System — Protocol Test Results
+
+**Source Suite:** `VirtualProtocolParsersAndGoldenTest` (8/8 PASS, 0.413s)
+**Independent Golden Fixtures:** `app/src/test/resources/printer/fixtures/`
+
+| Test | Protocol | Fixture / Input | Result |
+|---|---|---|---|
+| `escpos golden basic receipt parses init alignment bold underline barcode drawer and cut` | ESC/POS | `escpos-basic-receipt.bin` | UNIT TEST PASS |
+| `escpos golden 58mm and 80mm rasters decode exact pixel dimensions and patterns` | ESC/POS | `escpos-58mm-raster.bin`, `escpos-80mm-raster.bin` | UNIT TEST PASS |
+| `escpos parser flags truncated raster unsupported commands and invalid dimensions` | ESC/POS | Synthetic malformed/truncated bytes | UNIT TEST PASS |
+| `tspl golden label and binary bitmap fixtures parse accurately with bit inversion check` | TSPL | `tspl-basic-label.txt`, `tspl-binary-bitmap.bin` | UNIT TEST PASS |
+| `zpl golden label fixture parses dimensions text barcode qr graphic and copies` | ZPL II | `zpl-basic-label.txt` | UNIT TEST PASS |
+| `cpcl golden label fixture parses header text barcode graphics and print terminator` | CPCL | `cpcl-basic-label.txt` | UNIT TEST PASS |
+| `production encoders round-trip 100 percent bit-identical through all four virtual parsers` | ALL 4 | `UniversalPrintRenderer` → all 4 parsers | UNIT TEST PASS (100.000% bit match) |
+| `unsupported unknown commands are flagged explicitly in all label parsers` | TSPL/ZPL/CPCL | Unknown commands `FOOBAR`, `^ZZZ`, `BADCMD` | UNIT TEST PASS |
+
+## Real Bugs Caught & Fixed by Independent Golden Fixtures
+1. **TSPL quoted-data extraction bug (`LabelCommandParsers.kt`)**: `TEXT 20,20,"3",0,1,1,"WARD 6 OFFICE"` previously extracted `"3"` (font) instead of `"WARD 6 OFFICE"` (data). Fixed with `findAll(line).lastOrNull()`.
+2. **ZPL greedy opcode tokenizer bug (`LabelCommandParsers.kt`)**: `^FDWARD 6 OFFICE` previously matched `rawCmd="FDW"` instead of `rawCmd="FD"`. Fixed with explicit longest-first ZPL command alternation in `TOKEN_REGEX`.

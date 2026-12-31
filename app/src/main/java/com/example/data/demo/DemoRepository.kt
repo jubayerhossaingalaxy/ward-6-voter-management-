@@ -1,52 +1,121 @@
 package com.example.data.demo
 
+import com.example.core.database.AreaConfigurationEntity
+import com.example.core.database.AuthorizedRecordEntity
+import com.example.core.database.BackupMetadataEntity
+import com.example.core.database.CandidateProfileEntity
+import com.example.core.database.DocumentMetadataEntity
+import com.example.core.database.DocumentTemplateEntity
+import com.example.core.database.ImportJobEntity
+import com.example.core.database.PrintHistoryEntity
+import com.example.core.database.PrinterProfileEntity
+import com.example.core.database.WardDatabase
 import com.example.core.datastore.ThemeMode
+import com.example.data.repository.LocalWardRepository
 import com.example.domain.model.UserRole
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 
 /**
- * Strictly in-memory mock repository backing Guest Demo Mode.
+ * Strictly READ-ONLY repository connecting Demo Mode to the exact same local Room database
+ * (`ward6_local_records.db`) used by Production Mode.
  *
- * Security Guarantee:
- * - Zero dependency on WardDatabase (production Room SQLite).
- * - Zero dependency on UserManagementRepository, FirebaseAuth, or Firestore.
- * - Zero dependency on production ThemePreferences DataStore.
- * - All state is discarded cleanly on Exit Demo or Reset Demo.
+ * Guarantees:
+ * - Zero fake/dummy/synthetic records are ever created or returned.
+ * - Zero writes, updates, deletes, or resets ever happen to the real Room database.
+ * - Zero Firebase Auth/Firestore calls happen in Demo Mode.
+ * - Personal voter record fields are projected to privacy-safe masked metadata (`DemoRecordSummary`).
  */
-class DemoRepository {
+class DemoRepository(
+    private val localWardRepository: LocalWardRepository? = null,
+    private val database: WardDatabase? = null
+) {
 
-    private val _areas = MutableStateFlow(DemoDataSource.initialAreas())
-    val areas: StateFlow<List<DemoArea>> = _areas.asStateFlow()
+    val isConnectedToRealDb: Boolean = localWardRepository != null || database != null
 
-    private val _records = MutableStateFlow(DemoDataSource.initialRecords())
-    val records: StateFlow<List<DemoRecord>> = _records.asStateFlow()
+    val areas: Flow<List<AreaConfigurationEntity>> =
+        localWardRepository?.areas ?: flowOf(emptyList())
 
-    private val _importJobs = MutableStateFlow(
-        listOf(
-            DemoImportJob(
-                id = 1L,
-                fileName = "demo_2col_sample.pdf",
-                layoutLabelBn = "২-কলাম বিচ্ছিন্ন (সিমুলেটেড)",
-                pageCount = 3,
-                columnCount = 2,
-                simulatedRecordCount = 6
+    val recordCount: Flow<Int> =
+        localWardRepository?.recordCount ?: flowOf(0)
+
+    private val rawRecords: Flow<List<AuthorizedRecordEntity>> =
+        localWardRepository?.allRecords ?: flowOf(emptyList())
+
+    val maskedRecords: Flow<List<DemoRecordSummary>> = rawRecords.map { list ->
+        list.map { rec ->
+            DemoRecordSummary(
+                id = rec.id,
+                maskedSerial = DemoDataSource.maskSerial(rec.serialCode),
+                areaId = rec.areaId,
+                areaNameBn = rec.areaNameBn,
+                gender = rec.gender,
+                verificationStatus = rec.verificationStatus,
+                dataSource = rec.dataSource,
+                sourceDocumentName = rec.sourceDocumentName,
+                sourcePage = rec.sourcePage,
+                confidence = rec.confidence,
+                updatedAt = rec.updatedAt
             )
+        }
+    }
+
+    val realStats: Flow<DemoRealStats> = rawRecords.map { list ->
+        DemoRealStats(
+            totalRecords = list.size,
+            maleCount = list.count { it.gender.equals("MALE", ignoreCase = true) },
+            femaleCount = list.count { it.gender.equals("FEMALE", ignoreCase = true) },
+            otherGenderCount = list.count {
+                !it.gender.equals("MALE", ignoreCase = true) &&
+                    !it.gender.equals("FEMALE", ignoreCase = true)
+            },
+            verifiedCount = list.count { it.verificationStatus.equals("VERIFIED", ignoreCase = true) },
+            pendingCount = list.count { !it.verificationStatus.equals("VERIFIED", ignoreCase = true) },
+            pdfSourceCount = list.count { it.dataSource.equals("PDF_IMPORT", ignoreCase = true) },
+            manualSourceCount = list.count { !it.dataSource.equals("PDF_IMPORT", ignoreCase = true) },
+            countsByAreaId = list.groupingBy { it.areaId }.eachCount()
         )
-    )
-    val importJobs: StateFlow<List<DemoImportJob>> = _importJobs.asStateFlow()
+    }
 
-    private val _reports = MutableStateFlow<List<DemoGeneratedReport>>(emptyList())
-    val reports: StateFlow<List<DemoGeneratedReport>> = _reports.asStateFlow()
+    val importJobs: Flow<List<ImportJobEntity>> =
+        localWardRepository?.importJobs ?: flowOf(emptyList())
 
-    private val _activities = MutableStateFlow(
-        listOf("ডেমো সেশন শুরু হয়েছে (সম্পূর্ণ কাল্পনিক ইন-মেমরি ডেটা)")
-    )
-    val activities: StateFlow<List<String>> = _activities.asStateFlow()
+    val documents: Flow<List<DocumentMetadataEntity>> =
+        localWardRepository?.documents ?: flowOf(emptyList())
 
+    val documentTemplates: Flow<List<DocumentTemplateEntity>> =
+        localWardRepository?.documentTemplates ?: flowOf(emptyList())
+
+    val candidateProfiles: Flow<List<CandidateProfileEntity>> =
+        localWardRepository?.candidateProfiles ?: flowOf(emptyList())
+
+    val backups: Flow<List<BackupMetadataEntity>> =
+        localWardRepository?.backups ?: flowOf(emptyList())
+
+    val printerProfiles: Flow<List<PrinterProfileEntity>> =
+        database?.printerProfileDao()?.observeProfiles() ?: flowOf(emptyList())
+
+    val printHistory: Flow<List<PrintHistoryEntity>> =
+        database?.printHistoryDao()?.observeHistory() ?: flowOf(emptyList())
+
+    val recentActivityMeta: Flow<List<DemoActivityItem>> =
+        localWardRepository?.recentActivities?.map { logs ->
+            logs.take(15).map {
+                DemoActivityItem(
+                    id = it.id,
+                    actionType = it.actionType,
+                    status = it.status,
+                    timestamp = it.timestamp
+                )
+            }
+        } ?: flowOf(emptyList())
+
+    // In-memory UI preview state ONLY (never mutates real DB or production DataStore).
     private val _demoThemeMode = MutableStateFlow(ThemeMode.SYSTEM)
     val demoThemeMode: StateFlow<ThemeMode> = _demoThemeMode.asStateFlow()
 
@@ -59,34 +128,37 @@ class DemoRepository {
     private val _selectedAreaId = MutableStateFlow<Long?>(null)
     val selectedAreaId: StateFlow<Long?> = _selectedAreaId.asStateFlow()
 
-    val pdfFixtures: List<DemoPdfFixture> = DemoDataSource.pdfFixtures()
-    val adminUsers: List<DemoAdminUser> = DemoDataSource.simulatedAdminUsers()
-    val adminInvitations: List<DemoAdminInvitation> = DemoDataSource.simulatedInvitations()
-    val adminRequests: List<DemoAdminRequest> = DemoDataSource.simulatedRequests()
-    val auditLogs: List<DemoAuditEntry> = DemoDataSource.simulatedAuditLogs()
+    private val _selectedGender = MutableStateFlow("ALL")
+    val selectedGender: StateFlow<String> = _selectedGender.asStateFlow()
 
-    private var nextRecordId = 100L
-    private var nextAreaId = 100L
-    private var nextJobId = 100L
-    private var nextReportId = 100L
+    private val _sessionNotes = MutableStateFlow(
+        listOf("ডেমো সেশন চালু — প্রকৃত স্থানীয় ডেটাবেস রিড-অনলি সংযুক্ত")
+    )
+    val sessionNotes: StateFlow<List<String>> = _sessionNotes.asStateFlow()
 
-    val filteredRecords = combine(_records, _searchQuery, _selectedAreaId) { all, query, areaId ->
+    val filteredRecords: Flow<List<DemoRecordSummary>> = combine(
+        maskedRecords,
+        _searchQuery,
+        _selectedAreaId,
+        _selectedGender
+    ) { all, query, areaId, gender ->
         val q = query.trim().lowercase()
         all.filter { rec ->
             val matchesArea = areaId == null || rec.areaId == areaId
+            val matchesGender = gender == "ALL" || rec.gender.equals(gender, ignoreCase = true)
             val matchesQuery = q.isEmpty() ||
-                rec.fullNameBn.lowercase().contains(q) ||
-                rec.fatherNameBn.lowercase().contains(q) ||
-                rec.motherNameBn.lowercase().contains(q) ||
-                rec.referenceCode.lowercase().contains(q) ||
-                rec.addressBn.lowercase().contains(q) ||
-                rec.householdNo.lowercase().contains(q) ||
-                rec.areaNameBn.lowercase().contains(q)
-            matchesArea && matchesQuery
+                rec.maskedSerial.lowercase().contains(q) ||
+                rec.areaNameBn.lowercase().contains(q) ||
+                rec.sourceDocumentName.lowercase().contains(q) ||
+                rec.dataSourceLabelBn.lowercase().contains(q) ||
+                rec.verificationLabelBn.lowercase().contains(q)
+            matchesArea && matchesGender && matchesQuery
         }
     }
 
-    fun countForArea(areaId: Long) = _records.map { list -> list.count { it.areaId == areaId } }
+    suspend fun ensureRealAreasAvailable() {
+        localWardRepository?.ensureProductionAreasInitialized()
+    }
 
     fun setSearchQuery(query: String) {
         _searchQuery.value = query
@@ -96,89 +168,34 @@ class DemoRepository {
         _selectedAreaId.value = areaId
     }
 
+    fun setSelectedGender(gender: String) {
+        _selectedGender.value = gender
+    }
+
     fun setDemoThemeMode(mode: ThemeMode) {
         _demoThemeMode.value = mode
-        log("ডেমো থিম পরিবর্তিত: ${mode.labelBn} (প্রোডাকশন সেটিংস অপরিবর্তিত)")
+        appendNote("ডেমো থিম: ${mode.labelBn} (প্রোডাকশন সেটিংস অপরিবর্তিত)")
     }
 
     fun switchSimulatedRole(role: UserRole) {
         _simulatedRole.value = role
-        log("রোল সিমুলেশন: ${role.displayNameBn} (শুধু দেখার জন্য — কোনো প্রকৃত অধিকার নেই)")
+        appendNote("ভূমিকা প্রিভিউ: ${role.displayNameBn} (শুধু UI প্রদর্শন — প্রকৃত অধিকার অপরিবর্তিত)")
     }
 
-    fun addDemoArea(code: String, nameBn: String, descriptionBn: String): Boolean {
-        val cleanCode = code.trim().uppercase()
-        val cleanName = nameBn.trim()
-        if (cleanCode.isBlank() || cleanName.isBlank()) return false
-        if (_areas.value.any { it.areaCode == cleanCode }) return false
-        _areas.value = _areas.value + DemoArea(
-            id = nextAreaId++,
-            areaCode = cleanCode,
-            nameBn = cleanName,
-            descriptionBn = descriptionBn.trim().ifBlank { "কাল্পনিক ডেমো এলাকা" }
-        )
-        log("কাল্পনিক এলাকা যুক্ত: $cleanName ($cleanCode)")
-        return true
-    }
-
-    fun simulatePdfImport(fixture: DemoPdfFixture): DemoImportJob {
-        val simulatedCount = fixture.previewColumns.sumOf { it.size }
-        val job = DemoImportJob(
-            id = nextJobId++,
-            fileName = fixture.fileName,
-            layoutLabelBn = fixture.layoutLabelBn,
-            pageCount = fixture.pageCount,
-            columnCount = fixture.columnCount,
-            simulatedRecordCount = simulatedCount
-        )
-        _importJobs.value = listOf(job) + _importJobs.value
-        log("সিমুলেটেড PDF প্রিভিউ সম্পন্ন: ${fixture.fileName} (আসল PDF প্রসেসিং নয়)")
-        return job
-    }
-
-    fun generateSampleReport(titleBn: String, subtitleBn: String, perPage: Int): DemoGeneratedReport {
-        val total = _records.value.size
-        val safePerPage = perPage.coerceIn(4, 14)
-        val pages = if (total == 0) 1 else (total + safePerPage - 1) / safePerPage
-        val report = DemoGeneratedReport(
-            id = nextReportId++,
-            titleBn = titleBn.trim().ifBlank { "কাল্পনিক ডেমো রিপোর্ট" },
-            subtitleBn = subtitleBn.trim().ifBlank { "সিমুলেটেড সংকলন — আসল নথি নয়" },
-            recordCount = total,
-            pageCount = pages,
-            summaryBn = "ডেমো রিপোর্ট তৈরি (সিমুলেটেড, কোনো ফাইল ডিভাইসে বা ক্লাউডে সংরক্ষণ করা হয়নি)"
-        )
-        _reports.value = listOf(report) + _reports.value
-        log("নমুনা রিপোর্ট জেনারেট: ${report.titleBn} (সিমুলেটেড)")
-        return report
-    }
-
+    /**
+     * Resets ONLY transient in-memory UI preview state.
+     * NEVER deletes, modifies, or resets any real record in Room SQLite.
+     */
     fun resetDemoSession() {
-        _areas.value = DemoDataSource.initialAreas()
-        _records.value = DemoDataSource.initialRecords()
-        _importJobs.value = listOf(
-            DemoImportJob(
-                id = 1L,
-                fileName = "demo_2col_sample.pdf",
-                layoutLabelBn = "২-কলাম বিচ্ছিন্ন (সিমুলেটেড)",
-                pageCount = 3,
-                columnCount = 2,
-                simulatedRecordCount = 6
-            )
-        )
-        _reports.value = emptyList()
         _demoThemeMode.value = ThemeMode.SYSTEM
         _simulatedRole.value = UserRole.VIEWER
         _searchQuery.value = ""
         _selectedAreaId.value = null
-        _activities.value = listOf("ডেমো সেশন রিসেট সম্পন্ন হয়েছে (প্রাথমিক কাল্পনিক ডেটা পুনরুদ্ধার)")
-        nextRecordId = 100L
-        nextAreaId = 100L
-        nextJobId = 100L
-        nextReportId = 100L
+        _selectedGender.value = "ALL"
+        _sessionNotes.value = listOf("ডেমো UI অবস্থা রিসেট হয়েছে (প্রকৃত ডেটাবেস সম্পূর্ণ অক্ষত)")
     }
 
-    private fun log(message: String) {
-        _activities.value = (listOf(message) + _activities.value).take(20)
+    private fun appendNote(message: String) {
+        _sessionNotes.value = (listOf(message) + _sessionNotes.value).take(15)
     }
 }

@@ -87,13 +87,38 @@ abstract class BaseLabelPrinterDriver(
         input: PrintDocumentInput,
         activityContext: Context?
     ): DriverOperationResult<String> {
-        val bytes = encodeLabelPayload(payload.rasterPages, printer.capabilities.paperWidthMm)
-        val res = transportManager.get(printer.transport).write(bytes)
-        return if (res.isSuccess) {
-            DriverOperationResult(data = "লেবেল ডেটা প্রেরিত (${bytes.size} বাইট)", messageBn = "লেবেল প্রিন্ট ডেটা পাঠানো হয়েছে।")
-        } else {
-            DriverOperationResult(diagnostic = res.diagnostic)
+        val bytes = runCatching {
+            encodeLabelPayload(payload.rasterPages, printer.capabilities.paperWidthMm)
+        }.getOrElse {
+            return DriverOperationResult(
+                diagnostic = PrinterDiagnostic(TroubleshootCode.UNSUPPORTED_IMAGE, it.message.orEmpty())
+            )
         }
+        com.example.printer.renderer.PrinterProtocolValidator.validate(protocol, bytes).onFailure {
+            return DriverOperationResult(
+                diagnostic = PrinterDiagnostic(TroubleshootCode.WRONG_DRIVER, it.message.orEmpty())
+            )
+        }
+        val copies = input.copies.coerceIn(1, 5)
+        val transport = transportManager.get(printer.transport)
+        repeat(copies) { idx ->
+            val res = transport.write(bytes)
+            if (!res.isSuccess) {
+                val diag = res.diagnostic ?: PrinterDiagnostic(TroubleshootCode.INCOMPLETE_TRANSMISSION)
+                return DriverOperationResult(
+                    diagnostic = if (idx > 0) {
+                        diag.copy(
+                            code = TroubleshootCode.PARTIAL_PRINT,
+                            detail = "লেবেল কপি $idx / $copies সম্পন্ন হওয়ার পর ব্যর্থ: ${diag.detail}"
+                        )
+                    } else diag
+                )
+            }
+        }
+        return DriverOperationResult(
+            data = "লেবেল ডেটা প্রেরিত (${bytes.size} বাইট, $copies কপি)",
+            messageBn = "লেবেল প্রিন্ট ডেটা পাঠানো হয়েছে ($copies কপি)।"
+        )
     }
 
     override suspend fun cancelPrintJob(jobId: String): DriverOperationResult<Unit> {
@@ -206,6 +231,10 @@ class AndroidSystemPrintDriver(
                 cancellationSignal: CancellationSignal?,
                 callback: WriteResultCallback
             ) {
+                if (cancellationSignal?.isCanceled == true) {
+                    callback.onWriteCancelled()
+                    return
+                }
                 try {
                     FileInputStream(file).use { ins ->
                         FileOutputStream(destination.fileDescriptor).use { outs -> ins.copyTo(outs) }
@@ -281,6 +310,15 @@ class ManufacturerShareDriver(
                 )
             )
         }
+        val pkg = printer.identity.packageName
+        if (pkg == null || pkg !in com.example.printer.domain.PrinterCompatibilityDatabase.KNOWN_MANUFACTURER_PACKAGES.values) {
+            return DriverOperationResult(
+                diagnostic = PrinterDiagnostic(
+                    TroubleshootCode.UNSUPPORTED_PROTOCOL,
+                    "অজানা বা অননুমোদিত নির্মাতার অ্যাপে নথি শেয়ার করা যাবে না।"
+                )
+            )
+        }
         val file = payload.pdfFile ?: return DriverOperationResult(
             diagnostic = PrinterDiagnostic(TroubleshootCode.UNSUPPORTED_IMAGE)
         )
@@ -290,7 +328,7 @@ class ManufacturerShareDriver(
             type = "application/pdf"
             putExtra(Intent.EXTRA_STREAM, uri)
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            printer.identity.packageName?.let { setPackage(it) }
+            setPackage(pkg)
             if (activityContext == null) addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
         runCatching { targetContext.startActivity(Intent.createChooser(intent, "নির্মাতার প্রিন্ট অ্যাপ নির্বাচন করুন")) }

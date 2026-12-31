@@ -5,8 +5,10 @@ import com.example.printer.domain.DiscoveredPrinter
 import com.example.printer.domain.PrinterCapabilityDetector
 import com.example.printer.domain.PrinterDiagnostic
 import com.example.printer.domain.PrinterTransportType
+import com.example.printer.domain.TroubleshootCode
 import com.example.printer.driver.PrinterDriverFactory
 import com.example.printer.transport.PrintTransportManager
+import com.example.printer.transport.TransportResult
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
@@ -28,12 +30,22 @@ class PrinterDiscoveryEngine(
         val results = transportManager.all()
             .filter { it.transportType in enabledTransports }
             .map { transport ->
-                async { transport.discover() }
+                async {
+                    runCatching { transport.discover() }.getOrElse { err ->
+                        TransportResult.fail(
+                            PrinterDiagnostic(
+                                TroubleshootCode.PRINTER_NOT_FOUND,
+                                "${transport.transportType.labelBn} স্ক্যান ব্যর্থ: ${err.message.orEmpty()}"
+                            )
+                        )
+                    }
+                }
             }
             .awaitAll()
 
         val diagnostics = results.mapNotNull { it.diagnostic }
         val rawPrinters = results.flatMap { it.value.orEmpty() }
+            .distinctBy { "${it.transport.name}:${it.deviceIdentifier}" }
 
         val enriched = rawPrinters.map { printer ->
             val saved = savedProfiles[printer.deviceIdentifier]

@@ -1,0 +1,35 @@
+PRINTER SECURITY TESTS EVIDENCE — ৬ নং ওয়ার্ড ভোটার অনুসন্ধান
+Command: ./gradlew :app:testDebugUnitTest --console=plain
+
+Verified Security Controls:
+1. SSRF / LAN-Only IPv4 & Port Validation (NetworkAddressValidator):
+   - Blocks 8.8.8.8:9100, 1.1.1.1:631, 127.0.0.1:9100 (production mode)
+   - Blocks invalid octets (999.999.999.999, 192.168.1.300)
+   - Blocks CRLF/control character injection BEFORE trim() ("192.168.1.50\r\n")
+   - Blocks arbitrary hostnames (printer.evil.com) and non-printer ports (22, 80, 443)
+   - Allows RFC1918/link-local (10.x, 172.16-31.x, 192.168.x, 169.254.x) on printer ports (515, 631, 9100-9103)
+   - Result: PASS (PrinterTransportAndSecurityTest.networkAddressValidator_blocksSsrfPublicIpsInvalidOctetsAndDisallowedPorts)
+2. Unknown/Unsupported Direct-Socket Guard:
+   - Blocks Bluetooth headphones/UNKNOWN devices from direct socket connection
+   - Result: PASS (PrinterConnectionManager + UniversalPrinterEngineTest)
+3. IPP Port 631 Raw-Byte Guard:
+   - Blocks writing raw bytes to IPP_PDF port 631
+   - Result: PASS
+4. Manufacturer Share Security:
+   - Requires explicit user confirmation (PERMISSION_DENIED otherwise)
+   - Rejects untrusted target package names (com.evil.spyapp -> UNSUPPORTED_PROTOCOL)
+   - Allows only PrinterCompatibilityDatabase.KNOWN_MANUFACTURER_PACKAGES
+   - Result: PASS
+5. RBAC Enforcement across UniversalPrintHubViewModel:
+   - VIEWER blocked from searchPrinters, addManualLanPrinter, deleteProfile, setDefaultProfile, renameProfile, cancelJob, clearCompletedJobs, reconnect, disconnect
+   - SUPER_ADMIN blocked from adding public IP / SSH port via addManualLanPrinter
+   - Result: PASS
+6. History PII / Identifier Redaction:
+   - Raw MAC addresses and IPv4 addresses automatically redacted in documentLabel, printerDisplayName, and messageBn
+   - Result: PASS (PrinterProtocolAndBengaliTest.profileRepository_redactsRawMacAndIpFromHistoryAndSupportsRename)
+7. Command Injection Sanitization:
+   - ESC (0x1B), GS (0x1D), NUL (0x00), DEL (0x7F), raw CR stripped from print text while preserving Bengali ZWJ/ZWNJ
+   - Result: PASS
+8. FileProvider Containment:
+   - universal_print_pdf/ scoped strictly inside cache-path in res/xml/file_paths.xml (no broad external storage access)
+   - Result: PASS

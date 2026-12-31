@@ -36,8 +36,6 @@ import com.example.ui.components.BadgeTone
 import com.example.ui.components.EmeraldHeroBanner
 import com.example.ui.components.SectionCard
 import com.example.ui.components.StatusBadge
-import com.example.ui.theme.EmeraldPrimary
-import com.example.ui.theme.EmeraldSecondary
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -103,10 +101,10 @@ fun SettingsScreen(
             }
         }
         item {
-            ActionTile("অ্যাপ সম্পর্কে", "৬ নং ওয়ার্ড ভোটার অনুসন্ধান • নির্মাতা: মোঃ শাকিল", Icons.Rounded.Info, "settings_about_tile", accentColor = EmeraldPrimary, onClick = onOpenAbout)
+            ActionTile("অ্যাপ সম্পর্কে", "৬ নং ওয়ার্ড ভোটার অনুসন্ধান • নির্মাতা: মোঃ শাকিল", Icons.Rounded.Info, "settings_about_tile", accentColor = MaterialTheme.colorScheme.primary, onClick = onOpenAbout)
         }
         item {
-            ActionTile("গোপনীয়তা ও নিরাপত্তা নীতি", "স্থানীয় ডেটা, Firestore সীমা ও অফলাইন নোট", Icons.Rounded.PrivacyTip, "settings_privacy_tile", accentColor = EmeraldSecondary, onClick = onOpenPrivacy)
+            ActionTile("গোপনীয়তা ও নিরাপত্তা নীতি", "স্থানীয় ডেটা, Firestore সীমা ও অফলাইন নোট", Icons.Rounded.PrivacyTip, "settings_privacy_tile", accentColor = MaterialTheme.colorScheme.secondary, onClick = onOpenPrivacy)
         }
         item {
             OutlinedButton(

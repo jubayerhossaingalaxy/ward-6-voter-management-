@@ -1,0 +1,9 @@
+Capture ID: cap_eaefe061
+Printer: Virtual LAN TCP 80mm (WIFI_NETWORK)
+SHA-256: 4031C7FD1CBF92853767A3406022C70667D6E5C674E0DD0857BB4A4F33348498
+Expected Bytes: 61235 | Received Bytes: 61235
+Truncated: false | Corrupted: false
+Protocol: ZPL | Paper: 80mm | Raw: 61235 bytes
+Commands: 4 (4 supported, 0 unsupported)
+Decoded Rasters: 1 | Copies: 1 | Valid: true
+Render Metrics: 824x382 px, ink=4.92%, bbox=(7,7)-(816,374), clipped=false

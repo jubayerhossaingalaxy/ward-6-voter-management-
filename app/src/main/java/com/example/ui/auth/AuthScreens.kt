@@ -184,7 +184,7 @@ private fun OnboardingRow(icon: ImageVector, title: String, desc: String) {
             Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
         }
         Column(modifier = Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+            Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
             Text(desc, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
@@ -229,6 +229,7 @@ fun LoginScreen(
             Text(
                 text = "৬ নং ওয়ার্ড ভোটার অনুসন্ধান",
                 style = MaterialTheme.typography.headlineSmall,
+                color = MaterialTheme.colorScheme.onBackground,
                 fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center
             )
@@ -306,7 +307,7 @@ fun LoginScreen(
                 }
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    text = "কোনো Gmail, পাসওয়ার্ড, OTP বা আমন্ত্রণ কোড ছাড়াই কাল্পনিক নমুনা তথ্য দেখুন।",
+                    text = "কোনো Gmail, পাসওয়ার্ড, OTP বা আমন্ত্রণ কোড ছাড়াই বাস্তব স্থানীয় কাঠামো ও বৈশিষ্ট্য দেখুন।",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
@@ -377,7 +378,13 @@ fun AccountStatusScreen(
         Spacer(Modifier.height(16.dp))
         StatusBadge(label = badgeLabel, tone = tone)
         Spacer(Modifier.height(12.dp))
-        Text(titleBn, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+        Text(
+            titleBn,
+            style = MaterialTheme.typography.headlineSmall,
+            color = MaterialTheme.colorScheme.onBackground,
+            fontWeight = FontWeight.Bold,
+            textAlign = TextAlign.Center
+        )
         Spacer(Modifier.height(8.dp))
         Text(
             messageBn,

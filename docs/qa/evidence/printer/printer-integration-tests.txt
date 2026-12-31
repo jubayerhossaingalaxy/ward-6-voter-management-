@@ -1,0 +1,21 @@
+PRINTER INTEGRATION TESTS EVIDENCE — ৬ নং ওয়ার্ড ভোটার অনুসন্ধান
+Command: ./gradlew :app:testDebugUnitTest --console=plain
+
+Real Local Loopback TCP ServerSocket Integration Test:
+- PrinterTransportAndSecurityTest.networkTransport_endToEndLocalTcpServerReceivesExactEscPosPayload: PASS
+  * Binds java.net.ServerSocket(0, 1, 127.0.0.1)
+  * Connects via real NetworkPrinterTransport(context, allowLoopbackForTesting = true)
+  * Transfers 8,204 bytes (> 2x 4096B chunk size) ESC/POS header + payload
+  * Verifies exact byte-for-byte arrival on TCP server socket
+  * Rejects empty payload (INCOMPLETE_TRANSMISSION) and >16 MB payload (UNSUPPORTED_IMAGE)
+  * Verifies CONNECTED -> DISCONNECTED state transition
+- PrinterTransportAndSecurityTest.networkTransport_rejectsIppRawSocketAndUnreachablePort: PASS
+
+Queue & Coordinator Integration Tests (real UniversalPrinterManager + PrinterDriverFactory + Room in-memory DB + fake direct transports):
+- PrintQueueAndCoordinatorTest.queue_executesSequentiallyAndPreventsDuplicateActiveDocumentId: PASS (maxConcurrentWrites == 1)
+- PrintQueueAndCoordinatorTest.queue_autoRetriesTransientDeviceBusyAndSucceeds: PASS (writeCount == 2, recoverCount == 1)
+- PrintQueueAndCoordinatorTest.queue_doesNotAutoRetryPartialPrintToPreventDuplicatePaperWaste: PASS (writeCount == 1, recoverCount == 0)
+- PrintQueueAndCoordinatorTest.labelDriver_respectsCopiesCount: PASS (copies == 3 -> writeCount == 3)
+- PrintQueueAndCoordinatorTest.discoveryEngine_isolatesCrashingTransportAndDeduplicatesResults: PASS
+
+Hardware-dependent integration tests (real BT Classic RFCOMM, real BLE GATT, real USB OTG bulkTransfer, real LAN Wi-Fi printer): BLOCKED (no physical hardware or emulator in container).

@@ -1,0 +1,43 @@
+# Virtual Printer — Transport, TCP Server, Queue & Security Results
+
+## Bluetooth Mock (`VirtualBluetoothTransport` — Classic & BLE)
+- Adapter unavailable -> `PRINTER_NOT_FOUND`: PASS
+- Adapter disabled -> `BLUETOOTH_DISABLED`: PASS
+- Permission denied -> `PERMISSION_DENIED`: PASS
+- Discovery & paired device metadata: PASS
+- Connect / write / exact byte count & SHA-256 verification: PASS
+- Disconnect -> subsequent write fails with `PRINTER_DISCONNECTED`: PASS
+- BLE MTU chunk framing (`8B` test MTU -> logged GATT chunks): PASS
+- Physical RFCOMM/GATT radio behavior: PHYSICAL HARDWARE UNVERIFIED / BLOCKED
+
+## USB OTG Mock (`VirtualUsbTransport`)
+- USB host unavailable -> `PRINTER_NOT_FOUND`: PASS
+- Permission denied -> `PERMISSION_DENIED`: PASS
+- Non-printer USB class (`0x08` Mass Storage) rejected -> `UNSUPPORTED_PROTOCOL`: PASS
+- Normal interface claim & bulk-OUT write: PASS
+- Zero-byte write injection -> `INCOMPLETE_TRANSMISSION`: PASS
+- USB detach mid-job -> `PRINTER_DISCONNECTED`: PASS
+- Reconnect/recovery after detach -> `PASS`
+- Physical USB OTG enumeration/bulkTransfer: PHYSICAL HARDWARE UNVERIFIED / BLOCKED
+
+## Local Virtual TCP Server (`LocalVirtualTcpPrinterServer` on `127.0.0.1` ephemeral port)
+- Real `NetworkPrinterTransport(allowLoopbackForTesting = true)` -> `ServerSocket` byte-for-byte SHA-256 match: LOCAL TCP TEST PASS
+- 3 concurrent real loopback sockets -> 3/3 unique SHA-256 payloads captured intact: LOCAL TCP TEST PASS
+- Simulated mid-stream disconnect after 8 bytes -> truncated payload flagged invalid: LOCAL TCP TEST PASS
+- Connection refused after `server.stop()` -> `PRINTER_NOT_FOUND`: LOCAL TCP TEST PASS
+- Port strictly bound to `127.0.0.1` (never `0.0.0.0`): VERIFIED
+
+## Queue & Failure Injection (`PrintJobCoordinator` + `FailureInjectionConfig`)
+- Pause queue holds job in `QUEUED` until resumed -> `COMPLETED`: PASS
+- Explicit `retryJob(jobId)` after clearing failure -> `COMPLETED`: PASS
+- Transient `BUSY` (`failAttemptCount = 1`) auto-recovers on retry -> `COMPLETED`: PASS
+- `PARTIAL_WRITE` fails with `PARTIAL_PRINT` and does NOT auto-retry (exact capture count = +1): PASS
+- `CORRUPTED_PAYLOAD` bit-flip detected and flagged `corrupted = true`: PASS
+- `OVERSIZED_PAYLOAD` rejected with `UNSUPPORTED_IMAGE`: PASS
+- `OFFLINE` / `BUSY` / `CONNECTION_TIMEOUT` / `PERMISSION_DENIED` / `UNSUPPORTED_PROTOCOL`: ALL PASS
+
+## Security & Debug/Release Isolation
+- Production `NetworkAddressValidator(allowLoopbackForTesting = false)` rejects `127.0.0.1:9100`, `8.8.8.8:9100`, CRLF injection `192.168.1.50\r\n`, and non-printer port `22`: PASS
+- `app/src/release/java/com/example/printer/virtual/VirtualPrinterEntryPoint.kt` is a pure no-op (`isAvailable = false`)
+- Release grep across `app/src/main/` and `app/src/release/` confirms **0** occurrences of `ServerSocket`, `VirtualBluetoothTransport`, `VirtualUsbTransport`, `FailureInjection`, `VirtualPrinterDebugScreen`, or any parser
+- `:app:compileReleaseKotlin`: BUILD SUCCESSFUL in 10s

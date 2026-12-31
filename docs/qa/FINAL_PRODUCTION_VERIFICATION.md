@@ -97,3 +97,53 @@
 - `app/build/test-results/testDebugUnitTest/TEST-*.xml` (109/109 passed across 21 suites)
 - `docs/qa/EXECUTION_PROGRESS.md`
 - `app/proguard-rules.pro`
+
+---
+
+## Session 5 Addendum — Feature / Screen / Data Inventory & Real-Data Demo Verification (2026-12-31)
+
+| Area | Status | Notes / File Path |
+|---|---|---|
+| Dark-Mode Black Text Visibility Fix | IMPLEMENTED & VERIFIED (JVM) | `ui/theme/Theme.kt`, `ui/auth/AuthScreens.kt`, `ui/components/DesignSystem.kt`, `ThemeVisibilityAndContrastTest.kt` |
+| Light/Dark System Bar Icon Sync | IMPLEMENTED (Device Check BLOCKED) | `ui/theme/Theme.kt` (`WindowCompat.getInsetsController`) |
+| Single Clean Launch Flow (No Duplicate Onboarding) | IMPLEMENTED & VERIFIED (JVM) | `ui/AppRoot.kt` (`SignedOut` -> `LoginScreen` directly) |
+| Zero-Fake-Data Real Room DB Demo Mode | IMPLEMENTED & VERIFIED (JVM) | `data/demo/DemoDataSource.kt`, `data/demo/DemoRepository.kt`, `ui/demo/DemoViewModel.kt`, `MainActivity.kt` |
+| Demo PII Privacy Masking & RBAC Isolation | IMPLEMENTED & VERIFIED (JVM) | `DemoRecordSummary`, `SessionGuard`, `GuestDemoModeTest.kt` |
+| Full 12-Module Demo UI Coverage | IMPLEMENTED & VERIFIED (JVM) | `ui/demo/DemoWorkspace.kt`, `DemoTabScreens.kt`, `DemoExtendedScreens.kt` |
+| Theme-Aware Accent Tints (Dashboard/Admin/Settings) | IMPLEMENTED & VERIFIED (JVM) | `DashboardScreen.kt`, `AdminScreens.kt`, `SettingsScreens.kt` |
+| Build & Tests | PASS | `compile_applet` PASS, `:app:compileReleaseKotlin` PASS, `109/109` tests (22 classes) PASS, `:app:lintDebug` `0 errors, 47 warnings` |
+| Visual Device Screenshots / Real Printer / Release Keystore | BLOCKED | Cloud container has no emulator, `adb`, physical printer, or upload keystore |
+
+
+---
+
+## Session 6 — Android Printer System Deep Audit, Gap Fixes & Hardening (2026-12-31)
+
+- **Audit Scope:** All 27 printer Kotlin source files, `AndroidManifest.xml`, `res/xml/file_paths.xml`, `DocumentGenerator.kt`, and 5 printer test suites (`docs/qa/PRINTER_DEEP_AUDIT.md`).
+- **Gaps Identified & Fixed:** 32 gaps catalogued (`PRN-01`–`PRN-32`), including 7 CRITICAL fixes:
+  1. `res/xml/file_paths.xml` missing `universal_print_pdf/` (prevented `FileProvider` crash on manufacturer share).
+  2. `NetworkPrinterTransport.kt` SSRF/IPv4/port/CRLF validation + real NSD resolution (`registerServiceInfoCallback` / `resolveService`) + 16 MB cap + IPP raw-write block.
+  3. `UsbPrinterTransport.kt` `FLAG_MUTABLE` `PendingIntent` on Android 12+, `BroadcastReceiver` registration/detach cleanup, `FEATURE_USB_HOST`, `break@outer`, and `sent == 0` infinite-loop guard.
+  4. `BluetoothBleTransport.kt` MTU negotiation + clamped packet size + real `onCharacteristicWrite()` ACK sync.
+  5. `BluetoothClassicTransport.kt` Mutex/`@Volatile`, socket close on timeout, accurate error classification.
+  6. `UniversalPrintHubViewModel.kt` RBAC enforced on ALL mutating printer methods + manual RFC1918 LAN dialog + Rename/Set-Default profile UI + copies selector + queue cleanup.
+  7. `PrintJobCoordinator.kt` Mutex sequential execution, duplicate active doc guard, `RETRY_PENDING` + safe transient retry (never auto-retries `PARTIAL_PRINT`), bounded queue (100 items), cancellation checks.
+- **Additional Fixes:** `AndroidManifest.xml` `<queries>` block for manufacturer print apps, API 33 `PackageInfoFlags`, `UniversalPrintRenderer` Bengali ZWJ/ZWNJ-safe control sanitizer + line-boundary PDF pagination + bitmap recycling + `inSampleSize` downsampling + `PrinterProtocolValidator`, `ManufacturerShareDriver` package allowlist, `PrinterProfileRepository` MAC/IP redaction + `renameProfile()`.
+- **Verified Results:**
+  - `compile_applet`: **PASS**
+  - `./gradlew :app:compileReleaseKotlin --console=plain`: **PASS**
+  - `./gradlew :app:testDebugUnitTest --console=plain`: **`CLASSES=25 TESTS=129 FAIL=0 ERR=0 SKIP=0`** (31 printer tests = 11 existing + 20 new)
+  - `./gradlew :app:lintDebug --console=plain`: **`0 errors, 47 warnings`** (`docs/qa/evidence/lint-results-debug.txt`)
+  - Evidence saved under `docs/qa/evidence/printer/` (unit, integration, protocol, security, compatibility matrix, hardware results, Bengali rendering results).
+- **Physical Hardware Status:** **BLOCKED** (no physical BT/BLE/USB/Wi-Fi/ESC-POS/TSPL/ZPL/CPCL printers, emulator, or ADB in container).
+
+
+---
+
+## Addendum — Virtual Printer System (2026-12-31)
+- **Debug Compilation (`compile_applet`)**: PASS
+- **Release Kotlin Compilation (`:app:compileReleaseKotlin`)**: PASS (zero debug virtual printer symbols in `src/main` or `src/release`)
+- **Automated Test Suite (`:app:testDebugUnitTest`)**: **`CLASSES=29 TESTS=152 FAIL=0 ERR=0 SKIP=0`** (includes 23 new Virtual Printer System tests)
+- **Virtual Scenarios A–J**: Scenarios A–H & J PASS (real `127.0.0.1` loopback TCP + Robolectric `NATIVE` HarfBuzz Bengali previews); Scenario I PDF pass-through PASS (on-device `PdfDocument` / OS Print Spooler remains BLOCKED).
+- **Physical Hardware Status**: **UNVERIFIED / BLOCKED** (no physical printers or Android emulator available).
+- **Report**: `docs/qa/PRINTER_VIRTUAL_TEST_REPORT.md`

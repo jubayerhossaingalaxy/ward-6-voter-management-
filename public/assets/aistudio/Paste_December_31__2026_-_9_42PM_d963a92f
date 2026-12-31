@@ -1,0 +1,1560 @@
+# ANDROID APPLICATION — COMPLETE VIRTUAL PRINTER SYSTEM
+## MASTER PROMPT: DEEP AUDIT + GAP ANALYSIS + IMPLEMENTATION + VIRTUAL HARDWARE SIMULATION + AUTOMATED TESTING + VERIFICATION
+
+**PROJECT:** Existing Android Application  
+**PRIMARY OBJECTIVE:** Build a Complete, Reliable, Secure and Production-Quality Virtual Printer System without requiring any physical printer.
+
+**HARDWARE CONSTRAINT:** I DO NOT OWN ANY PHYSICAL PRINTER.
+
+I do not have:
+- Thermal Receipt Printer
+- Bluetooth Printer
+- USB OTG Printer
+- Wi-Fi/LAN Printer
+- Label Printer
+- Zebra Printer
+- Any Other Physical Printer
+
+Therefore, you MUST implement a complete software-based Virtual Printer Environment and use it to audit, develop, simulate, test and verify the application's entire printing pipeline.
+
+Do not stop because physical printer hardware is unavailable.
+
+Use Virtual Printers, Fake Hardware Adapters, Mock Transports, Local TCP Servers, Protocol Parsers, PDF Rendering, Automated Test Fixtures and Failure Injection to verify everything that can legitimately be tested without physical hardware.
+
+**IMPORTANT: Do not confuse simulated hardware verification with real physical hardware verification. Always report both separately.**
+
+---
+
+# PART 1 — MISSION AND EXECUTION RULES
+
+## 1. Primary Mission
+
+Your responsibility is to inspect the existing Android project and turn its incomplete printing functionality into a fully implemented and thoroughly tested Virtual Printer-compatible printing system.
+
+Start by auditing the existing source code.
+
+Do not immediately rewrite existing code.
+
+First identify:
+
+- What is already implemented.
+- What is partially implemented.
+- What is missing.
+- What is broken.
+- What is duplicated.
+- What is insecure.
+- What is incompatible.
+- What is not tested.
+- What cannot be verified without physical hardware.
+
+Then implement every fixable issue.
+
+The goal is not simply to create a Virtual Printer demo.
+
+The goal is to verify the actual printing implementation used by the application through a realistic, deterministic software-based testing environment.
+
+## 2. Existing Project Preservation
+
+Preserve the existing Android application.
+
+Do not unnecessarily change:
+
+- Existing application architecture.
+- Existing UI/UX.
+- Existing business logic.
+- Existing database schema.
+- Existing Room entities.
+- Existing database migrations.
+- Existing authentication.
+- Existing five-role authorization system.
+- Existing voter and administrative data handling.
+- Existing PDF functionality.
+- Existing Firebase configuration.
+- Existing release signing configuration.
+- Existing application functionality.
+
+Do not introduce unnecessary technologies or dependencies.
+
+Use the existing project's established architecture, Kotlin version, Gradle configuration, dependency versions and testing framework wherever practical.
+
+Do not introduce an additional programming language or external runtime solely to build the Virtual Printer.
+
+Do not rewrite a working module without a demonstrated technical reason.
+
+## 3. Mandatory Development Workflow
+
+Follow this exact workflow for every logical implementation unit:
+
+DISCOVER
+→ INSPECT
+→ BASELINE CAPTURE
+→ FIND GAP
+→ IDENTIFY ROOT CAUSE
+→ PLAN FIX
+→ IMPLEMENT
+→ FORMAT
+→ LINT
+→ BUILD
+→ UNIT TEST
+→ INTEGRATION TEST
+→ SECURITY TEST
+→ REGRESSION TEST
+→ RUNTIME VERIFICATION
+→ SAVE EVIDENCE
+→ UPDATE DOCUMENTATION
+→ NEXT UNIT
+
+Rules:
+
+- Work on one logical implementation unit at a time.
+- Do not move forward when the current unit has unresolved failures.
+- Never weaken an assertion to make a test pass.
+- Never disable existing tests.
+- Never hide errors.
+- Never create fake successful test results.
+- Never claim functionality exists merely because a class or interface exists.
+- Never replace a real implementation with a mock and then claim the real implementation was tested.
+- Preserve user changes.
+- Do not perform destructive Git operations.
+- Do not commit, push or merge without authorization.
+
+---
+
+# PART 2 — COMPLETE PRINTER SOURCE CODE AUDIT
+
+## 4. Inspect the Entire Existing Printing Implementation
+
+Search the entire repository for all printing-related implementations.
+
+Inspect:
+
+- Printer-related Kotlin files.
+- Java files, if any.
+- Interfaces.
+- Abstract classes.
+- Printer managers.
+- Connection managers.
+- Discovery managers.
+- Protocol encoders.
+- Protocol decoders.
+- Printer capability definitions.
+- Print queues.
+- Print job workers.
+- PDF generators.
+- PrintDocumentAdapter implementations.
+- Android PrintManager integration.
+- Bluetooth implementation.
+- USB implementation.
+- Wi-Fi/LAN implementation.
+- UI screens.
+- Compose components.
+- ViewModels.
+- Repositories.
+- Data models.
+- Dependency injection.
+- AndroidManifest.xml.
+- Gradle dependencies.
+- ProGuard/R8 rules.
+- Existing test fixtures.
+- Unit tests.
+- Integration tests.
+
+For every relevant class and function, determine whether it is:
+
+- FULLY IMPLEMENTED
+- PARTIALLY IMPLEMENTED
+- MISSING
+- BROKEN
+- DUPLICATED
+- NOT TESTED
+- UNVERIFIED
+
+Do not infer completion from filenames, comments, TODOs or function names.
+
+Trace the actual execution path from the application's Print button to the final output.
+
+Identify every missing connection between:
+
+1. UI.
+2. ViewModel.
+3. Repository.
+4. Print Job Manager.
+5. Document Renderer.
+6. Protocol Encoder.
+7. Transport Layer.
+8. Virtual Printer.
+9. Print Output Capture.
+10. Error Handling.
+
+Create a baseline audit report before modifying anything.
+
+---
+
+# PART 3 — COMPLETE VIRTUAL PRINTER ARCHITECTURE
+
+## 5. Build a Real Virtual Printer Testing Environment
+
+Implement a dedicated Virtual Printer environment that works with the application's actual printing code.
+
+The virtual environment must not be a disconnected demonstration.
+
+It must receive the actual print jobs and data generated by the application's production printing pipeline.
+
+Use the following architecture as a logical reference. Adapt it to the existing project rather than blindly duplicating existing components.
+
+### Core Components
+
+Implement or improve these components as needed:
+
+- PrinterManager
+- PrinterDiscoveryManager
+- PrinterConnectionManager
+- PrinterProtocolManager
+- PrinterCapabilityManager
+- PrintJobManager
+- PrintQueueManager
+- PrintDocumentRenderer
+- PrintPreviewManager
+- PrintOutputCapture
+- VirtualPrinterRegistry
+- VirtualPrinterSession
+- VirtualPrinterDevice
+- VirtualPrinterStatusMonitor
+- PrinterErrorHandler
+- VirtualPrinterTestController
+
+### Virtual Printer Implementations
+
+Create separate virtual implementations for:
+
+1. Virtual ESC/POS Receipt Printer.
+2. Virtual TSPL Label Printer.
+3. Virtual ZPL Label Printer.
+4. Virtual CPCL Mobile Printer.
+5. Virtual Bluetooth Printer Transport.
+6. Virtual USB Printer Transport.
+7. Virtual Wi-Fi/LAN Network Printer.
+8. Virtual Android System Print Destination.
+
+Each virtual device must have:
+
+- Unique Virtual Device ID.
+- Device Name.
+- Connection Type.
+- Supported Protocol.
+- Supported Paper Sizes.
+- Supported Capabilities.
+- Connection State.
+- Printer State.
+- Received Data.
+- Print Job History.
+- Error State.
+- Test Configuration.
+
+The virtual environment must be deterministic and reproducible.
+
+---
+
+# PART 4 — FOUR PRINTER PROTOCOLS
+
+## 6. ESC/POS Virtual Printer
+
+Implement a Virtual ESC/POS Printer that can receive and interpret the commands generated by the actual ESC/POS encoder.
+
+Audit and test:
+
+### Command Generation
+
+- Initialize Printer.
+- Text Printing.
+- Alignment.
+- Bold.
+- Underline.
+- Font Size.
+- Character Spacing.
+- Line Spacing.
+- Paper Feed.
+- Paper Cut.
+- Bitmap Printing.
+- Raster Image Printing.
+- Barcode Commands.
+- QR Code Commands.
+- Cash Drawer Commands where supported.
+- Status Commands where supported.
+
+### Byte-Level Verification
+
+Test:
+
+- Exact Command Bytes.
+- Command Ordering.
+- Byte Sequence.
+- Parameter Values.
+- Character Encoding.
+- Payload Length.
+- Invalid Commands.
+- Malformed Payloads.
+- Truncated Payloads.
+- Oversized Payloads.
+
+Create version-controlled Golden Test Fixtures.
+
+Compare actual generated bytes with independently specified expected bytes.
+
+Do not generate the expected fixture from the same encoder being tested.
+
+### ESC/POS Virtual Output
+
+The Virtual ESC/POS Printer should:
+
+- Receive raw command bytes.
+- Parse supported command sequences.
+- Maintain a simulated printer state.
+- Render supported text and image commands.
+- Simulate paper feed.
+- Simulate line breaks.
+- Simulate alignment.
+- Simulate paper width.
+- Simulate cutting.
+- Capture the final virtual receipt.
+
+Support configurable paper widths such as:
+
+- 58 mm.
+- 80 mm.
+- Custom pixel width.
+
+Clearly identify unsupported commands.
+
+Do not silently ignore unsupported commands.
+
+---
+
+## 7. TSPL Virtual Printer
+
+Implement a TSPL virtual command processor.
+
+Audit and verify:
+
+- SIZE.
+- GAP.
+- OFFSET.
+- DENSITY.
+- SPEED.
+- DIRECTION.
+- CLS.
+- TEXT.
+- BARCODE.
+- QRCODE.
+- BITMAP.
+- PRINT.
+- SET.
+- Supported label configuration commands.
+
+Verify:
+
+- Label dimensions.
+- Command syntax.
+- Positioning.
+- Font selection.
+- Text boundaries.
+- Barcode positioning.
+- QR positioning.
+- Print quantity.
+- Image data.
+- Invalid input.
+- Missing commands.
+- Incorrect dimensions.
+
+Build a Virtual Label Preview.
+
+The preview must display the actual supported commands processed by the virtual device.
+
+---
+
+## 8. ZPL Virtual Printer
+
+Implement a ZPL virtual command processor.
+
+Audit and verify:
+
+- ^XA.
+- ^XZ.
+- ^FO.
+- ^FT.
+- ^FD.
+- ^FS.
+- ^PW.
+- ^LL.
+- ^A.
+- ^BC.
+- ^BQN.
+- ^GF.
+- Relevant supported label commands.
+
+Verify:
+
+- Label dimensions.
+- Field position.
+- Text formatting.
+- Barcode generation.
+- QR Code generation.
+- Raster data.
+- Print quantity.
+- International text handling.
+- Invalid commands.
+- Malformed data.
+
+Build a Virtual ZPL Label Preview.
+
+Do not claim full ZPL language compatibility unless the actual implementation covers the required command set.
+
+---
+
+## 9. CPCL Virtual Printer
+
+Implement a CPCL virtual command processor.
+
+Audit and verify:
+
+- Page Dimensions.
+- Label Dimensions.
+- Text Commands.
+- Barcode Commands.
+- QR Commands where supported.
+- Bitmap Commands.
+- Print Quantity.
+- Positioning.
+- Formatting.
+- Command Validation.
+- Invalid Payloads.
+
+Build a Virtual CPCL Label Preview.
+
+Use independent Golden Test Fixtures and compare expected and actual command output.
+
+---
+
+# PART 5 — BENGALI PRINTING AND RASTER RENDERING
+
+## 10. Bengali Text Rendering
+
+This is one of the highest-priority requirements.
+
+A major portion of the application's output may contain Bengali names, addresses, administrative information and other Bengali text.
+
+Do not assume all thermal printers support Bengali Unicode directly.
+
+The application must use an appropriate rendering strategy based on the target printer's verified capabilities.
+
+Implement and test a reliable Bengali Raster Printing Pipeline.
+
+### Test Bengali Content
+
+Include:
+
+- বাংলা
+- বাংলাদেশ
+- নির্বাচনী এলাকা
+- প্রার্থীর নাম
+- ভোটার তথ্য
+- প্রশাসনিক তথ্য
+- বাংলা সংখ্যা
+- English + Bengali mixed content.
+- Long paragraphs.
+- Tables.
+- Names containing যুক্তাক্ষর.
+- কার চিহ্ন।
+- রেফ।
+- র-ফলা।
+- য-ফলা।
+- হসন্ত।
+- Unicode symbols.
+
+### Rendering Requirements
+
+Verify:
+
+- Correct Bengali shaping.
+- Font availability.
+- Font fallback.
+- Line height.
+- Text wrapping.
+- Alignment.
+- Character spacing.
+- Glyph positioning.
+- Clipping.
+- Overlapping.
+- Rasterization.
+- Image scaling.
+- Memory usage.
+
+Use the application's actual font and document-rendering pipeline.
+
+Where appropriate, render Bengali text into a bitmap using Android's text rendering facilities, then encode the bitmap into the relevant protocol's raster image format.
+
+Do not claim that direct Unicode printing works on every printer.
+
+### Golden Image Testing
+
+Create independently maintained reference images.
+
+Test actual generated rendering against those references.
+
+Use:
+
+- Pixel Difference.
+- Structural Similarity where an appropriate implementation is available.
+- Image Dimension Checks.
+- Bounding Box Checks.
+- Text Clipping Checks.
+- Alignment Checks.
+
+Avoid unstable exact pixel assertions when rendering is legitimately affected by platform/font differences.
+
+Document acceptable tolerances.
+
+Save failing images and comparison images.
+
+---
+
+# PART 6 — VIRTUAL CONNECTIONS AND TRANSPORTS
+
+## 11. Bluetooth Virtual Transport
+
+I do not have a Bluetooth printer.
+
+Therefore, create a Fake Bluetooth Adapter and Virtual Bluetooth Printer Transport.
+
+Test:
+
+- Bluetooth Adapter Unavailable.
+- Bluetooth Disabled.
+- Permission Granted.
+- Permission Denied.
+- Device Discovery Result.
+- Paired Device Handling.
+- Connection Success.
+- Connection Failure.
+- Timeout.
+- Disconnect.
+- Reconnect.
+- Partial Data Write.
+- Failed Data Write.
+- Cancellation.
+- Resource Cleanup.
+
+Use a clean transport abstraction.
+
+Production Bluetooth implementation and fake Bluetooth implementation must remain distinguishable.
+
+Test the application's connection and error-handling logic using the fake transport.
+
+Where real Android Bluetooth platform APIs require instrumentation or actual radios, classify that verification separately.
+
+Do not claim that a fake adapter verifies actual Bluetooth hardware compatibility.
+
+Bluetooth Classic RFCOMM/SPP and BLE are different technologies.
+
+Support them only where technically appropriate.
+
+---
+
+## 12. USB Virtual Transport
+
+I do not have a USB OTG printer.
+
+Create a Fake USB Device and Virtual USB Transport.
+
+Test:
+
+- USB Host Unavailable.
+- Device Discovery.
+- Vendor ID.
+- Product ID.
+- Device Interface.
+- Endpoint Discovery.
+- Permission Grant.
+- Permission Denied.
+- Bulk Transfer.
+- Partial Transfer.
+- Timeout.
+- Device Detachment.
+- Connection Failure.
+- Recovery.
+- Resource Cleanup.
+
+Verify that only appropriate USB devices are treated as printers.
+
+Do not assume every USB device supports printer communication.
+
+Use a clean adapter abstraction that allows the actual production USB implementation to be tested independently of the mock.
+
+Do not claim real USB OTG hardware compatibility based on fake-device tests.
+
+---
+
+## 13. Wi-Fi/LAN Virtual Network Printer
+
+For network printing, use a real local software-based TCP test server.
+
+This is possible without purchasing a printer.
+
+Implement a Local Virtual Network Printer Server.
+
+Where supported, use localhost or loopback.
+
+Do not require access to an external printer or public network.
+
+Test:
+
+- Server Start.
+- Server Stop.
+- Client Connection.
+- Connection Refusal.
+- Socket Timeout.
+- TCP Transmission.
+- Partial Read.
+- Partial Write.
+- Large Payload.
+- Socket Closure.
+- Connection Loss.
+- Retry.
+- Cancellation.
+- Multiple Jobs.
+- Concurrent Connection Handling.
+- Resource Cleanup.
+
+Support configurable simulated printer ports for testing.
+
+Do not assume that a particular TCP port proves a printer supports a particular protocol.
+
+Keep RAW TCP and IPP conceptually separate.
+
+If IPP functionality exists in the application, test it independently.
+
+### Real Socket Verification
+
+Unlike a mock-only transport, the local TCP implementation must use actual sockets and transfer the real data produced by the application.
+
+Save received bytes and transmission logs.
+
+Verify byte-for-byte consistency between the sender and receiver.
+
+---
+
+# PART 7 — ANDROID SYSTEM PRINTING
+
+## 14. Android PrintManager Integration
+
+Audit the application's Android System Printing integration.
+
+Verify:
+
+- PrintManager.
+- PrintDocumentAdapter.
+- PrintAttributes.
+- Page Size.
+- Orientation.
+- Margins.
+- Resolution.
+- Page Range.
+- PDF Generation.
+- Layout Callback.
+- Write Callback.
+- Cancellation.
+- Error Handling.
+- Document Lifecycle.
+
+Where the environment permits, execute the Android Print-to-PDF workflow.
+
+Use the generated PDF as a software-level output artifact.
+
+Test:
+
+- A4.
+- A5.
+- Letter.
+- Custom Supported Dimensions.
+- Portrait.
+- Landscape.
+- Multi-Page.
+- Empty Document.
+- Large Document.
+- Bengali Document.
+
+Do not confuse Android Print Framework verification with direct ESC/POS or label-printer protocol verification.
+
+---
+
+# PART 8 — PRINT JOB MANAGEMENT
+
+## 15. Complete Print Queue
+
+Implement or fix the actual Print Queue.
+
+The following states must be supported:
+
+- QUEUED
+- CONNECTING
+- PRINTING
+- COMPLETED
+- FAILED
+- CANCELLED
+- RETRY_PENDING
+
+Test legitimate transitions.
+
+Example successful flow:
+
+QUEUED → CONNECTING → PRINTING → COMPLETED
+
+Example failed flow:
+
+QUEUED → CONNECTING → FAILED
+
+Example retry:
+
+FAILED → RETRY_PENDING → CONNECTING → PRINTING → COMPLETED
+
+Example cancellation:
+
+QUEUED → CANCELLED
+
+Test:
+
+- Sequential Jobs.
+- Multiple Jobs.
+- Cancellation.
+- Retry.
+- Timeout.
+- Connection Failure.
+- Duplicate Submission.
+- Interrupted Transmission.
+- Application Backgrounding.
+- Process Recreation.
+- Queue Recovery.
+- Job History.
+- Failed Job Inspection.
+
+Prevent accidental duplicate submission.
+
+Do not claim exactly-once physical printing unless the target printer protocol and acknowledgement mechanism can actually guarantee it.
+
+Clearly distinguish data transmission success from completed physical printing.
+
+---
+
+# PART 9 — VIRTUAL PRINTER UI
+
+## 16. Developer-Only Virtual Printer Screen
+
+Implement a dedicated Virtual Printer screen for development and testing.
+
+Follow existing application UI/UX design standards.
+
+Do not unnecessarily expose development controls to regular production users.
+
+Use an appropriate debug-only or internal testing configuration.
+
+### Virtual Printer Dashboard
+
+Provide:
+
+- Virtual Printer List.
+- Selected Device.
+- Selected Protocol.
+- Selected Connection Type.
+- Connection Status.
+- Printer Status.
+- Paper Width.
+- Label Dimensions.
+- Supported Capabilities.
+
+### Controls
+
+Provide working controls for:
+
+- Add Virtual Printer.
+- Remove Virtual Printer.
+- Connect.
+- Disconnect.
+- Send Test Print.
+- Send Bengali Test Document.
+- Send Receipt.
+- Send Label.
+- Print PDF.
+- Start Queue.
+- Pause Queue where supported.
+- Cancel Job.
+- Retry Failed Job.
+- Inject Failure.
+- Clear Test Output.
+
+### Output Inspection
+
+Show:
+
+1. Generated Raw Bytes.
+2. Hexadecimal Representation.
+3. Parsed Protocol Commands.
+4. Received Payload.
+5. Rendered Receipt.
+6. Rendered Label.
+7. Print Queue History.
+8. Connection Logs.
+9. Error Details.
+10. Test Results.
+
+All important controls must perform real testing actions.
+
+Do not create decorative or nonfunctional buttons.
+
+---
+
+# PART 10 — PDF AND VISUAL PRINT OUTPUT
+
+## 17. Virtual Paper Rendering
+
+Implement a reliable rendering pipeline that produces viewable virtual paper output.
+
+Support:
+
+- Receipt Preview.
+- Label Preview.
+- A4 Preview.
+- A5 Preview.
+- Letter Preview.
+- Custom Thermal Paper Width.
+
+Verify:
+
+- Text.
+- Tables.
+- Headers.
+- Footers.
+- Logos.
+- Images.
+- Barcode.
+- QR Code.
+- Page Break.
+- Margins.
+- Alignment.
+- Font Scaling.
+- Long Documents.
+- Empty Documents.
+- Multi-Page Documents.
+- Large Documents.
+
+Use the same production document-rendering pipeline wherever possible.
+
+Do not build a separate test renderer that hides problems in the real implementation.
+
+Save actual output artifacts for regression tests.
+
+---
+
+# PART 11 — FAILURE INJECTION
+
+## 18. Simulate Realistic Hardware and Transport Failures
+
+The Virtual Printer must support controlled failure injection.
+
+Implement the following test scenarios:
+
+### Connection Failures
+
+- Printer Offline.
+- Printer Busy.
+- Connection Refused.
+- Connection Timeout.
+- Permission Denied.
+- Device Not Found.
+- Unsupported Protocol.
+
+### Transmission Failures
+
+- Zero Bytes Written.
+- Partial Write.
+- Partial Read.
+- Connection Closed Mid-Transmission.
+- Corrupted Payload.
+- Interrupted Transmission.
+- Oversized Payload.
+
+### Queue Failures
+
+- Queue Interrupted.
+- Job Cancellation.
+- Duplicate Job.
+- Retry Exhausted.
+- Job Timeout.
+- Worker Failure.
+
+### Rendering Failures
+
+- Missing Font.
+- Invalid Text.
+- Unsupported Unicode.
+- Corrupted Image.
+- Invalid Dimensions.
+- Excessive Image Size.
+- PDF Generation Error.
+
+### Application Lifecycle
+
+- Application Backgrounded.
+- Application Resumed.
+- Process Recreation.
+- Low-Memory Simulation.
+- Worker Cancellation.
+
+For each failure:
+
+1. Trigger the failure deliberately.
+2. Record the actual application response.
+3. Verify recovery behavior.
+4. Check for crashes.
+5. Check for memory leaks.
+6. Check for UI freezes.
+7. Save evidence.
+
+The application must fail safely and provide understandable error messages.
+
+---
+
+# PART 12 — SECURITY AUDIT
+
+## 19. Virtual Printer and Printing Security
+
+Perform a complete security review.
+
+Audit:
+
+- Untrusted Printer Data.
+- Malformed Protocol Commands.
+- Command Injection.
+- Invalid Payloads.
+- Oversized Documents.
+- Bitmap Allocation.
+- Image Decompression.
+- Network Input Validation.
+- Socket Resource Exhaustion.
+- Temporary File Handling.
+- Sensitive Document Exposure.
+- Print Job Retention.
+- Logging.
+- Permission Handling.
+- Debug Interface Exposure.
+
+The Virtual Printer must not create a production security vulnerability.
+
+Important:
+
+- Never expose an unrestricted debug TCP server in Release Builds.
+- Never accept arbitrary external connections for virtual testing.
+- Bind local test services appropriately.
+- Restrict developer-only controls.
+- Never store sensitive voter or administrative records in unrestricted test logs.
+- Use synthetic test data.
+- Keep real sensitive documents out of test fixtures.
+- Do not expose credentials or secrets.
+
+Verify that debug simulation code cannot be accidentally activated in production.
+
+---
+
+# PART 13 — PERFORMANCE AND STABILITY
+
+## 20. Performance Testing
+
+Test the complete printing pipeline under different workloads.
+
+Include:
+
+- Small Receipt.
+- Large Receipt.
+- 1,000 Records.
+- Multiple Pages.
+- Large Images.
+- Complex Bengali Text.
+- Long Tables.
+- Multiple Print Jobs.
+- Large Raster Output.
+- Slow Virtual Transport.
+- Interrupted Transport.
+- Repeated Printing.
+
+Measure:
+
+- Processing Time.
+- Rendering Time.
+- Memory Usage.
+- CPU Usage where measurable.
+- Main Thread Blocking.
+- Queue Latency.
+- Data Throughput.
+- Cancellation Latency.
+
+Ensure:
+
+- No unnecessary main-thread blocking.
+- No unbounded memory allocation.
+- Proper image decoding bounds.
+- Proper coroutine cancellation.
+- Proper resource cleanup.
+- No avoidable ANR risk.
+- No unnecessary duplicate rendering.
+
+Save reproducible performance results.
+
+Do not invent performance improvements without measured evidence.
+
+---
+
+# PART 14 — TEST AUTOMATION
+
+## 21. Preserve Existing Tests
+
+The existing project has previously reported:
+
+109/109 Unit and Robolectric tests passed.
+
+Preserve all existing tests and their original intent.
+
+Do not delete or weaken them.
+
+Run the complete existing test suite after Printer changes.
+
+## 22. New Virtual Printer Tests
+
+Create additional tests for:
+
+### Protocol Tests
+
+- ESC/POS Encoder.
+- ESC/POS Parser.
+- TSPL Encoder.
+- TSPL Parser.
+- ZPL Encoder.
+- ZPL Parser.
+- CPCL Encoder.
+- CPCL Parser.
+
+### Rendering Tests
+
+- Bengali Rendering.
+- Mixed-Language Rendering.
+- Receipt Layout.
+- Label Layout.
+- PDF Rendering.
+- Barcode Rendering.
+- QR Rendering.
+- Raster Encoding.
+
+### Transport Tests
+
+- Fake Bluetooth.
+- Fake USB.
+- Local TCP Server.
+- Connection Manager.
+- Partial Transfer.
+- Timeout.
+- Cancellation.
+- Retry.
+
+### Queue Tests
+
+- State Transitions.
+- Duplicate Submission.
+- Job Cancellation.
+- Retry.
+- Recovery.
+- Concurrent Job Requests.
+
+### Security Tests
+
+- Invalid Input.
+- Malformed Commands.
+- Oversized Payload.
+- Invalid Network Data.
+- Unauthorized Access to Test Controls.
+- Debug/Release Isolation.
+
+### UI Tests
+
+- Dashboard.
+- Printer Selection.
+- Connection States.
+- Print Preview.
+- Error Dialog.
+- Queue Status.
+- Cancellation.
+- Retry.
+
+Use Unit Tests for deterministic logic and Robolectric or Instrumentation Tests when framework behavior requires it.
+
+Use Test Doubles only at explicit boundaries.
+
+Test the real implementation behind each boundary.
+
+---
+
+# PART 15 — INDEPENDENT TEST FIXTURES
+
+## 23. Golden Test Data
+
+Create independent fixtures for each protocol.
+
+Store fixtures in suitable test-resource directories.
+
+Examples:
+
+- escpos-basic-receipt.bin
+- escpos-bengali-raster.bin
+- escpos-58mm-receipt.bin
+- escpos-80mm-receipt.bin
+- tspl-basic-label.txt
+- zpl-basic-label.txt
+- cpcl-basic-label.txt
+- printer-test-bengali.png
+- printer-reference-receipt.png
+- printer-reference-label.png
+- virtual-printer-test-document.pdf
+
+These are illustrative filenames. Follow existing project conventions and avoid duplicate fixtures.
+
+Fixtures must contain synthetic information.
+
+Verify their integrity and expected behavior.
+
+Do not produce expected bytes by calling the same production implementation that is being tested.
+
+Where visual comparisons are affected by platform rendering, define and document appropriate tolerances.
+
+---
+
+# PART 16 — DEBUG AND RELEASE ISOLATION
+
+## 24. Safe Test Environment Separation
+
+Keep the Virtual Printer test environment isolated from the production printing environment.
+
+Use the project's existing build variants and source sets where practical.
+
+The following must NOT accidentally enter the production configuration:
+
+- Debug-only printer dashboard.
+- Failure injection controls.
+- Fake Bluetooth devices.
+- Fake USB devices.
+- Virtual test servers.
+- Test-only protocol behavior.
+- Synthetic test data.
+- Debug-only logging.
+- Unrestricted network test endpoints.
+
+Verify:
+
+1. Debug build includes the required test capabilities.
+2. Release build does not expose developer-only controls.
+3. Release R8 minification does not break production printing classes.
+4. Production printing logic remains usable.
+5. No unnecessary debug dependencies are included in the release runtime.
+
+Do not change release signing configurations.
+
+---
+
+# PART 17 — LOCAL TEST EXECUTION
+
+## 25. Execute Tests in the Available Environment
+
+Before testing:
+
+- Inspect available JDK.
+- Inspect Gradle version.
+- Inspect Android SDK.
+- Inspect installed SDK Platforms.
+- Inspect installed Build Tools.
+- Inspect emulator availability.
+- Inspect Node dependencies only if actually required.
+- Inspect test task names.
+- Inspect current branch.
+- Inspect Git status.
+
+Use only the tools and SDKs available in the environment.
+
+Do not claim an emulator test was run if no emulator exists.
+
+Do not invent a successful command result.
+
+Execute all relevant available commands.
+
+Examples, after confirming the actual Gradle task names:
+
+- Debug compilation.
+- Release Kotlin compilation.
+- Release R8 minification.
+- Unit tests.
+- Robolectric tests.
+- Instrumentation tests when an emulator is available.
+- Lint.
+- Virtual Printer integration tests.
+- Local TCP transport tests.
+
+Use the project's actual Gradle task names rather than assuming every example task exists.
+
+---
+
+# PART 18 — ACCEPTANCE TESTS
+
+## 26. End-to-End Virtual Printing Scenarios
+
+The final system must pass realistic end-to-end software tests.
+
+### Scenario A: Bengali Thermal Receipt
+
+1. Open the application's printing workflow.
+2. Select the Virtual ESC/POS Printer.
+3. Select 58 mm paper.
+4. Create a receipt with Bengali test data.
+5. Generate the actual production print job.
+6. Send it through the actual ESC/POS encoder.
+7. Transfer it to the Virtual Printer.
+8. Parse the received bytes.
+9. Render the receipt.
+10. Verify Bengali shaping and layout.
+11. Capture the raw bytes.
+12. Save the output image and logs.
+
+### Scenario B: 80 mm Bengali Receipt
+
+Repeat the complete pipeline using 80 mm paper.
+
+Verify wrapping, alignment, image dimensions and output consistency.
+
+### Scenario C: TSPL Label
+
+1. Select Virtual TSPL Printer.
+2. Configure label dimensions.
+3. Generate a label.
+4. Encode actual TSPL commands.
+5. Send to virtual transport.
+6. Parse commands.
+7. Render label.
+8. Verify output.
+
+### Scenario D: ZPL Label
+
+Repeat the complete process using the ZPL encoder and virtual ZPL processor.
+
+### Scenario E: CPCL Label
+
+Repeat the complete process using the CPCL encoder and virtual CPCL processor.
+
+### Scenario F: Local TCP Printing
+
+1. Start Local Virtual Network Printer.
+2. Connect through a real local TCP socket.
+3. Send the actual protocol data.
+4. Capture received bytes.
+5. Compare sender and receiver payloads.
+6. Validate protocol output.
+7. Stop the server.
+8. Verify resource cleanup.
+
+### Scenario G: Connection Failure
+
+1. Start a print job.
+2. Inject connection refusal.
+3. Verify error handling.
+4. Verify retry behavior.
+5. Recover connection.
+6. Retry the job.
+7. Verify final job state.
+
+### Scenario H: Interrupted Transmission
+
+1. Start a large print job.
+2. Simulate partial transmission.
+3. Disconnect the virtual transport.
+4. Check application recovery.
+5. Verify the job is not falsely marked COMPLETED.
+6. Verify correct retry or failure behavior.
+
+### Scenario I: Print-to-PDF
+
+1. Generate a Bengali document.
+2. Invoke the available Android Print Framework workflow.
+3. Produce a PDF output.
+4. Validate file integrity.
+5. Verify page layout.
+6. Capture the result.
+
+### Scenario J: Large Data
+
+1. Generate a document containing 1,000 or more synthetic records.
+2. Run the actual rendering pipeline.
+3. Send the result to the Virtual Printer.
+4. Measure processing time and memory consumption.
+5. Verify output completeness.
+6. Check for crashes and excessive allocations.
+
+Do not skip any scenario because physical hardware is unavailable.
+
+---
+
+# PART 19 — FINAL DOCUMENTATION
+
+## 27. Create a Complete Virtual Printer Audit Report
+
+Create:
+
+docs/qa/PRINTER_VIRTUAL_TEST_REPORT.md
+
+Also create or update:
+
+docs/qa/PRINTER_DEEP_AUDIT.md
+
+docs/qa/FINAL_PRODUCTION_VERIFICATION.md
+
+docs/qa/EXECUTION_PROGRESS.md
+
+Store evidence under:
+
+docs/qa/evidence/printer/virtual/
+
+Suggested evidence files:
+
+- audit-baseline.md
+- protocol-test-results.txt
+- escpos-test-results.txt
+- tspl-test-results.txt
+- zpl-test-results.txt
+- cpcl-test-results.txt
+- bluetooth-mock-results.txt
+- usb-mock-results.txt
+- local-tcp-test-results.txt
+- print-queue-test-results.txt
+- printer-security-test-results.txt
+- bengali-rendering-results.md
+- pdf-rendering-results.md
+- performance-results.md
+- failure-injection-results.md
+- compatibility-matrix.md
+- virtual-printer-output/
+- test-logs/
+
+Use actual project paths and conventions.
+
+Do not duplicate evidence unnecessarily.
+
+## 28. Gap Tracking
+
+For every discovered issue, create an explicit Gap ID.
+
+Example:
+
+PRN-GAP-001
+PRN-GAP-002
+PRN-GAP-003
+
+For each gap document:
+
+- Gap ID.
+- Severity.
+- Category.
+- Affected File.
+- Affected Function.
+- Current Behavior.
+- Expected Behavior.
+- Root Cause.
+- Applied Fix.
+- Test Coverage.
+- Exact Test Command.
+- Exit Code.
+- Result.
+- Evidence Location.
+- Remaining Limitation.
+
+Do not remove a Gap from the report without evidence that it has been resolved or correctly reclassified.
+
+---
+
+# PART 20 — FINAL STATUS CLASSIFICATION
+
+## 29. Use Strict Verification Statuses
+
+Every Printer feature must be assigned an accurate status.
+
+Use:
+
+- PASS
+- FAIL
+- BLOCKED
+- UNVERIFIED
+- IN PROGRESS
+- NOT RUN
+- N/A
+
+Additionally, clearly distinguish:
+
+- UNIT TEST PASS
+- INTEGRATION TEST PASS
+- ROBOLECTRIC TEST PASS
+- EMULATOR TEST PASS
+- LOCAL TCP TEST PASS
+- VIRTUAL PRINTER PASS
+- PHYSICAL HARDWARE UNVERIFIED
+
+Examples:
+
+| Feature | Correct Verification |
+|---|---|
+| ESC/POS Byte Encoding | Unit Test PASS |
+| ESC/POS Virtual Parsing | Virtual Test PASS |
+| Bengali Raster Rendering | Rendering Test PASS |
+| Bluetooth Connection Logic | Mock Integration Test PASS |
+| USB Connection Logic | Mock Integration Test PASS |
+| Wi-Fi TCP Transfer | Local TCP Test PASS |
+| Android Print-to-PDF | PDF Workflow PASS |
+| Real Bluetooth Printer | UNVERIFIED |
+| Real USB Printer | UNVERIFIED |
+| Real Thermal Printer Output | UNVERIFIED |
+| Physical Paper Feed/Cutter | UNVERIFIED |
+
+Do not mark physical hardware as tested when only software simulation was performed.
+
+---
+
+# PART 21 — FINAL ACCEPTANCE CRITERIA
+
+## 30. Virtual Printer Completion Requirements
+
+The Virtual Printer system can be considered software-level verified only when:
+
+1. Existing Printer Source Code has been audited.
+2. Every discovered fixable critical gap has been addressed.
+3. The actual production encoders are used by the tests.
+4. Independent Golden Fixtures exist.
+5. ESC/POS tests pass.
+6. TSPL tests pass.
+7. ZPL tests pass.
+8. CPCL tests pass.
+9. Bengali Rendering tests pass within documented tolerances.
+10. PDF Rendering tests pass.
+11. Bluetooth Fake Transport tests pass.
+12. USB Fake Transport tests pass.
+13. Local TCP tests pass.
+14. Print Queue tests pass.
+15. Retry and Cancellation tests pass.
+16. Failure Injection tests pass.
+17. Security tests pass.
+18. Debug/Release separation is verified.
+19. All previous tests still pass.
+20. No critical known fixable Printer defect remains.
+
+A complete system must not be marked PASS if these criteria have unresolved failures.
+
+Physical compatibility must remain separately UNVERIFIED until tested with actual hardware.
+
+---
+
+# PART 22 — FINAL DELIVERABLES
+
+## 31. What You Must Deliver
+
+At completion, provide:
+
+1. Updated Android Source Code.
+2. Complete Printer Source Audit.
+3. Detailed Printer Gap Analysis.
+4. All Implemented Fixes.
+5. Virtual Printer Implementations.
+6. Four Protocol Test Suites.
+7. Fake Bluetooth Transport Tests.
+8. Fake USB Transport Tests.
+9. Local TCP Virtual Printer.
+10. Bengali Rendering Tests.
+11. PDF Output Verification.
+12. Print Queue Tests.
+13. Failure Injection Tests.
+14. Security Test Results.
+15. Performance Measurements.
+16. Generated Virtual Receipt Images.
+17. Generated Virtual Label Images.
+18. Captured Raw Protocol Bytes.
+19. Test Execution Logs.
+20. Updated QA Documentation.
+
+If a downloadable test artifact or archive is requested, create it from the verified project files without replacing or losing the original project.
+
+---
+
+# PART 23 — FINAL REPORT MUST ANSWER EVERYTHING
+
+At completion, explicitly report:
+
+1. How many Printer-related files were audited?
+2. How many components were already working?
+3. How many incomplete implementations were found?
+4. How many missing features were found?
+5. How many bugs were found?
+6. How many security issues were found?
+7. How many compatibility gaps were found?
+8. How many gaps were fixed?
+9. How many new tests were implemented?
+10. How many tests passed?
+11. How many tests failed?
+12. How many tests were blocked?
+13. Does ESC/POS work in the Virtual Printer?
+14. Does TSPL work in the Virtual Printer?
+15. Does ZPL work in the Virtual Printer?
+16. Does CPCL work in the Virtual Printer?
+17. Does Bengali raster rendering work?
+18. Does 58 mm receipt rendering work?
+19. Does 80 mm receipt rendering work?
+20. Does the local TCP Virtual Printer receive the actual application-generated bytes?
+21. Does the print queue recover from simulated failures?
+22. Does Print-to-PDF work?
+23. Are developer-only controls isolated from Release?
+24. What still requires real hardware?
+25. Which files were changed?
+26. Which evidence files were generated?
+
+Every answer must be supported by actual source code, test output or generated evidence.
+
+---
+
+# FINAL COMMAND
+
+START NOW.
+
+First inspect the complete existing repository and establish the Printer implementation baseline.
+
+Then find every Printer-related gap.
+
+Then implement the complete Virtual Printer Testing Environment.
+
+Then connect the actual application's printing pipeline to the virtual devices.
+
+Then test all four protocols, all available software transport layers, Bengali rendering, PDF generation, print queues, failure recovery, security and performance.
+
+Fix every issue that can be fixed in the available environment.
+
+Run the complete existing test suite and all new tests.
+
+Update every report with real execution evidence.
+
+Do not ask me to purchase or connect a physical printer.
+
+Do not stop because physical hardware is unavailable.
+
+Do not substitute a mock for the real production implementation.
+
+Do not mark hardware as PASS based on simulation.
+
+Do not claim completion without evidence.
+
+**FINAL GOAL: A COMPLETE, SOFTWARE-VERIFIED, HARDWARE-INDEPENDENT VIRTUAL PRINTER SYSTEM INTEGRATED WITH MY EXISTING ANDROID APPLICATION — WITH ALL FIXABLE PRINTER-RELATED GAPS RESOLVED.**

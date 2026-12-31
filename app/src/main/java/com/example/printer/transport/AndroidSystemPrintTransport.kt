@@ -57,8 +57,12 @@ class AndroidSystemPrintTransport(private val context: Context) : PrintTransport
             val pm = context.packageManager
             PrinterCompatibilityDatabase.KNOWN_MANUFACTURER_PACKAGES.forEach { (label, pkg) ->
                 val installed = runCatching {
-                    @Suppress("DEPRECATION")
-                    pm.getPackageInfo(pkg, 0)
+                    if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
+                        pm.getPackageInfo(pkg, PackageManager.PackageInfoFlags.of(0L))
+                    } else {
+                        @Suppress("DEPRECATION")
+                        pm.getPackageInfo(pkg, 0)
+                    }
                 }.isSuccess
                 if (installed) {
                     val mIdentity = PrinterIdentityResolver.resolve(

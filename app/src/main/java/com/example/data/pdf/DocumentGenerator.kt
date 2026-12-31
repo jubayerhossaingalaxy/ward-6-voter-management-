@@ -443,7 +443,8 @@ class DocumentGenerator(private val context: Context) {
         pageSizeCode: String = "A4",
         orientationCode: String = "PORTRAIT"
     ) {
-        val printManager = activityContext.getSystemService(Context.PRINT_SERVICE) as PrintManager
+        val printManager = activityContext.getSystemService(Context.PRINT_SERVICE) as? PrintManager
+            ?: return
         val adapter = object : PrintDocumentAdapter() {
             override fun onLayout(
                 oldAttributes: PrintAttributes?,
@@ -468,6 +469,10 @@ class DocumentGenerator(private val context: Context) {
                 cancellationSignal: CancellationSignal?,
                 callback: WriteResultCallback
             ) {
+                if (cancellationSignal?.isCanceled == true) {
+                    callback.onWriteCancelled()
+                    return
+                }
                 try {
                     FileInputStream(file).use { input ->
                         FileOutputStream(destination.fileDescriptor).use { output ->

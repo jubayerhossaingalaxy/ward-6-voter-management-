@@ -63,11 +63,7 @@ import com.example.ui.components.MetricCard
 import com.example.ui.components.OfflineBanner
 import com.example.ui.components.SectionCard
 import com.example.ui.components.StatusBadge
-import com.example.ui.theme.EmeraldPrimary
-import com.example.ui.theme.EmeraldSecondary
-import com.example.ui.theme.StatusError
-import com.example.ui.theme.StatusInfo
-import com.example.ui.theme.StatusWarning
+import com.example.ui.theme.WardTheme
 
 @Composable
 fun AdminDashboardScreen(
@@ -77,6 +73,9 @@ fun AdminDashboardScreen(
     isOnline: Boolean,
     onNavigate: (AppRoute) -> Unit
 ) {
+    val semantic = WardTheme.semantic
+    val primaryColor = MaterialTheme.colorScheme.primary
+    val secondaryColor = MaterialTheme.colorScheme.secondary
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
@@ -90,14 +89,14 @@ fun AdminDashboardScreen(
                 MetricCard("অপেক্ষমাণ আবেদন", HashUtils.toBengaliDigits(pendingRequests.count { it.parsedStatus == RequestStatus.PENDING }), "অনুমোদনের অপেক্ষায়", Icons.Rounded.HowToReg, Modifier.weight(1f))
             }
         }
-        item { ActionTile("ব্যবহারকারী ব্যবস্থাপনা", "তালিকা, রোল ও অ্যাকাউন্ট অবস্থা দেখুন", Icons.Rounded.Group, "admin_users_tile", accentColor = EmeraldPrimary) { onNavigate(AppRoute.USER_MANAGEMENT) } }
-        item { ActionTile("আমন্ত্রণ কোড ব্যবস্থাপনা", "SHA-256 হ্যাশকৃত নতুন কোড তৈরি ও বাতিল (${HashUtils.toBengaliDigits(invitations.count { it.parsedStatus == InvitationStatus.OPEN })} উন্মুক্ত)", Icons.Rounded.Mail, "admin_invites_tile", accentColor = EmeraldSecondary) { onNavigate(AppRoute.INVITATION_MANAGEMENT) } }
-        item { ActionTile("অপেক্ষমাণ নিবন্ধন আবেদন", "আবেদন যাচাই করে অনুমোদন বা প্রত্যাখ্যান করুন", Icons.Rounded.HowToReg, "admin_pending_tile", accentColor = StatusWarning) { onNavigate(AppRoute.PENDING_REQUESTS) } }
-        item { ActionTile("রোল ব্যবস্থাপনা", "৫টি রোলের দায়িত্ব ও অনুমোদন পরিবর্তন", Icons.Rounded.Shield, "admin_roles_tile", accentColor = StatusInfo) { onNavigate(AppRoute.ROLE_MANAGEMENT) } }
-        item { ActionTile("অনুমতি ম্যাট্রিক্স", "প্রতিটি রোলের বৈধ পারমিশন তালিকা", Icons.Rounded.Security, "admin_perms_tile", accentColor = EmeraldPrimary) { onNavigate(AppRoute.PERMISSION_MANAGEMENT) } }
-        item { ActionTile("অপরিবর্তনীয় অডিট লগ", "সব প্রশাসনিক পরিবর্তনের ইতিহাস", Icons.Rounded.HistoryEdu, "admin_audit_tile", accentColor = EmeraldSecondary) { onNavigate(AppRoute.AUDIT_LOG) } }
-        item { ActionTile("অ্যাকাউন্ট স্থগিত", "ব্যবহারকারীর প্রবেশাধিকার সাময়িক স্থগিত", Icons.Rounded.PauseCircle, "admin_suspend_tile", accentColor = StatusWarning) { onNavigate(AppRoute.ACCOUNT_SUSPENSION) } }
-        item { ActionTile("অ্যাকাউন্ট বাতিল", "স্থায়ীভাবে প্রবেশাধিকার বাতিল (শুধু Super Admin)", Icons.Rounded.Block, "admin_revoke_tile", accentColor = StatusError) { onNavigate(AppRoute.ACCOUNT_REVOCATION) } }
+        item { ActionTile("ব্যবহারকারী ব্যবস্থাপনা", "তালিকা, রোল ও অ্যাকাউন্ট অবস্থা দেখুন", Icons.Rounded.Group, "admin_users_tile", accentColor = primaryColor) { onNavigate(AppRoute.USER_MANAGEMENT) } }
+        item { ActionTile("আমন্ত্রণ কোড ব্যবস্থাপনা", "SHA-256 হ্যাশকৃত নতুন কোড তৈরি ও বাতিল (${HashUtils.toBengaliDigits(invitations.count { it.parsedStatus == InvitationStatus.OPEN })} উন্মুক্ত)", Icons.Rounded.Mail, "admin_invites_tile", accentColor = secondaryColor) { onNavigate(AppRoute.INVITATION_MANAGEMENT) } }
+        item { ActionTile("অপেক্ষমাণ নিবন্ধন আবেদন", "আবেদন যাচাই করে অনুমোদন বা প্রত্যাখ্যান করুন", Icons.Rounded.HowToReg, "admin_pending_tile", accentColor = semantic.warning) { onNavigate(AppRoute.PENDING_REQUESTS) } }
+        item { ActionTile("রোল ব্যবস্থাপনা", "৫টি রোলের দায়িত্ব ও অনুমোদন পরিবর্তন", Icons.Rounded.Shield, "admin_roles_tile", accentColor = semantic.info) { onNavigate(AppRoute.ROLE_MANAGEMENT) } }
+        item { ActionTile("অনুমতি ম্যাট্রিক্স", "প্রতিটি রোলের বৈধ পারমিশন তালিকা", Icons.Rounded.Security, "admin_perms_tile", accentColor = primaryColor) { onNavigate(AppRoute.PERMISSION_MANAGEMENT) } }
+        item { ActionTile("অপরিবর্তনীয় অডিট লগ", "সব প্রশাসনিক পরিবর্তনের ইতিহাস", Icons.Rounded.HistoryEdu, "admin_audit_tile", accentColor = secondaryColor) { onNavigate(AppRoute.AUDIT_LOG) } }
+        item { ActionTile("অ্যাকাউন্ট স্থগিত", "ব্যবহারকারীর প্রবেশাধিকার সাময়িক স্থগিত", Icons.Rounded.PauseCircle, "admin_suspend_tile", accentColor = semantic.warning) { onNavigate(AppRoute.ACCOUNT_SUSPENSION) } }
+        item { ActionTile("অ্যাকাউন্ট বাতিল", "স্থায়ীভাবে প্রবেশাধিকার বাতিল (শুধু Super Admin)", Icons.Rounded.Block, "admin_revoke_tile", accentColor = semantic.error) { onNavigate(AppRoute.ACCOUNT_REVOCATION) } }
     }
 }
 

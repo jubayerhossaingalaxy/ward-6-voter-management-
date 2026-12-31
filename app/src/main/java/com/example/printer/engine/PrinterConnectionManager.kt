@@ -1,7 +1,9 @@
 package com.example.printer.engine
 
+import com.example.printer.domain.CompatibilityLevel
 import com.example.printer.domain.DiscoveredPrinter
 import com.example.printer.domain.PrinterDiagnostic
+import com.example.printer.domain.PrinterProtocol
 import com.example.printer.domain.PrinterTransportType
 import com.example.printer.domain.TroubleshootCode
 import com.example.printer.driver.PrinterDriverFactory
@@ -9,6 +11,8 @@ import com.example.printer.transport.PrintTransportManager
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 data class ActiveConnectionState(
     val printer: DiscoveredPrinter? = null,
@@ -23,18 +27,38 @@ class PrinterConnectionManager(
     private val transportManager: PrintTransportManager,
     private val driverFactory: PrinterDriverFactory
 ) {
+    private val connectionMutex = Mutex()
     private val _connectionState = MutableStateFlow(ActiveConnectionState())
     val connectionState: StateFlow<ActiveConnectionState> = _connectionState.asStateFlow()
 
     suspend fun connect(
         printer: DiscoveredPrinter,
         overrideDriverId: String? = null
-    ): Result<ActiveConnectionState> {
+    ): Result<ActiveConnectionState> = connectionMutex.withLock {
+        if (printer.transport != PrinterTransportType.ANDROID_SYSTEM_PRINT &&
+            (printer.compatibility == CompatibilityLevel.UNSUPPORTED ||
+                printer.compatibility == CompatibilityLevel.UNKNOWN ||
+                printer.protocol == PrinterProtocol.UNKNOWN)
+        ) {
+            val diag = PrinterDiagnostic(
+                TroubleshootCode.UNSUPPORTED_PROTOCOL,
+                "অজানা বা অসমর্থিত ডিভাইসে সরাসরি সংযোগ করা যাবে না; Android সিস্টেম প্রিন্ট ব্যবহার করুন।"
+            )
+            _connectionState.value = ActiveConnectionState(
+                printer = printer,
+                driverId = "driver_android_system_print",
+                isDirectSocketConnected = false,
+                statusTextBn = diag.code.titleBn,
+                lastDiagnostic = diag
+            )
+            return@withLock Result.failure(IllegalStateException(diag.detail))
+        }
+
         val selectedDriverId = overrideDriverId
             ?: printer.recommendedDriverId
             ?: driverFactory.selectBestDriver(printer).driverId
         val driver = driverFactory.resolveDriver(selectedDriverId)
-            ?: return Result.failure(IllegalStateException("ড্রাইভার পাওয়া যায়নি: $selectedDriverId"))
+            ?: return@withLock Result.failure(IllegalStateException("ড্রাইভার পাওয়া যায়নি: $selectedDriverId"))
 
         if (printer.transport == PrinterTransportType.ANDROID_SYSTEM_PRINT) {
             val state = ActiveConnectionState(
@@ -45,11 +69,11 @@ class PrinterConnectionManager(
                 statusTextBn = "Android সিস্টেম প্রিন্ট প্রস্তুত (সরাসরি সকেট সংযোগ নয়)"
             )
             _connectionState.value = state
-            return Result.success(state)
+            return@withLock Result.success(state)
         }
 
         val res = driver.connect(printer)
-        return if (res.isSuccess) {
+        return@withLock if (res.isSuccess) {
             val state = ActiveConnectionState(
                 printer = printer,
                 driverId = driver.driverId,
@@ -72,16 +96,20 @@ class PrinterConnectionManager(
         }
     }
 
-    suspend fun reconnectLast(): Result<ActiveConnectionState> {
+    suspend fun reconnectLast(): Result<ActiveConnectionState> = connectionMutex.withLock {
         val current = _connectionState.value.printer
-            ?: return Result.failure(IllegalStateException("পুনঃসংযোগের জন্য কোনো প্রিন্টার নেই।"))
+            ?: return@withLock Result.failure(IllegalStateException("পুনঃসংযোগের জন্য কোনো প্রিন্টার নেই।"))
+        if (current.transport == PrinterTransportType.ANDROID_SYSTEM_PRINT) {
+            return@withLock Result.success(_connectionState.value)
+        }
         val driverId = _connectionState.value.driverId
-            ?: return connect(current)
-        val driver = driverFactory.resolveDriver(driverId) ?: return connect(current)
+            ?: return@withLock Result.failure(IllegalStateException("পুনঃসংযোগের জন্য ড্রাইভার নেই।"))
+        val driver = driverFactory.resolveDriver(driverId)
+            ?: return@withLock Result.failure(IllegalStateException("ড্রাইভার পাওয়া যায়নি: $driverId"))
         val res = driver.recoverConnection(current)
-        return if (res.isSuccess) {
+        return@withLock if (res.isSuccess) {
             val updated = _connectionState.value.copy(
-                isDirectSocketConnected = current.transport != PrinterTransportType.ANDROID_SYSTEM_PRINT,
+                isDirectSocketConnected = true,
                 statusTextBn = "${current.displayName} পুনরায় সংযুক্ত",
                 lastDiagnostic = null
             )
@@ -98,7 +126,7 @@ class PrinterConnectionManager(
         }
     }
 
-    suspend fun disconnect() {
+    suspend fun disconnect() = connectionMutex.withLock {
         transportManager.disconnectAll()
         _connectionState.value = ActiveConnectionState()
     }

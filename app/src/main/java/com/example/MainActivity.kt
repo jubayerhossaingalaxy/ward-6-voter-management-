@@ -22,7 +22,9 @@ class MainActivity : ComponentActivity() {
         val appContainer = (application as WardVoterApp).container
         setContent {
             val viewModel: AppViewModel = viewModel(factory = AppViewModel.Factory(appContainer))
-            val demoViewModel: DemoViewModel = viewModel()
+            val demoViewModel: DemoViewModel = viewModel(
+                factory = DemoViewModel.Factory(appContainer.localWardRepository, appContainer.database)
+            )
             AppRoot(viewModel = viewModel, demoViewModel = demoViewModel)
         }
     }

@@ -48,7 +48,6 @@ import com.example.ui.theme.AppIconSize
 import com.example.ui.theme.AppRadius
 import com.example.ui.theme.AppSpacing
 import com.example.ui.theme.EmeraldAccent
-import com.example.ui.theme.EmeraldSecondary
 import com.example.ui.theme.GoldAccent
 import com.example.ui.theme.WardTheme
 
@@ -250,7 +249,7 @@ fun ActionTile(
     icon: ImageVector,
     testTag: String,
     modifier: Modifier = Modifier,
-    accentColor: Color = EmeraldSecondary,
+    accentColor: Color = MaterialTheme.colorScheme.primary,
     onClick: () -> Unit
 ) {
     Card(
@@ -426,6 +425,7 @@ fun EmptyStateView(
         Text(
             text = title,
             style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onBackground,
             fontWeight = FontWeight.SemiBold,
             textAlign = TextAlign.Center
         )

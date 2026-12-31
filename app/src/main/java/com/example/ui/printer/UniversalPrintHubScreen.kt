@@ -15,21 +15,30 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.BluetoothSearching
+import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.LinkOff
 import androidx.compose.material.icons.rounded.Print
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Star
+import androidx.compose.material.icons.rounded.StarOutline
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -43,6 +52,7 @@ import com.example.core.common.HashUtils
 import com.example.domain.model.UserProfileDto
 import com.example.printer.domain.DiscoveredPrinter
 import com.example.printer.domain.PrinterTransportType
+import com.example.printer.domain.VerifiedPrinterProfile
 import com.example.printer.transport.PrinterPermissions
 import com.example.ui.components.BadgeTone
 import com.example.ui.components.EmptyStateView
@@ -52,7 +62,8 @@ import com.example.ui.components.StatusBadge
 @Composable
 fun UniversalPrintHubScreen(
     actorProfile: UserProfileDto,
-    viewModel: UniversalPrintHubViewModel
+    viewModel: UniversalPrintHubViewModel,
+    onOpenVirtualLab: (() -> Unit)? = null
 ) {
     val context = LocalContext.current
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -62,6 +73,11 @@ fun UniversalPrintHubScreen(
     val history by viewModel.printHistory.collectAsStateWithLifecycle()
 
     var selectedTab by rememberSaveable { mutableIntStateOf(0) }
+    var showAddLanDialog by remember { mutableStateOf(false) }
+    var lanAddressInput by remember { mutableStateOf("192.168.1.50:9100") }
+    var lanNameInput by remember { mutableStateOf("") }
+    var renameTarget by remember { mutableStateOf<VerifiedPrinterProfile?>(null) }
+    var renameInput by remember { mutableStateOf("") }
 
     val btPermissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
@@ -71,7 +87,6 @@ fun UniversalPrintHubScreen(
             viewModel.searchPrinters(actorProfile)
         } else {
             viewModel.reportPermissionDenied()
-            // Safe fallback discovery without Bluetooth permissions
             viewModel.searchPrinters(
                 actorProfile,
                 enabledTransports = setOf(
@@ -84,9 +99,7 @@ fun UniversalPrintHubScreen(
     }
 
     val startSmartDiscovery: () -> Unit = {
-        val hasScan = PrinterPermissions.hasBluetoothScanPermission(context)
-        val hasConn = PrinterPermissions.hasBluetoothConnectPermission(context)
-        if (hasScan && hasConn) {
+        if (PrinterPermissions.hasAllBluetoothPermissions(context)) {
             viewModel.searchPrinters(actorProfile)
         } else {
             btPermissionLauncher.launch(PrinterPermissions.requiredBluetoothPermissions())
@@ -167,11 +180,29 @@ fun UniversalPrintHubScreen(
                                 }
                                 if (connection.isDirectSocketConnected || connection.isSystemPrintMode) {
                                     OutlinedButton(
-                                        onClick = { viewModel.disconnect() },
-                                        modifier = Modifier.heightIn(min = 50.dp)
+                                        onClick = { viewModel.disconnect(actorProfile) },
+                                        modifier = Modifier.heightIn(min = 50.dp).testTag("printer_disconnect_button")
                                     ) {
                                         Icon(Icons.Rounded.LinkOff, contentDescription = "সংযোগ বিচ্ছিন্ন")
                                     }
+                                }
+                            }
+                            Spacer(Modifier.height(8.dp))
+                            OutlinedButton(
+                                onClick = { showAddLanDialog = true },
+                                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("add_lan_printer_button")
+                            ) {
+                                Icon(Icons.Rounded.Add, contentDescription = null)
+                                Text(" ম্যানুয়াল LAN / Wi-Fi প্রিন্টার যোগ করুন")
+                            }
+                            if (onOpenVirtualLab != null) {
+                                Spacer(Modifier.height(8.dp))
+                                OutlinedButton(
+                                    onClick = onOpenVirtualLab,
+                                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("open_virtual_printer_lab_button")
+                                ) {
+                                    Icon(Icons.Rounded.Print, contentDescription = null)
+                                    Text(" [DEBUG] Virtual Printer Lab")
                                 }
                             }
                             if (uiState.statusMessageBn != null) {
@@ -235,14 +266,43 @@ fun UniversalPrintHubScreen(
                                         horizontalArrangement = Arrangement.SpaceBetween
                                     ) {
                                         Column(modifier = Modifier.weight(1f)) {
-                                            Text(prof.displayName, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+                                            Row(
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                            ) {
+                                                Text(prof.displayName, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+                                                if (prof.isDefault) {
+                                                    StatusBadge("ডিফল্ট", BadgeTone.SUCCESS)
+                                                }
+                                            }
                                             Text(
                                                 "${prof.brand} • ${prof.transport.labelBn} • ${HashUtils.toBengaliDigits(prof.paperWidthMm)}mm • ${prof.maskedIdentifier}",
                                                 style = MaterialTheme.typography.labelSmall,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                                             )
                                         }
-                                        IconButton(onClick = { viewModel.deleteProfile(prof.id) }) {
+                                        IconButton(
+                                            onClick = { viewModel.setDefaultProfile(actorProfile, prof.id) },
+                                            modifier = Modifier.testTag("default_profile_${prof.id}")
+                                        ) {
+                                            Icon(
+                                                if (prof.isDefault) Icons.Rounded.Star else Icons.Rounded.StarOutline,
+                                                contentDescription = "ডিফল্ট নির্ধারণ করুন"
+                                            )
+                                        }
+                                        IconButton(
+                                            onClick = {
+                                                renameTarget = prof
+                                                renameInput = prof.displayName
+                                            },
+                                            modifier = Modifier.testTag("rename_profile_${prof.id}")
+                                        ) {
+                                            Icon(Icons.Rounded.Edit, contentDescription = "নাম পরিবর্তন করুন")
+                                        }
+                                        IconButton(
+                                            onClick = { viewModel.deleteProfile(actorProfile, prof.id) },
+                                            modifier = Modifier.testTag("delete_profile_${prof.id}")
+                                        ) {
                                             Icon(Icons.Rounded.Delete, contentDescription = "প্রোফাইল মুছুন")
                                         }
                                     }
@@ -258,10 +318,12 @@ fun UniversalPrintHubScreen(
                             uiState = uiState,
                             jobs = jobs,
                             onUpdateDoc = { t, b, type -> viewModel.updatePreviewDocument(t, b, type) },
+                            onCopiesChange = { viewModel.setPreviewCopies(it) },
                             onSubmitPrint = { saveOnly, extOk ->
                                 viewModel.submitPrintJob(actorProfile, context, saveOnly, extOk)
                             },
-                            onCancelJob = { viewModel.cancelJob(it) }
+                            onCancelJob = { viewModel.cancelJob(actorProfile, it) },
+                            onClearCompleted = { viewModel.clearCompletedJobs(actorProfile) }
                         )
                     }
                 }
@@ -271,12 +333,84 @@ fun UniversalPrintHubScreen(
                         PrintHistoryAndTroubleshootSection(
                             history = history,
                             activeDiagnostics = uiState.diagnostics,
-                            onRetryConnect = { viewModel.reconnect() }
+                            onRetryConnect = { viewModel.reconnect(actorProfile) }
                         )
                     }
                 }
             }
         }
+    }
+
+    if (showAddLanDialog) {
+        AlertDialog(
+            onDismissRequest = { showAddLanDialog = false },
+            title = { Text("LAN / Wi-Fi প্রিন্টার যোগ করুন") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        "নিরাপত্তার কারণে শুধুমাত্র স্থানীয় LAN IPv4 ঠিকানা (10.x / 172.16-31.x / 192.168.x) ও পোর্ট 9100/631/515 অনুমোদিত।",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    OutlinedTextField(
+                        value = lanNameInput,
+                        onValueChange = { lanNameInput = it },
+                        label = { Text("প্রিন্টারের নাম (ঐচ্ছিক)") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth().testTag("lan_name_input")
+                    )
+                    OutlinedTextField(
+                        value = lanAddressInput,
+                        onValueChange = { lanAddressInput = it },
+                        label = { Text("IP:পোর্ট (যেমন 192.168.1.50:9100)") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth().testTag("lan_address_input")
+                    )
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        if (viewModel.addManualLanPrinter(actorProfile, lanAddressInput, lanNameInput)) {
+                            showAddLanDialog = false
+                            lanNameInput = ""
+                        }
+                    },
+                    modifier = Modifier.testTag("lan_confirm_add_button")
+                ) { Text("যোগ করুন") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showAddLanDialog = false }) { Text("বাতিল") }
+            }
+        )
+    }
+
+    renameTarget?.let { target ->
+        AlertDialog(
+            onDismissRequest = { renameTarget = null },
+            title = { Text("প্রিন্টারের নাম পরিবর্তন") },
+            text = {
+                OutlinedTextField(
+                    value = renameInput,
+                    onValueChange = { renameInput = it },
+                    label = { Text("নতুন নাম") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth().testTag("rename_profile_input")
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        viewModel.renameProfile(actorProfile, target.id, renameInput)
+                        renameTarget = null
+                    },
+                    modifier = Modifier.testTag("rename_profile_confirm")
+                ) { Text("সংরক্ষণ") }
+            },
+            dismissButton = {
+                TextButton(onClick = { renameTarget = null }) { Text("বাতিল") }
+            }
+        )
     }
 }
 

@@ -1,0 +1,15 @@
+PRINTER UNIT TESTS EVIDENCE — ৬ নং ওয়ার্ড ভোটার অনুসন্ধান
+Command: ./gradlew :app:testDebugUnitTest --console=plain
+Total Project Suite: CLASSES=25 TESTS=129 FAIL=0 ERR=0 SKIP=0
+Build Status: BUILD SUCCESSFUL
+
+Printer Test Classes (5 classes, 31 tests, 0 failures, 0 errors, 0 skipped):
+1. com.example.UniversalPrinterEngineTest — 9/9 PASS
+2. com.example.PdfAndPrintRendererTest — 2/2 PASS
+3. com.example.PrinterProtocolAndBengaliTest — 8/8 PASS (NEW)
+4. com.example.PrinterTransportAndSecurityTest — 7/7 PASS (NEW)
+5. com.example.PrintQueueAndCoordinatorTest — 5/5 PASS (NEW)
+
+Notes:
+- Executed under Robolectric SDK 36 on Linux JVM cloud build container.
+- Native Android PdfDocument rendering is unimplemented in Robolectric (throws IllegalStateException: document is closed!); therefore PDF FileProvider resolution and existing PDF pass-through were verified directly, while full PdfDocument bitmap/vector rendering on real devices remains BLOCKED pending physical hardware.

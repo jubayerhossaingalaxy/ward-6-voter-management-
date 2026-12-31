@@ -18,41 +18,31 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.AddLocationAlt
 import androidx.compose.material.icons.rounded.AdminPanelSettings
+import androidx.compose.material.icons.rounded.Backup
 import androidx.compose.material.icons.rounded.BarChart
+import androidx.compose.material.icons.rounded.Brush
 import androidx.compose.material.icons.rounded.Description
-import androidx.compose.material.icons.automirrored.rounded.ExitToApp
-import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.LocationCity
 import androidx.compose.material.icons.rounded.Lock
-import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.PersonOutline
 import androidx.compose.material.icons.rounded.PictureAsPdf
-import androidx.compose.material.icons.rounded.RestartAlt
+import androidx.compose.material.icons.rounded.Print
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Settings
-import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -61,16 +51,14 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.example.core.datastore.ThemeMode
-import com.example.data.demo.DemoAdminInvitation
-import com.example.data.demo.DemoAdminRequest
-import com.example.data.demo.DemoAdminUser
-import com.example.data.demo.DemoArea
-import com.example.data.demo.DemoAuditEntry
-import com.example.data.demo.DemoGeneratedReport
-import com.example.data.demo.DemoImportJob
-import com.example.data.demo.DemoPdfFixture
-import com.example.data.demo.DemoRecord
+import com.example.core.common.HashUtils
+import com.example.core.database.AreaConfigurationEntity
+import com.example.core.database.DocumentMetadataEntity
+import com.example.core.database.ImportJobEntity
+import com.example.data.demo.DemoActivityItem
+import com.example.data.demo.DemoDataSource
+import com.example.data.demo.DemoRealStats
+import com.example.data.demo.DemoRecordSummary
 import com.example.domain.model.UserRole
 import com.example.ui.components.ActionTile
 import com.example.ui.components.BadgeTone
@@ -91,13 +79,22 @@ fun DemoHomeTab(
     recordCount: Int,
     areaCount: Int,
     importCount: Int,
-    reportCount: Int,
+    documentCount: Int,
+    templateCount: Int,
+    backupCount: Int,
+    printerCount: Int,
+    candidateCount: Int,
     canPreviewAdmin: Boolean,
-    activities: List<String>,
+    isRealDbConnected: Boolean,
+    sessionNotes: List<String>,
+    recentActivityMeta: List<DemoActivityItem>,
     onSelectRole: (UserRole) -> Unit,
     onNavigateTab: (DemoTab) -> Unit
 ) {
     val semantic = WardTheme.semantic
+    val primary = MaterialTheme.colorScheme.primary
+    val secondary = MaterialTheme.colorScheme.secondary
+
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
@@ -128,8 +125,20 @@ fun DemoHomeTab(
         item {
             EmeraldHeroBanner(
                 title = "৬ নং ওয়ার্ড ডেমো ড্যাশবোর্ড",
-                subtitle = "লগইন ও ইন্টারনেট ছাড়াই কাল্পনিক নমুনা তথ্য দিয়ে সব বৈশিষ্ট্য ঘুরে দেখুন।",
-                badgeText = "DEMO MODE • ${simulatedRole.displayNameBn} (সিমুলেটেড)"
+                subtitle = if (isRealDbConnected) {
+                    "প্রকৃত স্থানীয় Room ডেটাবেস (${DemoDataSource.REAL_DB_NAME}) রিড-অনলি সংযুক্ত — কোনো ভুয়া ডেটা নেই।"
+                } else {
+                    "রিড-অনলি UI প্রিভিউ — কোনো ভুয়া বা কাল্পনিক রেকর্ড তৈরি হয় না।"
+                },
+                badgeText = "DEMO • ${simulatedRole.displayNameBn} (রিড-অনলি)"
+            )
+        }
+        item {
+            StatusBadge(
+                label = DemoDataSource.PRIVACY_MASK_NOTICE,
+                tone = BadgeTone.INFO,
+                icon = Icons.Rounded.Lock,
+                modifier = Modifier.fillMaxWidth()
             )
         }
         item {
@@ -138,17 +147,17 @@ fun DemoHomeTab(
                 horizontalArrangement = Arrangement.spacedBy(AppSpacing.md)
             ) {
                 MetricCard(
-                    title = "কাল্পনিক রেকর্ড",
-                    value = "$recordCount",
-                    subtitle = "ইন-মেমরি নমুনা",
+                    title = "বাস্তব রেকর্ড",
+                    value = HashUtils.toBengaliDigits(recordCount),
+                    subtitle = "Room DB (সুরক্ষিত)",
                     icon = Icons.Rounded.Search,
                     modifier = Modifier.weight(1f),
                     onClick = { onNavigateTab(DemoTab.SEARCH) }
                 )
                 MetricCard(
-                    title = "নমুনা এলাকা",
-                    value = "$areaCount",
-                    subtitle = "DEMO-N/S/E/W",
+                    title = "এলাকা কাঠামো",
+                    value = HashUtils.toBengaliDigits(areaCount),
+                    subtitle = "৬ নং ওয়ার্ড",
                     icon = Icons.Rounded.LocationCity,
                     modifier = Modifier.weight(1f),
                     onClick = { onNavigateTab(DemoTab.AREAS) }
@@ -161,106 +170,82 @@ fun DemoHomeTab(
                 horizontalArrangement = Arrangement.spacedBy(AppSpacing.md)
             ) {
                 MetricCard(
-                    title = "PDF প্রিভিউ",
-                    value = "$importCount",
-                    subtitle = "সিমুলেটেড জব",
+                    title = "PDF / ডকুমেন্ট",
+                    value = "${HashUtils.toBengaliDigits(importCount)} / ${HashUtils.toBengaliDigits(documentCount)}",
+                    subtitle = "ইমপোর্ট ও তৈরি নথি",
                     icon = Icons.Rounded.PictureAsPdf,
                     modifier = Modifier.weight(1f),
                     onClick = { onNavigateTab(DemoTab.PDF) }
                 )
                 MetricCard(
-                    title = "নমুনা রিপোর্ট",
-                    value = "$reportCount",
-                    subtitle = "ফাইল তৈরি হয় না",
-                    icon = Icons.Rounded.Description,
+                    title = "ব্যাকআপ / প্রিন্টার",
+                    value = "${HashUtils.toBengaliDigits(backupCount)} / ${HashUtils.toBengaliDigits(printerCount)}",
+                    subtitle = "সংরক্ষিত মেটাডেটা",
+                    icon = Icons.Rounded.Backup,
                     modifier = Modifier.weight(1f),
-                    onClick = { onNavigateTab(DemoTab.REPORTS) }
+                    onClick = { onNavigateTab(DemoTab.BACKUP) }
                 )
             }
         }
         item {
-            ActionTile(
-                title = "কাল্পনিক রেকর্ড অনুসন্ধান",
-                subtitle = "নাম, পিতা/মাতা, রেফারেন্স কোড বা এলাকা দিয়ে খুঁজুন",
-                icon = Icons.Rounded.Search,
-                testTag = "demo_tile_search",
-                accentColor = MaterialTheme.colorScheme.primary,
-                onClick = { onNavigateTab(DemoTab.SEARCH) }
-            )
+            ActionTile("রেকর্ড অনুসন্ধান (মাস্ককৃত)", "বাস্তব Room DB সংখ্যা ও সুরক্ষিত ফিল্টার প্রিভিউ", Icons.Rounded.Search, "demo_tile_search", accentColor = primary) { onNavigateTab(DemoTab.SEARCH) }
         }
         item {
-            ActionTile(
-                title = "এলাকা ব্যবস্থাপনা (ডেমো)",
-                subtitle = "নমুনা এলাকা দেখুন বা মেমরিতে নতুন এলাকা যোগ করুন",
-                icon = Icons.Rounded.LocationCity,
-                testTag = "demo_tile_areas",
-                accentColor = semantic.info,
-                onClick = { onNavigateTab(DemoTab.AREAS) }
-            )
+            ActionTile("এলাকা ব্যবস্থাপনা", "৬ নং ওয়ার্ড, পদুঘর, উলাক ও বাড়ীখালী বাস্তব সংখ্যা", Icons.Rounded.LocationCity, "demo_tile_areas", accentColor = semantic.info) { onNavigateTab(DemoTab.AREAS) }
         }
         item {
-            ActionTile(
-                title = "PDF ইমপোর্ট ও কলাম প্রিভিউ (সিমুলেটেড)",
-                subtitle = "১, ২ ও ৩ কলামের কাল্পনিক PDF লেআউট পরীক্ষা করুন",
-                icon = Icons.Rounded.PictureAsPdf,
-                testTag = "demo_tile_pdf",
-                accentColor = semantic.warning,
-                onClick = { onNavigateTab(DemoTab.PDF) }
-            )
+            ActionTile("PDF ইমপোর্ট ও OCR ইতিহাস", "বাস্তব PDF ইমপোর্ট জব (${HashUtils.toBengaliDigits(importCount)}টি)", Icons.Rounded.PictureAsPdf, "demo_tile_pdf", accentColor = semantic.warning) { onNavigateTab(DemoTab.PDF) }
         }
         item {
-            ActionTile(
-                title = "রিপোর্ট জেনারেটর (সিমুলেটেড)",
-                subtitle = "প্রশাসনিক নমুনা রিপোর্টের পূর্বরূপ তৈরি করুন",
-                icon = Icons.Rounded.Description,
-                testTag = "demo_tile_reports",
-                accentColor = MaterialTheme.colorScheme.secondary,
-                onClick = { onNavigateTab(DemoTab.REPORTS) }
-            )
+            ActionTile("ডকুমেন্ট জেনারেটর ও রিপোর্ট", "তৈরিকৃত বাস্তব নথি মেটাডেটা (${HashUtils.toBengaliDigits(documentCount)}টি)", Icons.Rounded.Description, "demo_tile_reports", accentColor = secondary) { onNavigateTab(DemoTab.REPORTS) }
         }
         item {
-            ActionTile(
-                title = "পরিসংখ্যান ড্যাশবোর্ড",
-                subtitle = "কাল্পনিক এলাকাভিত্তিক রেকর্ডের অনুপাত দেখুন",
-                icon = Icons.Rounded.BarChart,
-                testTag = "demo_tile_stats",
-                accentColor = semantic.success,
-                onClick = { onNavigateTab(DemoTab.STATS) }
-            )
+            ActionTile("কাস্টম ডিজাইন স্টুডিও", "সংরক্ষিত বাস্তব টেমপ্লেট (${HashUtils.toBengaliDigits(templateCount)}টি)", Icons.Rounded.Brush, "demo_tile_studio", accentColor = primary) { onNavigateTab(DemoTab.DESIGN_STUDIO) }
+        }
+        item {
+            ActionTile("প্রার্থী তথ্য প্রোফাইল", "পৃথক পাবলিক প্রোফাইল (${HashUtils.toBengaliDigits(candidateCount)}টি)", Icons.Rounded.PersonOutline, "demo_tile_candidates", accentColor = secondary) { onNavigateTab(DemoTab.CANDIDATES) }
+        }
+        item {
+            ActionTile("ইউনিভার্সাল প্রিন্ট হাব", "সংরক্ষিত প্রিন্টার ও প্রিন্ট ইতিহাস প্রিভিউ", Icons.Rounded.Print, "demo_tile_print", accentColor = semantic.info) { onNavigateTab(DemoTab.PRINT_HUB) }
+        }
+        item {
+            ActionTile("এনক্রিপ্টেড ব্যাকআপ ও রিস্টোর", "AES-256-GCM বাস্তব ব্যাকআপ তালিকা (${HashUtils.toBengaliDigits(backupCount)}টি)", Icons.Rounded.Backup, "demo_tile_backup", accentColor = semantic.info) { onNavigateTab(DemoTab.BACKUP) }
+        }
+        item {
+            ActionTile("পরিসংখ্যান ড্যাশবোর্ড", "Room DB থেকে লাইভ হিসাবকৃত এলাকা ও যাচাই অনুপাত", Icons.Rounded.BarChart, "demo_tile_stats", accentColor = semantic.success) { onNavigateTab(DemoTab.STATS) }
         }
         if (canPreviewAdmin) {
             item {
-                ActionTile(
-                    title = "অ্যাডমিন প্যানেল প্রিভিউ (রিড-অনলি)",
-                    subtitle = "${simulatedRole.displayNameBn} সিমুলেশনে কাল্পনিক ব্যবহারকারী ও লগ",
-                    icon = Icons.Rounded.AdminPanelSettings,
-                    testTag = "demo_tile_admin",
-                    accentColor = semantic.error,
-                    onClick = { onNavigateTab(DemoTab.ADMIN) }
-                )
+                ActionTile("অ্যাডমিন ও RBAC ম্যাট্রিক্স (প্রিভিউ)", "${simulatedRole.displayNameBn} অনুমতির আসল তালিকা", Icons.Rounded.AdminPanelSettings, "demo_tile_admin", accentColor = semantic.error) { onNavigateTab(DemoTab.ADMIN) }
             }
         }
         item {
-            ActionTile(
-                title = "ডেমো সেটিংস ও থিম",
-                subtitle = "প্রোডাকশন সেটিংস না ছুঁয়ে শুধু ডেমো থিম বদলান",
-                icon = Icons.Rounded.Settings,
-                testTag = "demo_tile_settings",
-                accentColor = MaterialTheme.colorScheme.primary,
-                onClick = { onNavigateTab(DemoTab.SETTINGS) }
-            )
+            ActionTile("সেটিংস, থিম ও নীতি", "লাইট/ডার্ক থিম, নিরাপত্তা ও অ্যাপ তথ্য", Icons.Rounded.Settings, "demo_tile_settings", accentColor = primary) { onNavigateTab(DemoTab.SETTINGS) }
         }
         item {
-            SectionCard(title = "সাম্প্রতিক ডেমো কার্যক্রম") {
-                activities.take(5).forEachIndexed { idx, entry ->
+            SectionCard(title = "বাস্তব কার্যক্রম মেটাডেটা (${recentActivityMeta.size})") {
+                if (recentActivityMeta.isEmpty()) {
                     Text(
-                        text = "• $entry",
+                        "এখনো স্থানীয় ডেটাবেসে কোনো কার্যক্রম নথিভুক্ত নেই।",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
-                    if (idx < minOf(activities.size, 5) - 1) {
-                        Spacer(Modifier.height(AppSpacing.xs))
+                } else {
+                    recentActivityMeta.take(5).forEachIndexed { idx, act ->
+                        Text(
+                            text = "• [${act.actionType}] ${HashUtils.formatTimestampBn(act.timestamp)} (${act.status})",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        if (idx < minOf(recentActivityMeta.size, 5) - 1) Spacer(Modifier.height(AppSpacing.xs))
                     }
+                }
+            }
+        }
+        item {
+            SectionCard(title = "সেশন নোট") {
+                sessionNotes.take(3).forEach { note ->
+                    Text("• $note", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }
@@ -270,14 +255,18 @@ fun DemoHomeTab(
 
 @Composable
 fun DemoSearchTab(
-    records: List<DemoRecord>,
-    areas: List<DemoArea>,
+    records: List<DemoRecordSummary>,
+    totalDbCount: Int,
+    areas: List<AreaConfigurationEntity>,
     searchQuery: String,
     selectedAreaId: Long?,
-    selectedRecord: DemoRecord?,
+    selectedGender: String,
+    selectedRecord: DemoRecordSummary?,
     onQueryChange: (String) -> Unit,
     onAreaFilterChange: (Long?) -> Unit,
-    onSelectRecord: (DemoRecord?) -> Unit
+    onGenderFilterChange: (String) -> Unit,
+    onSelectRecord: (DemoRecordSummary?) -> Unit,
+    onBlockedAction: (String) -> Unit
 ) {
     Column(
         modifier = Modifier
@@ -285,10 +274,17 @@ fun DemoSearchTab(
             .padding(horizontal = AppSpacing.lg)
     ) {
         Spacer(Modifier.height(AppSpacing.sm))
+        StatusBadge(
+            label = DemoDataSource.PRIVACY_MASK_NOTICE,
+            tone = BadgeTone.WARNING,
+            icon = Icons.Rounded.Lock,
+            modifier = Modifier.fillMaxWidth()
+        )
+        Spacer(Modifier.height(AppSpacing.sm))
         SearchField(
             query = searchQuery,
             onQueryChange = onQueryChange,
-            placeholder = "নাম, পিতা/মাতা, DEMO-REF বা ঠিকানা",
+            placeholder = "মাস্ককৃত কোড, এলাকা বা উৎস ফাইল",
             testTag = "demo_search_input"
         )
         Spacer(Modifier.height(AppSpacing.sm))
@@ -317,25 +313,51 @@ fun DemoSearchTab(
                 )
             }
         }
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(AppSpacing.sm)
+        ) {
+            listOf("ALL" to "সব", "MALE" to "পুরুষ", "FEMALE" to "মহিলা").forEach { (code, label) ->
+                FilterChip(
+                    selected = selectedGender == code,
+                    onClick = { onGenderFilterChange(code) },
+                    label = { Text(label) },
+                    modifier = Modifier.heightIn(min = AppSpacing.minTouchTarget)
+                )
+            }
+        }
         Spacer(Modifier.height(AppSpacing.xs))
         Text(
-            text = "মোট ${records.size}টি কাল্পনিক নমুনা রেকর্ড",
+            text = "মোট ${HashUtils.toBengaliDigits(totalDbCount)}টি বাস্তব রেকর্ডের মধ্যে ${HashUtils.toBengaliDigits(records.size)}টি মিলছে (ব্যক্তিগত তথ্য সুরক্ষিত)",
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
         )
         Spacer(Modifier.height(AppSpacing.sm))
 
-        if (records.isEmpty()) {
+        if (totalDbCount == 0) {
             EmptyStateView(
-                title = "কোনো নমুনা রেকর্ড মেলেনি",
-                subtitle = "ভিন্ন নাম, পিতা/মাতার নাম বা রেফারেন্স কোড দিয়ে আবার চেষ্টা করুন।",
+                title = "কোনো বাস্তব রেকর্ড এখনো যুক্ত করা হয়নি",
+                subtitle = "এই অ্যাপ কোনো ভুয়া বা কাল্পনিক রেকর্ড তৈরি করে না। অনুমোদিত লগইন করে PDF ইমপোর্ট বা ম্যানুয়াল এন্ট্রির মাধ্যমে প্রকৃত তথ্য যুক্ত করুন।",
                 icon = Icons.Rounded.Search,
-                actionLabel = "ফিল্টার মুছুন",
+                actionLabel = "অনুমোদিত লগইন প্রয়োজন",
+                onAction = { onBlockedAction("নতুন রেকর্ড যুক্ত বা PDF ইমপোর্ট") },
+                modifier = Modifier.verticalScroll(rememberScrollState())
+            )
+        } else if (records.isEmpty()) {
+            EmptyStateView(
+                title = "ফিল্টারের সাথে কোনো রেকর্ড মেলেনি",
+                subtitle = "ভিন্ন এলাকা, লিঙ্গ বা অনুসন্ধান শব্দ চেষ্টা করুন।",
+                icon = Icons.Rounded.Search,
+                actionLabel = "ফিল্টার পরিষ্কার করুন",
                 onAction = {
                     onQueryChange("")
                     onAreaFilterChange(null)
-                }
+                    onGenderFilterChange("ALL")
+                },
+                modifier = Modifier.verticalScroll(rememberScrollState())
             )
         } else {
             LazyColumn(
@@ -346,7 +368,7 @@ fun DemoSearchTab(
                     Card(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .testTag("demo_record_card_${rec.referenceCode}")
+                            .testTag("demo_record_card_${rec.id}")
                             .clickable { onSelectRecord(rec) },
                         shape = RoundedCornerShape(AppRadius.large),
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
@@ -359,21 +381,22 @@ fun DemoSearchTab(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    text = rec.fullNameBn,
+                                    text = "কোড: ${rec.maskedSerial}",
                                     style = MaterialTheme.typography.titleSmall,
                                     fontWeight = FontWeight.SemiBold,
+                                    color = MaterialTheme.colorScheme.onSurface,
                                     modifier = Modifier.weight(1f)
                                 )
-                                StatusBadge(label = rec.referenceCode, tone = BadgeTone.WARNING)
+                                StatusBadge(label = rec.verificationLabelBn, tone = BadgeTone.INFO)
                             }
                             Spacer(Modifier.height(AppSpacing.xs))
                             Text(
-                                text = "পিতা: ${rec.fatherNameBn}  •  মাতা: ${rec.motherNameBn}",
+                                text = "ব্যক্তিগত নাম ও ঠিকানা: ${DemoDataSource.maskDisplayLabel(rec.maskedSerial)}",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             Text(
-                                text = "${rec.areaNameBn}  •  ${rec.householdNo}  •  ${rec.addressBn}",
+                                text = "${rec.areaNameBn} • ${rec.genderLabelBn} • ${rec.dataSourceLabelBn}",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -388,28 +411,24 @@ fun DemoSearchTab(
     if (selectedRecord != null) {
         AlertDialog(
             onDismissRequest = { onSelectRecord(null) },
-            title = { Text(selectedRecord.fullNameBn, fontWeight = FontWeight.Bold) },
+            title = { Text("মাস্ককৃত রেকর্ড সারাংশ", fontWeight = FontWeight.Bold) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.xs)) {
-                    StatusBadge(label = "কাল্পনিক নমুনা — আসল NID নয়", tone = BadgeTone.WARNING)
+                    StatusBadge(label = "ব্যক্তিগত তথ্য লুকানো (লগইন প্রয়োজন)", tone = BadgeTone.WARNING)
                     Spacer(Modifier.height(AppSpacing.xs))
-                    Text("রেফারেন্স কোড: ${selectedRecord.referenceCode}", style = MaterialTheme.typography.bodyMedium)
-                    Text("পিতার নাম: ${selectedRecord.fatherNameBn}", style = MaterialTheme.typography.bodyMedium)
-                    Text("মাতার নাম: ${selectedRecord.motherNameBn}", style = MaterialTheme.typography.bodyMedium)
+                    Text("মাস্ককৃত কোড: ${selectedRecord.maskedSerial}", style = MaterialTheme.typography.bodyMedium)
                     Text("এলাকা: ${selectedRecord.areaNameBn}", style = MaterialTheme.typography.bodyMedium)
-                    Text("হোল্ডিং: ${selectedRecord.householdNo}", style = MaterialTheme.typography.bodyMedium)
-                    Text("ঠিকানা: ${selectedRecord.addressBn}", style = MaterialTheme.typography.bodyMedium)
-                    Text("উৎস নমুনা ফাইল: ${selectedRecord.sourceDocumentName}", style = MaterialTheme.typography.bodySmall)
-                    Text("আত্মবিশ্বাস স্কোর (সিমুলেটেড): ${(selectedRecord.confidence * 100).toInt()}%", style = MaterialTheme.typography.bodySmall)
+                    Text("লিঙ্গ: ${selectedRecord.genderLabelBn}", style = MaterialTheme.typography.bodyMedium)
+                    Text("যাচাই অবস্থা: ${selectedRecord.verificationLabelBn}", style = MaterialTheme.typography.bodyMedium)
+                    Text("উৎস: ${selectedRecord.dataSourceLabelBn} (${selectedRecord.sourceDocumentName})", style = MaterialTheme.typography.bodySmall)
+                    Text("আত্মবিশ্বাস স্কোর: ${(selectedRecord.confidence * 100).toInt()}%", style = MaterialTheme.typography.bodySmall)
                 }
             },
             confirmButton = {
                 TextButton(
                     onClick = { onSelectRecord(null) },
                     modifier = Modifier.heightIn(min = AppSpacing.minTouchTarget)
-                ) {
-                    Text("বন্ধ করুন")
-                }
+                ) { Text("বন্ধ করুন") }
             }
         )
     }
@@ -417,369 +436,9 @@ fun DemoSearchTab(
 
 @Composable
 fun DemoAreasTab(
-    areas: List<DemoArea>,
-    records: List<DemoRecord>,
-    onAddDemoArea: (code: String, nameBn: String, descBn: String) -> Unit,
-    onSelectAreaForSearch: (Long) -> Unit
-) {
-    var code by remember { mutableStateOf("") }
-    var name by remember { mutableStateOf("") }
-    var desc by remember { mutableStateOf("") }
-
-    LazyColumn(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(horizontal = AppSpacing.lg),
-        verticalArrangement = Arrangement.spacedBy(AppSpacing.md)
-    ) {
-        item { Spacer(Modifier.height(AppSpacing.xs)) }
-        item {
-            SectionCard(title = "নতুন কাল্পনিক এলাকা যোগ (শুধু মেমরিতে)") {
-                OutlinedTextField(
-                    value = code,
-                    onValueChange = { code = it.uppercase() },
-                    label = { Text("এলাকা কোড (যেমন: DEMO-C)") },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth().testTag("demo_area_code_input")
-                )
-                Spacer(Modifier.height(AppSpacing.sm))
-                OutlinedTextField(
-                    value = name,
-                    onValueChange = { name = it },
-                    label = { Text("এলাকার নাম (বাংলা)") },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth().testTag("demo_area_name_input")
-                )
-                Spacer(Modifier.height(AppSpacing.sm))
-                OutlinedTextField(
-                    value = desc,
-                    onValueChange = { desc = it },
-                    label = { Text("বিবরণ (ঐচ্ছিক)") },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth()
-                )
-                Spacer(Modifier.height(AppSpacing.md))
-                Button(
-                    onClick = {
-                        onAddDemoArea(code, name, desc)
-                        if (code.isNotBlank() && name.isNotBlank()) {
-                            code = ""
-                            name = ""
-                            desc = ""
-                        }
-                    },
-                    enabled = code.isNotBlank() && name.isNotBlank(),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = AppSpacing.minTouchTarget)
-                        .testTag("demo_add_area_button")
-                ) {
-                    Icon(Icons.Rounded.AddLocationAlt, contentDescription = null, modifier = Modifier.size(AppIconSize.medium))
-                    Spacer(Modifier.width(AppSpacing.sm))
-                    Text("ডেমো এলাকা যোগ করুন")
-                }
-            }
-        }
-        items(areas, key = { it.id }) { area ->
-            val count = records.count { it.areaId == area.id }
-            ActionTile(
-                title = "${area.nameBn} (${area.areaCode})",
-                subtitle = "${area.descriptionBn} • $count টি কাল্পনিক রেকর্ড",
-                icon = Icons.Rounded.LocationCity,
-                testTag = "demo_area_item_${area.areaCode}",
-                accentColor = MaterialTheme.colorScheme.primary,
-                onClick = { onSelectAreaForSearch(area.id) }
-            )
-        }
-        item { Spacer(Modifier.height(AppSpacing.xl)) }
-    }
-}
-
-@Composable
-fun DemoPdfTab(
-    fixtures: List<DemoPdfFixture>,
-    selectedFixture: DemoPdfFixture,
-    importJobs: List<DemoImportJob>,
-    onSelectFixture: (DemoPdfFixture) -> Unit,
-    onRunSimulation: (DemoPdfFixture) -> Unit
-) {
-    LazyColumn(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(horizontal = AppSpacing.lg),
-        verticalArrangement = Arrangement.spacedBy(AppSpacing.md)
-    ) {
-        item { Spacer(Modifier.height(AppSpacing.xs)) }
-        item {
-            StatusBadge(
-                label = "সিমুলেটেড প্রিভিউ — কোনো আসল PDF ফাইল প্রসেস করা হয়নি",
-                tone = BadgeTone.WARNING,
-                icon = Icons.Rounded.Info,
-                modifier = Modifier.fillMaxWidth()
-            )
-        }
-        item {
-            SectionCard(title = "কাল্পনিক PDF ফিক্সচার নির্বাচন করুন") {
-                Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.sm)) {
-                    fixtures.forEach { fx ->
-                        val isSelected = fx.id == selectedFixture.id
-                        OutlinedButton(
-                            onClick = { onSelectFixture(fx) },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .heightIn(min = AppSpacing.minTouchTarget)
-                                .testTag("demo_fixture_${fx.id}"),
-                            border = BorderStroke(
-                                width = if (isSelected) 2.dp else 1.dp,
-                                color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
-                            )
-                        ) {
-                            Text(
-                                text = "${fx.titleBn} • ${fx.fileName} (${fx.pageCount} পৃষ্ঠা, ${fx.sizeKb} KB)",
-                                color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
-                            )
-                        }
-                    }
-                    Spacer(Modifier.height(AppSpacing.xs))
-                    Button(
-                        onClick = { onRunSimulation(selectedFixture) },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .heightIn(min = AppSpacing.minTouchTarget)
-                            .testTag("demo_run_pdf_sim_button")
-                    ) {
-                        Icon(Icons.Rounded.PictureAsPdf, contentDescription = null, modifier = Modifier.size(AppIconSize.medium))
-                        Spacer(Modifier.width(AppSpacing.sm))
-                        Text("সিমুলেটেড প্রিভিউ ও ইমপোর্ট চালান")
-                    }
-                }
-            }
-        }
-        item {
-            SectionCard(title = "প্রিভিউ: ${selectedFixture.layoutLabelBn}") {
-                Text(
-                    text = selectedFixture.noteBn,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Spacer(Modifier.height(AppSpacing.sm))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(AppSpacing.sm)
-                ) {
-                    selectedFixture.previewColumns.forEachIndexed { colIndex, colLines ->
-                        Surface(
-                            modifier = Modifier.weight(1f),
-                            shape = RoundedCornerShape(AppRadius.medium),
-                            color = MaterialTheme.colorScheme.surfaceVariant
-                        ) {
-                            Column(modifier = Modifier.padding(AppSpacing.sm)) {
-                                Text(
-                                    text = "কলাম ${colIndex + 1}",
-                                    style = MaterialTheme.typography.labelMedium,
-                                    fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.primary
-                                )
-                                Spacer(Modifier.height(AppSpacing.xs))
-                                colLines.forEach { line ->
-                                    Text(text = line, style = MaterialTheme.typography.bodySmall)
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        item {
-            SectionCard(title = "সিমুলেটেড ইমপোর্ট ইতিহাস (${importJobs.size})") {
-                importJobs.forEachIndexed { idx, job ->
-                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text(job.fileName, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-                        Text(
-                            "${job.layoutLabelBn} • ${job.pageCount} পৃষ্ঠা • ${job.simulatedRecordCount}টি নমুনা লাইন",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        StatusBadge(label = job.statusBn, tone = BadgeTone.INFO)
-                    }
-                    if (idx < importJobs.lastIndex) {
-                        HorizontalDivider(modifier = Modifier.padding(vertical = AppSpacing.sm))
-                    }
-                }
-            }
-        }
-        item { Spacer(Modifier.height(AppSpacing.xl)) }
-    }
-}
-
-@Composable
-fun DemoReportsTab(
-    recordCount: Int,
-    reports: List<DemoGeneratedReport>,
-    onGenerateReport: (title: String, subtitle: String, perPage: Int) -> Unit
-) {
-    var title by remember { mutableStateOf("৬ নং ওয়ার্ড কাল্পনিক সংকলন") }
-    var subtitle by remember { mutableStateOf("সিমুলেটেড প্রশাসনিক রিপোর্ট প্রিভিউ") }
-    var perPage by remember { mutableIntStateOf(6) }
-
-    LazyColumn(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(horizontal = AppSpacing.lg),
-        verticalArrangement = Arrangement.spacedBy(AppSpacing.md)
-    ) {
-        item { Spacer(Modifier.height(AppSpacing.xs)) }
-        item {
-            StatusBadge(
-                label = "সিমুলেটেড রিপোর্ট — কোনো আসল ফাইল ডিভাইসে বা ক্লাউডে সংরক্ষিত হয় না",
-                tone = BadgeTone.WARNING,
-                icon = Icons.Rounded.Info,
-                modifier = Modifier.fillMaxWidth()
-            )
-        }
-        item {
-            SectionCard(title = "নমুনা প্রশাসনিক রিপোর্ট তৈরি (ডেমো)") {
-                OutlinedTextField(
-                    value = title,
-                    onValueChange = { title = it },
-                    label = { Text("রিপোর্টের শিরোনাম") },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth().testTag("demo_report_title_input")
-                )
-                Spacer(Modifier.height(AppSpacing.sm))
-                OutlinedTextField(
-                    value = subtitle,
-                    onValueChange = { subtitle = it },
-                    label = { Text("উপ-শিরোনাম") },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth()
-                )
-                Spacer(Modifier.height(AppSpacing.sm))
-                Text(
-                    "প্রতি পৃষ্ঠায় কাল্পনিক রেকর্ড: $perPage (মোট রেকর্ড: $recordCount)",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Row(horizontalArrangement = Arrangement.spacedBy(AppSpacing.sm)) {
-                    listOf(4, 6, 10).forEach { count ->
-                        FilterChip(
-                            selected = perPage == count,
-                            onClick = { perPage = count },
-                            label = { Text("$count") },
-                            modifier = Modifier.heightIn(min = AppSpacing.minTouchTarget)
-                        )
-                    }
-                }
-                Spacer(Modifier.height(AppSpacing.md))
-                Button(
-                    onClick = { onGenerateReport(title, subtitle, perPage) },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = AppSpacing.minTouchTarget)
-                        .testTag("demo_generate_report_button")
-                ) {
-                    Icon(Icons.Rounded.Description, contentDescription = null, modifier = Modifier.size(AppIconSize.medium))
-                    Spacer(Modifier.width(AppSpacing.sm))
-                    Text("নমুনা রিপোর্ট জেনারেট করুন (সিমুলেটেড)")
-                }
-            }
-        }
-        if (reports.isEmpty()) {
-            item {
-                EmptyStateView(
-                    title = "এখনো কোনো ডেমো রিপোর্ট তৈরি হয়নি",
-                    subtitle = "উপরের বাটনে ট্যাপ করে একটি সিমুলেটেড প্রশাসনিক রিপোর্ট দেখুন।",
-                    icon = Icons.Rounded.Description
-                )
-            }
-        } else {
-            items(reports, key = { it.id }) { rep ->
-                SectionCard(title = rep.titleBn) {
-                    Text(rep.subtitleBn, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Spacer(Modifier.height(AppSpacing.xs))
-                    Text(
-                        "মোট ${rep.recordCount}টি কাল্পনিক রেকর্ড • আনুমানিক ${rep.pageCount} পৃষ্ঠা",
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.Medium
-                    )
-                    Spacer(Modifier.height(AppSpacing.xs))
-                    StatusBadge(label = rep.summaryBn, tone = BadgeTone.INFO)
-                }
-            }
-        }
-        item { Spacer(Modifier.height(AppSpacing.xl)) }
-    }
-}
-
-@Composable
-fun DemoStatsTab(
-    areas: List<DemoArea>,
-    records: List<DemoRecord>,
-    importCount: Int,
-    reportCount: Int
-) {
-    val total = records.size.coerceAtLeast(1)
-    LazyColumn(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(horizontal = AppSpacing.lg),
-        verticalArrangement = Arrangement.spacedBy(AppSpacing.md)
-    ) {
-        item { Spacer(Modifier.height(AppSpacing.xs)) }
-        item {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(AppSpacing.md)
-            ) {
-                MetricCard(
-                    title = "মোট নমুনা রেকর্ড",
-                    value = "${records.size}",
-                    subtitle = "কাল্পনিক ডেটা",
-                    icon = Icons.Rounded.BarChart,
-                    modifier = Modifier.weight(1f)
-                )
-                MetricCard(
-                    title = "এলাকা / PDF / রিপোর্ট",
-                    value = "${areas.size}/$importCount/$reportCount",
-                    subtitle = "শুধু মেমরিতে",
-                    icon = Icons.Rounded.Description,
-                    modifier = Modifier.weight(1f)
-                )
-            }
-        }
-        item {
-            SectionCard(title = "এলাকাভিত্তিক কাল্পনিক বিতরণ") {
-                areas.forEach { area ->
-                    val count = records.count { it.areaId == area.id }
-                    val ratio = count.toFloat() / total.toFloat()
-                    Column(modifier = Modifier.padding(vertical = AppSpacing.xs)) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            Text("${area.nameBn} (${area.areaCode})", style = MaterialTheme.typography.bodyMedium)
-                            Text("$count (${(ratio * 100).toInt()}%)", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
-                        }
-                        Spacer(Modifier.height(AppSpacing.xs))
-                        LinearProgressIndicator(
-                            progress = { ratio.coerceIn(0f, 1f) },
-                            modifier = Modifier.fillMaxWidth().height(8.dp)
-                        )
-                    }
-                }
-            }
-        }
-        item { Spacer(Modifier.height(AppSpacing.xl)) }
-    }
-}
-
-@Composable
-fun DemoAdminPreviewTab(
-    simulatedRole: UserRole,
-    users: List<DemoAdminUser>,
-    invitations: List<DemoAdminInvitation>,
-    requests: List<DemoAdminRequest>,
-    auditLogs: List<DemoAuditEntry>,
+    areas: List<AreaConfigurationEntity>,
+    stats: DemoRealStats,
+    onSelectAreaForSearch: (Long) -> Unit,
     onBlockedAction: (String) -> Unit
 ) {
     LazyColumn(
@@ -790,75 +449,45 @@ fun DemoAdminPreviewTab(
     ) {
         item { Spacer(Modifier.height(AppSpacing.xs)) }
         item {
-            StatusBadge(
-                label = "রিড-অনলি অ্যাডমিন প্রিভিউ (${simulatedRole.displayNameBn}) — প্রকৃত Firebase ডেটা নয়",
-                tone = BadgeTone.ERROR,
-                icon = Icons.Rounded.Lock,
-                modifier = Modifier.fillMaxWidth()
-            )
-        }
-        item {
-            SectionCard(title = "কাল্পনিক ব্যবহারকারী তালিকা (${users.size})") {
-                users.forEachIndexed { idx, user ->
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(user.displayName, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-                            Text(user.email, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
-                        StatusBadge(label = user.role.displayNameBn, tone = BadgeTone.NEUTRAL)
-                    }
-                    if (idx < users.lastIndex) HorizontalDivider(modifier = Modifier.padding(vertical = AppSpacing.sm))
-                }
-                Spacer(Modifier.height(AppSpacing.md))
+            SectionCard(title = "বাস্তব এলাকা কাঠামো (${HashUtils.toBengaliDigits(areas.size)})") {
+                Text(
+                    "নিচের এলাকা ও রেকর্ড সংখ্যা সরাসরি স্থানীয় Room SQLite ডেটাবেস থেকে নেওয়া হয়েছে।",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(Modifier.height(AppSpacing.sm))
                 OutlinedButton(
-                    onClick = { onBlockedAction("আসল ব্যবহারকারীর রোল/স্ট্যাটাস পরিবর্তন") },
+                    onClick = { onBlockedAction("নতুন এলাকা যুক্ত করা") },
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(min = AppSpacing.minTouchTarget)
-                        .testTag("demo_blocked_role_change_button")
+                        .testTag("demo_blocked_add_area_button")
                 ) {
                     Icon(Icons.Rounded.Lock, contentDescription = null, modifier = Modifier.size(AppIconSize.medium))
                     Spacer(Modifier.width(AppSpacing.sm))
-                    Text("রোল পরিবর্তন করুন (ডেমোতে বন্ধ)")
+                    Text("নতুন এলাকা যোগ (লগইন প্রয়োজন)")
                 }
             }
         }
-        item {
-            SectionCard(title = "নমুনা আমন্ত্রণ কোড ও আবেদন") {
-                invitations.forEach { inv ->
-                    Text(
-                        text = "• ${inv.invitedEmail} (${inv.assignedRole.displayNameBn}) — ${inv.codeHashPreview} [${inv.status.displayNameBn}]",
-                        style = MaterialTheme.typography.bodySmall
-                    )
-                }
-                Spacer(Modifier.height(AppSpacing.sm))
-                requests.forEach { req ->
-                    Text(
-                        text = "• আবেদন: ${req.displayName} (${req.requestedRole.displayNameBn}) [${req.status.displayNameBn}]",
-                        style = MaterialTheme.typography.bodySmall
-                    )
-                }
-                Spacer(Modifier.height(AppSpacing.md))
-                OutlinedButton(
-                    onClick = { onBlockedAction("আসল নিবন্ধন অনুমোদন বা আমন্ত্রণ বাতিল") },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = AppSpacing.minTouchTarget)
-                        .testTag("demo_blocked_approve_button")
-                ) {
-                    Text("আবেদন অনুমোদন (ডেমোতে বন্ধ)")
-                }
+        if (areas.isEmpty()) {
+            item {
+                EmptyStateView(
+                    title = "কোনো এলাকা পাওয়া যায়নি",
+                    subtitle = "ডেটাবেস প্রস্তুত হলে ৬ নং ওয়ার্ডের এলাকা কাঠামো এখানে দেখা যাবে।",
+                    icon = Icons.Rounded.LocationCity
+                )
             }
-        }
-        item {
-            SectionCard(title = "সিমুলেটেড অডিট লগ") {
-                auditLogs.forEach { entry ->
-                    Text("• [${entry.action}] ${entry.summaryBn}", style = MaterialTheme.typography.bodySmall)
-                }
+        } else {
+            items(areas, key = { it.id }) { area ->
+                val count = if (area.isMainArea) stats.totalRecords else (stats.countsByAreaId[area.id] ?: area.recordCountCached)
+                ActionTile(
+                    title = "${area.nameBn} (${area.areaCode})",
+                    subtitle = "${area.descriptionBn} • ${HashUtils.toBengaliDigits(count)}টি বাস্তব রেকর্ড",
+                    icon = Icons.Rounded.LocationCity,
+                    testTag = "demo_area_item_${area.areaCode}",
+                    accentColor = MaterialTheme.colorScheme.primary,
+                    onClick = { onSelectAreaForSearch(area.id) }
+                )
             }
         }
         item { Spacer(Modifier.height(AppSpacing.xl)) }
@@ -866,14 +495,9 @@ fun DemoAdminPreviewTab(
 }
 
 @Composable
-fun DemoSettingsTab(
-    demoThemeMode: ThemeMode,
-    simulatedRole: UserRole,
-    onThemeChange: (ThemeMode) -> Unit,
-    onRoleChange: (UserRole) -> Unit,
-    onBlockedAction: (String) -> Unit,
-    onResetDemo: () -> Unit,
-    onExitDemo: () -> Unit
+fun DemoPdfTab(
+    importJobs: List<ImportJobEntity>,
+    onBlockedAction: (String) -> Unit
 ) {
     LazyColumn(
         modifier = Modifier
@@ -883,104 +507,131 @@ fun DemoSettingsTab(
     ) {
         item { Spacer(Modifier.height(AppSpacing.xs)) }
         item {
-            SectionCard(title = "ডেমো থিম (প্রোডাকশন সেটিংস অপরিবর্তিত)") {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(AppSpacing.sm)
-                ) {
-                    Icon(Icons.Rounded.Palette, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                    Text(
-                        "এই থিম পরিবর্তন শুধু ডেমো সেশনে কার্যকর।",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-                Spacer(Modifier.height(AppSpacing.sm))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(AppSpacing.sm)
-                ) {
-                    ThemeMode.entries.forEach { mode ->
-                        FilterChip(
-                            selected = demoThemeMode == mode,
-                            onClick = { onThemeChange(mode) },
-                            label = { Text(mode.labelBn) },
-                            modifier = Modifier
-                                .heightIn(min = AppSpacing.minTouchTarget)
-                                .testTag("demo_theme_chip_${mode.name}")
-                        )
-                    }
-                }
-            }
-        }
-        item {
-            SectionCard(title = "ভূমিকা সিমুলেশন (কোনো আসল অধিকার নেই)") {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(AppSpacing.sm)
-                ) {
-                    UserRole.entries.forEach { role ->
-                        FilterChip(
-                            selected = simulatedRole == role,
-                            onClick = { onRoleChange(role) },
-                            label = { Text(role.name) },
-                            modifier = Modifier
-                                .heightIn(min = AppSpacing.minTouchTarget)
-                                .testTag("demo_settings_role_${role.name}")
-                        )
-                    }
-                }
-            }
-        }
-        item {
-            SectionCard(title = "নিরাপত্তা ও বিচ্ছিন্নতা নিশ্চয়তা") {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(AppSpacing.sm)) {
-                    Icon(Icons.Rounded.Shield, contentDescription = null, tint = WardTheme.semantic.success)
-                    Text(
-                        "ডেমো মোড প্রোডাকশন Room ডেটাবেস, Firebase Auth, Firestore বা আসল ব্যক্তিগত তথ্যে প্রবেশ করে না।",
-                        style = MaterialTheme.typography.bodySmall
-                    )
-                }
+            SectionCard(title = "বাংলা PDF ইমপোর্ট ও OCR ইঞ্জিন") {
+                Text(
+                    "১, ২ ও ৩ কলাম পৃথকীকরণ, প্রাক-প্রসেসিং ও স্থানীয় Tesseract OCR পাইপলাইন। " +
+                        "ডেমো মোডে নতুন ফাইল ইমপোর্ট বন্ধ রাখা হয়েছে।",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
                 Spacer(Modifier.height(AppSpacing.md))
                 OutlinedButton(
-                    onClick = { onBlockedAction("আসল ব্যক্তিগত তথ্য এক্সপোর্ট বা ব্যাকআপ") },
+                    onClick = { onBlockedAction("PDF ফাইল নির্বাচন ও OCR ইমপোর্ট") },
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(min = AppSpacing.minTouchTarget)
+                        .testTag("demo_blocked_pdf_import_button")
                 ) {
                     Icon(Icons.Rounded.Lock, contentDescription = null, modifier = Modifier.size(AppIconSize.medium))
                     Spacer(Modifier.width(AppSpacing.sm))
-                    Text("প্রোডাকশন ডেটা এক্সপোর্ট (ডেমোতে নিষিদ্ধ)")
+                    Text("PDF ইমপোর্ট শুরু করুন (লগইন প্রয়োজন)")
                 }
             }
         }
+        if (importJobs.isEmpty()) {
+            item {
+                EmptyStateView(
+                    title = "কোনো PDF ইমপোর্ট ইতিহাস নেই",
+                    subtitle = "ডেটাবেসে এখনো কোনো আসল PDF ফাইল ইমপোর্ট করা হয়নি। কোনো ভুয়া ফাইল দেখানো হচ্ছে না।",
+                    icon = Icons.Rounded.PictureAsPdf
+                )
+            }
+        } else {
+            item {
+                SectionCard(title = "বাস্তব ইমপোর্ট ইতিহাস (${HashUtils.toBengaliDigits(importJobs.size)})") {
+                    importJobs.forEachIndexed { idx, job ->
+                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(job.sourceFileName, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                            Text(
+                                "${job.detectedLayout} • ${job.totalPages} পৃষ্ঠা • ${job.extractedRecordsCount} রেকর্ড • ${job.detectedColumns} কলাম",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            StatusBadge(label = job.status, tone = if (job.status == "COMPLETED") BadgeTone.SUCCESS else BadgeTone.INFO)
+                        }
+                        if (idx < importJobs.lastIndex) HorizontalDivider(modifier = Modifier.padding(vertical = AppSpacing.sm))
+                    }
+                }
+            }
+        }
+        item { Spacer(Modifier.height(AppSpacing.xl)) }
+    }
+}
+
+@Composable
+fun DemoReportsTab(
+    documents: List<DocumentMetadataEntity>,
+    recordCount: Int,
+    onOpenStudio: () -> Unit,
+    onOpenPrintHub: () -> Unit,
+    onBlockedAction: (String) -> Unit
+) {
+    LazyColumn(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(horizontal = AppSpacing.lg),
+        verticalArrangement = Arrangement.spacedBy(AppSpacing.md)
+    ) {
+        item { Spacer(Modifier.height(AppSpacing.xs)) }
         item {
-            SectionCard(title = "সেশন নিয়ন্ত্রণ") {
-                OutlinedButton(
-                    onClick = onResetDemo,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = AppSpacing.minTouchTarget)
-                        .testTag("demo_settings_reset_button")
+            SectionCard(title = "ডকুমেন্ট ও রিপোর্ট জেনারেটর (A4/A5/A6)") {
+                Text(
+                    "বর্তমান বাস্তব রেকর্ড সংখ্যা: ${HashUtils.toBengaliDigits(recordCount)}। " +
+                        "নতুন PDF তৈরি বা এক্সপোর্ট করতে অনুমোদিত লগইন প্রয়োজন।",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(Modifier.height(AppSpacing.md))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(AppSpacing.sm)
                 ) {
-                    Icon(Icons.Rounded.RestartAlt, contentDescription = null, modifier = Modifier.size(AppIconSize.medium))
-                    Spacer(Modifier.width(AppSpacing.sm))
-                    Text("ডেমো সেশন রিসেট করুন")
+                    OutlinedButton(
+                        onClick = onOpenStudio,
+                        modifier = Modifier.weight(1f).heightIn(min = AppSpacing.minTouchTarget)
+                    ) { Text("ডিজাইন স্টুডিও") }
+                    OutlinedButton(
+                        onClick = onOpenPrintHub,
+                        modifier = Modifier.weight(1f).heightIn(min = AppSpacing.minTouchTarget)
+                    ) { Text("প্রিন্ট হাব") }
                 }
                 Spacer(Modifier.height(AppSpacing.sm))
-                Button(
-                    onClick = onExitDemo,
+                OutlinedButton(
+                    onClick = { onBlockedAction("নতুন প্রশাসনিক PDF রিপোর্ট তৈরি") },
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(min = AppSpacing.minTouchTarget)
-                        .testTag("demo_settings_exit_button")
+                        .testTag("demo_blocked_generate_doc_button")
                 ) {
-                    Icon(Icons.AutoMirrored.Rounded.ExitToApp, contentDescription = null, modifier = Modifier.size(AppIconSize.medium))
+                    Icon(Icons.Rounded.Lock, contentDescription = null, modifier = Modifier.size(AppIconSize.medium))
                     Spacer(Modifier.width(AppSpacing.sm))
-                    Text("ডেমো থেকে বের হয়ে লগইনে ফিরুন")
+                    Text("নতুন রিপোর্ট তৈরি (লগইন প্রয়োজন)")
+                }
+            }
+        }
+        if (documents.isEmpty()) {
+            item {
+                EmptyStateView(
+                    title = "কোনো তৈরিকৃত ডকুমেন্ট নেই",
+                    subtitle = "এখনো কোনো বাস্তব PDF রিপোর্ট তৈরি করা হয়নি।",
+                    icon = Icons.Rounded.Description
+                )
+            }
+        } else {
+            item {
+                SectionCard(title = "বাস্তব নথি তালিকা (${HashUtils.toBengaliDigits(documents.size)})") {
+                    documents.forEachIndexed { idx, doc ->
+                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(doc.titleBn, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                            Text(
+                                "${doc.fileName} • ${doc.pageCount} পৃষ্ঠা • ${doc.recordCount} রেকর্ড",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            StatusBadge(label = doc.docType, tone = BadgeTone.INFO)
+                        }
+                        if (idx < documents.lastIndex) HorizontalDivider(modifier = Modifier.padding(vertical = AppSpacing.sm))
+                    }
                 }
             }
         }

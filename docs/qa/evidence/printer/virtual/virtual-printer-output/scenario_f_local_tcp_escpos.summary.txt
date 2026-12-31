@@ -1,0 +1,9 @@
+Capture ID: cap_c13f484b
+Printer: Virtual LAN TCP 80mm (WIFI_NETWORK)
+SHA-256: 37FC0EA5FDE2C8D48213328039A084A279A4215E57AA2AD83AD4DB47C6624AD9
+Expected Bytes: 22049 | Received Bytes: 22049
+Truncated: false | Corrupted: false
+Protocol: ESC_POS | Paper: 80mm | Raw: 22049 bytes
+Commands: 4 (4 supported, 0 unsupported)
+Decoded Rasters: 1 | Copies: 1 | Valid: true
+Render Metrics: 600x382 px, ink=6.20%, bbox=(7,7)-(592,374), clipped=false

@@ -1,0 +1,9 @@
+Capture ID: cap_b656f28a
+Printer: Virtual CPCL Mobile 58mm (BLUETOOTH_CLASSIC)
+SHA-256: 91477632DEA1F009A531BA87C635FECF8600953D3C03F3D3FCE3828837065FDA
+Expected Bytes: 26448 | Received Bytes: 26448
+Truncated: false | Corrupted: false
+Protocol: CPCL | Paper: 58mm | Raw: 26448 bytes
+Commands: 4 (4 supported, 0 unsupported)
+Decoded Rasters: 1 | Copies: 1 | Valid: true
+Render Metrics: 408x351 px, ink=7.34%, bbox=(7,7)-(400,343), clipped=false
